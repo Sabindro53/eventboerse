@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-11-28T03:29:46.607Z",
+  "stand": "2026-11-30T03:34:38.099Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -71,91 +71,11 @@
     }
   ],
   "anzahl": {
-    "gesamt": 920,
-    "sport": 120,
+    "gesamt": 915,
+    "sport": 115,
     "orte": 800
   },
   "eintraege": [
-    {
-      "id": "openligadb:83251",
-      "art": "sport",
-      "titel": "Hamburger SV – FC Bayern München",
-      "beginn": "2026-11-28T14:30:00.000Z",
-      "gebiet": "Hamburg",
-      "ort": {
-        "name": "Volksparkstadion",
-        "stadt": "Hamburg",
-        "lat": 53.5511,
-        "lon": 9.9937,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83252",
-      "art": "sport",
-      "titel": "1. FC Köln – SV 07 Elversberg",
-      "beginn": "2026-11-28T14:30:00.000Z",
-      "gebiet": "Köln",
-      "ort": {
-        "name": "RheinEnergieStadion",
-        "stadt": "Köln",
-        "lat": 50.9413,
-        "lon": 6.9583,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83247",
-      "art": "sport",
-      "titel": "VfB Stuttgart – Eintracht Frankfurt",
-      "beginn": "2026-11-28T17:30:00.000Z",
-      "gebiet": "Stuttgart",
-      "ort": {
-        "name": "MHP-Arena",
-        "stadt": "Stuttgart",
-        "lat": 48.7758,
-        "lon": 9.1829,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83246",
-      "art": "sport",
-      "titel": "Borussia Dortmund – Bayer 04 Leverkusen",
-      "beginn": "2026-11-29T18:30:00.000Z",
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Signal Iduna Park",
-        "stadt": "Dortmund",
-        "lat": 51.5136,
-        "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
     {
       "id": "openligadb:83255",
       "art": "sport",
@@ -2007,26 +1927,6 @@
         "stadt": "Dortmund",
         "lat": 51.5136,
         "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83708",
-      "art": "sport",
-      "titel": "Hertha BSC – Karlsruher SC",
-      "beginn": "2026-11-28T12:00:00.000Z",
-      "gebiet": "Berlin",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Berlin",
-        "lat": 52.52,
-        "lon": 13.405,
         "ungefaehr": true
       },
       "quelle": {
