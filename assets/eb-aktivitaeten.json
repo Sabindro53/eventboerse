@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-11-30T03:34:38.099Z",
+  "stand": "2026-12-01T03:40:51.242Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -163,7 +163,7 @@
       "beginn": "2026-12-11T19:30:00.000Z",
       "gebiet": "Hamburg",
       "ort": {
-        "name": "Stadion",
+        "name": "Volksparkstadion",
         "stadt": "Hamburg",
         "lat": 53.5511,
         "lon": 9.9937,
@@ -183,7 +183,7 @@
       "beginn": "2026-12-12T14:30:00.000Z",
       "gebiet": "Dortmund",
       "ort": {
-        "name": "Stadion",
+        "name": "Signal Iduna Park",
         "stadt": "Dortmund",
         "lat": 51.5136,
         "lon": 7.4653,
@@ -203,7 +203,7 @@
       "beginn": "2026-12-12T14:30:00.000Z",
       "gebiet": "Stuttgart",
       "ort": {
-        "name": "Stadion",
+        "name": "MHP-Arena",
         "stadt": "Stuttgart",
         "lat": 48.7758,
         "lon": 9.1829,
@@ -223,7 +223,7 @@
       "beginn": "2026-12-12T14:30:00.000Z",
       "gebiet": "Köln",
       "ort": {
-        "name": "Stadion",
+        "name": "RheinEnergieStadion",
         "stadt": "Köln",
         "lat": 50.9413,
         "lon": 6.9583,
