@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-01T03:40:51.242Z",
+  "stand": "2026-12-02T03:37:48.281Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -7159,6 +7159,27 @@
       "partner": false
     },
     {
+      "id": "osm:node/5426222914",
+      "art": "ort",
+      "titel": "PACE Automobilmuseum",
+      "kategorie": "Museum",
+      "beginn": null,
+      "gebiet": "Dortmund",
+      "ort": {
+        "name": "PACE Automobilmuseum",
+        "stadt": "Dortmund",
+        "lat": 51.50387,
+        "lon": 7.49611
+      },
+      "entfernungKm": 2.4,
+      "quelle": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/5426222914",
+        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
+      },
+      "partner": false
+    },
+    {
       "id": "osm:node/6105269267",
       "art": "ort",
       "titel": "Key & Free",
@@ -8859,28 +8880,6 @@
       "quelle": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/30913756",
-        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
-      },
-      "partner": false
-    },
-    {
-      "id": "osm:node/264263661",
-      "art": "ort",
-      "titel": "Union Kino",
-      "kategorie": "Kino",
-      "beginn": null,
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Union Kino",
-        "stadt": "Bochum",
-        "lat": 51.47678,
-        "lon": 7.2169
-      },
-      "entfernungKm": 17.7,
-      "webseite": "https://www.kino-bochum.de/",
-      "quelle": {
-        "name": "OpenStreetMap",
-        "url": "https://www.openstreetmap.org/node/264263661",
         "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
       },
       "partner": false
