@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "geprueftAm": "2026-12-02",
+  "geprueftAm": "2026-12-03",
   "quellen": [
     {
       "id": "bgb-356a",
@@ -75,7 +75,8 @@
       ],
       "akzeptierterHash": "6a56a0633955faa38f62050bf17bd4b03106bd0f4bdea0cfb6e8ef620892143b",
       "aktuellerHash": "5c70b4fee2b54c3da5446ff1f4eef67ad099666eb39d2ca10319a83a500a58f6",
-      "status": "pruefung"
+      "status": "nicht_erreichbar",
+      "fehler": "amtliche Seite enthielt zu wenig Text"
     },
     {
       "id": "p2b",
@@ -90,7 +91,8 @@
       ],
       "akzeptierterHash": "1f46adb781de29673c295676e5da477abccaa078e8b3be22e324ebf32e4ee8a8",
       "aktuellerHash": "464a81907827caaf33c9a06f9c5d147cc60767bc1e1225d87e5c2c78d46e4177",
-      "status": "pruefung"
+      "status": "nicht_erreichbar",
+      "fehler": "amtliche Seite enthielt zu wenig Text"
     },
     {
       "id": "gmbhg-5a",
