@@ -1,11 +1,25 @@
 {
   "version": 1,
-  "erzeugt": "2026-12-05T03:30:05.537Z",
+  "erzeugt": "2026-12-06T03:33:05.549Z",
   "hinweis": "Erzeugt von scripts/auftragsstrom.mjs aus assets/eb-arbeit.json. Nicht von Hand bearbeiten.",
-  "journalStand": "2026-12-05T03:30:05.402Z",
+  "journalStand": "2026-12-06T03:33:05.409Z",
   "lage": "Kein Befund im freigegebenen Rahmen — der Scout wählt selbst.",
   "auftraege": [],
   "ausserhalb": [
+    {
+      "herkunft": {
+        "rolle": "mistral-ops",
+        "person": "Nils Falk",
+        "rollenname": "Reliability-Wächter",
+        "bereich": "betrieb",
+        "zeit": "2026-12-06T03:33:05.405Z",
+        "aufgabe": "Releaseweg auf den nächsten vermeidbaren Engpass prüfen."
+      },
+      "dateien": [
+        ".github/workflows/pr-check.yml"
+      ],
+      "grund": "nennt .github/workflows/pr-check.yml — außerhalb des freigegebenen Rahmens"
+    },
     {
       "herkunft": {
         "rolle": "mistral-ops",
@@ -48,7 +62,9 @@
         ".github/workflows/pr-check.yml"
       ],
       "grund": "nennt .github/workflows/pr-check.yml — außerhalb des freigegebenen Rahmens"
-    },
+    }
+  ],
+  "verworfen": [
     {
       "herkunft": {
         "rolle": "mistral-ops",
@@ -58,13 +74,8 @@
         "zeit": "2026-12-02T03:38:49.971Z",
         "aufgabe": "Den ältesten roten oder unbekannten Betriebszustand benennen und eingrenzen."
       },
-      "dateien": [
-        "audit/latest.json"
-      ],
-      "grund": "nennt audit/latest.json — außerhalb des freigegebenen Rahmens"
-    }
-  ],
-  "verworfen": [
+      "grund": "älter als 72 h — beschreibt einen anderen Code-Stand"
+    },
     {
       "herkunft": {
         "rolle": "mistral-ops",
