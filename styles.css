@@ -17461,3 +17461,64 @@ body.dark-mode .akt-karte { background: var(--bg-alt); }
 body.dark-mode .soz-karte { background: var(--bg-alt); }
 body.dark-mode .soz-gruppe { background: var(--bg); }
 body.dark-mode .soz-plan-posten { background: var(--bg-alt); }
+
+/* ══ Stripe-Verwaltung in der App (07.12.2026) ═══════════════════════
+   Ein Blatt wie in iOS: auf dem Telefon von unten, am Rechner mittig.
+   Die Inhalte zeichnet Stripe in eigenen Frames; hier nur der Rahmen. */
+html.eb-stripe-vw-offen { overflow: hidden; }
+.eb-stripe-vw {
+  position: fixed; inset: 0; z-index: 10050;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, .4);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.eb-stripe-vw[hidden] { display: none; }
+.eb-stripe-vw-blatt {
+  width: min(880px, 100%); max-height: min(88vh, 900px);
+  display: flex; flex-direction: column;
+  background: var(--bg, #fff); color: var(--text, #1d1d1f);
+  border-radius: 20px; box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+  overflow: hidden;
+}
+body.dark-mode .eb-stripe-vw-blatt { background: #1c1c1e; color: #f5f5f7; }
+.eb-stripe-vw-kopf { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; }
+.eb-stripe-vw-kopf h2 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+.eb-stripe-vw-zu {
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--bg-soft, rgba(0,0,0,.04)); color: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.eb-stripe-vw-reiterleiste {
+  display: flex; gap: 4px; margin: 4px 20px 8px; padding: 3px;
+  background: var(--bg-soft, rgba(0,0,0,.04)); border-radius: 10px;
+}
+body.dark-mode .eb-stripe-vw-reiterleiste { background: rgba(255,255,255,.08); }
+.eb-stripe-vw-reiter {
+  flex: 1; min-height: 36px; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.eb-stripe-vw-reiter[aria-selected="true"] { background: var(--bg, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+body.dark-mode .eb-stripe-vw-reiter[aria-selected="true"] { background: #3a3a3c; }
+.eb-stripe-vw-reiter:focus-visible, .eb-stripe-vw-zu:focus-visible, .eb-stripe-vw-link:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+.eb-stripe-vw-inhalt { flex: 1; overflow-y: auto; padding: 8px 20px 20px; -webkit-overflow-scrolling: touch; }
+.eb-stripe-vw-panel > * + * { display: block; margin-top: 20px; }
+.eb-stripe-vw-status { margin: 24px 0; color: var(--text-light); text-align: center; }
+.eb-stripe-vw-fuss {
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-light, rgba(0,0,0,.08));
+  font-size: .78rem; color: var(--text-light);
+}
+.eb-stripe-vw-link {
+  border: 0; background: none; padding: 0; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer;
+}
+@media (max-width: 640px) {
+  .eb-stripe-vw { align-items: flex-end; }
+  .eb-stripe-vw-blatt { max-height: 92vh; border-radius: 20px 20px 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eb-stripe-vw:not([hidden]) .eb-stripe-vw-blatt { animation: ebStripeVwHoch .32s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes ebStripeVwHoch { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }

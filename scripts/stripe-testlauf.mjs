@@ -255,6 +255,19 @@ async function lauf() {
       return connectId;
     });
 
+    await schritt('Verwaltung in der App: Stripe nimmt die Sitzung an', async () => {
+      // POST /stripe/connect/session gegen die echte Stripe-API: lehnt Stripe
+      // eine der Komponenten oder Einstellungen ab, kommt hier 502 statt
+      // eines client_secret. Der Planer hat kein Konto und bekommt 409.
+      const r = await rest(anbieter, 'POST', '/stripe/connect/session');
+      pruefe(r.status === 200 && /^accs_/.test(r.daten.client_secret || ''),
+        `connect/session: ${r.status} ${r.daten.message || ''}`);
+      pruefe(/^pk_test_/.test(r.daten.publishable_key || ''), 'kein Test-Publishable-Key in der Antwort');
+      const p = await rest(planer, 'POST', '/stripe/connect/session');
+      pruefe(p.status === 409 && p.daten.code === 'kein_konto', `Planer ohne Konto: ${p.status} statt 409`);
+      return 'client_secret accs_…, Planer ohne Konto 409';
+    });
+
     await schritt('Zahlung 49,00 € mit Ziel und Provision', async () => {
       a1 = angebot(planer, anbieter, 49);
       // Deutsche Karte: so zahlen die echten Kunden. pm_card_visa (4242) ist

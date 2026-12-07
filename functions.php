@@ -1483,8 +1483,11 @@ add_action( 'send_headers', function() {
         // liefern — eine Kompromittierung dort wäre eine Kompromittierung
         // hier gewesen. Wer eine Bibliothek wieder von aussen holt, muss
         // diese Zeile bewusst aufmachen.
-        "script-src 'self' 'unsafe-inline' https://js.stripe.com",
-        "script-src-elem 'self' 'unsafe-inline' https://js.stripe.com",
+        // connect-js.stripe.com: Auszahlungen/Zahlungen/Kontodaten der Anbieter
+        // als Connect embedded components (Inhaber, 07.12.2026). Geladen wird
+        // das Skript erst, wenn ein Anbieter die Verwaltung öffnet.
+        "script-src 'self' 'unsafe-inline' https://js.stripe.com https://connect-js.stripe.com",
+        "script-src-elem 'self' 'unsafe-inline' https://js.stripe.com https://connect-js.stripe.com",
         // Inline-Event-Handler (onclick=, onchange=, …) ausdruecklich.
         //
         // AN DER DURCHSETZUNG AENDERT DAS NICHTS. Ohne diese Zeile fallen
@@ -1516,11 +1519,11 @@ add_action( 'send_headers', function() {
         // WICHTIG: Domains in CSP MÜSSEN Punycode (ASCII) sein. Umlaute (eventbörse.de)
         // führen dazu, dass Chrome die gesamte Direktive verwirft → Fallback auf default-src 'self'
         // → alle externen Bilder werden blockiert. Daher nur xn--eventbrse-57a.de hier.
-        "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://images.pexels.com https://images.unsplash.com https://xn--eventbrse-57a.de",
+        "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://images.pexels.com https://images.unsplash.com https://xn--eventbrse-57a.de https://*.stripe.com",
         // XHR/Fetch: eigene REST + Stripe + Nominatim (Geocoding).
         "connect-src 'self' https://api.stripe.com https://m.stripe.network https://nominatim.openstreetmap.org https://*.tile.openstreetmap.org",
         // Stripe-Frames (Checkout, 3DS).
-        "frame-src https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com",
+        "frame-src https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com https://connect-js.stripe.com",
         "manifest-src 'self'",
         "worker-src 'self' blob:",
         "media-src 'self' data: blob:",
@@ -4615,6 +4618,11 @@ function eb_register_extra_routes() {
     register_rest_route( 'eventboerse/v1', '/stripe/connect/status', array(
         'methods'             => 'GET',
         'callback'            => 'eb_stripe_connect_status',
+        'permission_callback' => 'is_user_logged_in',
+    ) );
+    register_rest_route( 'eventboerse/v1', '/stripe/connect/session', array(
+        'methods'             => 'POST',
+        'callback'            => 'eb_stripe_connect_session',
         'permission_callback' => 'is_user_logged_in',
     ) );
     register_rest_route( 'eventboerse/v1', '/stripe/connect/diagnostics', array(
@@ -9415,6 +9423,88 @@ function eb_stripe_connect_status( WP_REST_Request $request ) {
     }
 
     return new WP_REST_Response( $result, 200 );
+}
+
+/**
+ * POST /stripe/connect/session
+ *
+ * Anbieter verwalten Auszahlungen, Kontostand, Zahlungen und ihre
+ * Kontodaten DIREKT bei uns — Stripes „Connect embedded components" statt
+ * Absprung ins Express-Dashboard (Auftrag des Inhabers, 07.12.2026).
+ *
+ * Die Route erzeugt eine Account Session für GENAU das Konto des
+ * angemeldeten Nutzers. Die Kontonummer kommt aus seinem eigenen
+ * User-Meta, nie aus der Anfrage — sonst könnte jeder Angemeldete die
+ * Auszahlungen eines anderen Anbieters ansehen.
+ *
+ * Bewusst ausgeschaltet: Erstattungen, Streitfälle und Vorab-Autorisierung
+ * in der Zahlungsliste. Die laufen über unseren eigenen Weg
+ * (eb_stripe_refund, Chargeback-Erfassung, Gebührenabgleich); ein zweiter
+ * Knopf daneben würde an unserer Buchhaltung vorbei erstatten.
+ *
+ * Das client_secret ist kurzlebig und an dieses eine Konto gebunden.
+ */
+function eb_stripe_connect_session( WP_REST_Request $request ) {
+    $sk = eb_load_env_value( 'private_stripe_api_key' );
+    $pk = eb_load_env_value( 'public_stripe_api_key' );
+    if ( ! $sk || ! $pk ) {
+        return new WP_REST_Response( array( 'message' => 'Stripe nicht konfiguriert.' ), 500 );
+    }
+    $user = wp_get_current_user();
+    if ( ! $user || ! $user->ID ) {
+        return new WP_REST_Response( array( 'message' => 'Nicht eingeloggt.' ), 401 );
+    }
+    $connect_id = (string) get_user_meta( $user->ID, 'eb_stripe_connect_id', true );
+    if ( ! preg_match( '/^acct_[A-Za-z0-9]+$/', $connect_id ) ) {
+        return new WP_REST_Response( array( 'message' => 'Noch kein Auszahlungskonto verbunden.', 'code' => 'kein_konto' ), 409 );
+    }
+
+    $felder = array(
+        'account'    => $connect_id,
+        'components' => array(
+            // Pflicht laut Stripe: hält das Konto gesund, wenn sich
+            // Anforderungen (Ausweis, Steuerdaten) ändern.
+            'notification_banner' => array( 'enabled' => 'true' ),
+            'balances'            => array( 'enabled' => 'true' ),
+            'payouts'             => array( 'enabled' => 'true' ),
+            'payments'            => array(
+                'enabled'  => 'true',
+                'features' => array(
+                    'refund_management'  => 'false',
+                    'dispute_management' => 'false',
+                    'capture_payments'   => 'false',
+                ),
+            ),
+            'account_management'  => array( 'enabled' => 'true' ),
+        ),
+    );
+
+    $ch = curl_init( 'https://api.stripe.com/v1/account_sessions' );
+    curl_setopt_array( $ch, array(
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => http_build_query( $felder ),
+        CURLOPT_USERPWD        => $sk . ':',
+        CURLOPT_TIMEOUT        => 15,
+    ) );
+    $antwort = curl_exec( $ch );
+    $code    = (int) curl_getinfo( $ch, CURLINFO_HTTP_CODE );
+    curl_close( $ch );
+    $daten = json_decode( (string) $antwort, true );
+
+    if ( 200 !== $code || empty( $daten['client_secret'] ) ) {
+        $grund = is_array( $daten ) && isset( $daten['error']['message'] ) ? $daten['error']['message'] : 'Keine Antwort von Stripe.';
+        error_log( 'eb_stripe_connect_session: HTTP ' . $code . ' ' . $grund );
+        return new WP_REST_Response( array( 'message' => 'Die Verwaltung konnte gerade nicht geladen werden. Bitte später erneut versuchen.' ), 502 );
+    }
+
+    $antwort = new WP_REST_Response( array(
+        'client_secret'   => $daten['client_secret'],
+        'publishable_key' => $pk,
+    ), 200 );
+    // Ein Geheimnis für genau dieses Konto: nie zwischenspeichern.
+    $antwort->header( 'Cache-Control', 'no-store' );
+    return $antwort;
 }
 
 function eb_stripe_payment_domain_name() {

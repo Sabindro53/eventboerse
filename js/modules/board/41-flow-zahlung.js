@@ -379,8 +379,8 @@ function _renderCreatePayoutNotice(data) {
     title = 'Auszahlungen sind aktiv';
     text = 'Kunden können deine Inserate buchen. Zahlungen laufen über Stripe Connect und werden deinem Auszahlungs-Konto zugeordnet.';
     actions =
-      '<button type="button" class="btn-outline btn-sm" onclick="openStripeConnectDashboard()">' +
-        '<span class="material-icons-round">open_in_new</span> Stripe öffnen' +
+      '<button type="button" class="btn-outline btn-sm" onclick="openStripeVerwaltung()">' +
+        '<span class="material-icons-round">account_balance</span> Auszahlungen verwalten' +
       '</button>';
   } else if (isPending) {
     title = 'Stripe prüft deine Angaben';
