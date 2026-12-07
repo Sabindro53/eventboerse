@@ -11460,6 +11460,153 @@ function eb_hq_chat( WP_REST_Request $req ) {
     ) );
 }
 
+/* =====================================================================
+   KI-HILFE FÜR ANGEMELDETE (Inhaber, 07.12.2026)
+
+   Der Hilfe-Bot antwortet zuerst aus der lokalen Wissenssuche — ohne
+   Modell, ohne Kosten. Nur wenn die nichts Sicheres findet, darf ein
+   ANGEMELDETER Nutzer eine Modell-Antwort bekommen. Drei Sparsamkeiten:
+
+     · Zwischenspeicher: dieselbe Frage zu denselben Abschnitten wird
+       7 Tage aus dem Speicher beantwortet (0 Tokens).
+     · Tageslimit je Konto (20) und für die ganze Seite (500).
+     · Ohne passenden Abschnitt KEIN Modellaufruf — ein Modell ohne Wissen
+       kann nur raten, und das wäre bezahltes Raten.
+
+   Das Wissen kommt vom SERVER, nicht aus der Anfrage: der Browser schickt
+   nur die IDs der Abschnitte, die er gefunden hat. Würde er den Text
+   schicken, könnte jemand erfundenes „Wissen" mitgeben — und weil der
+   Speicher für alle gilt, bekäme der Nächste mit derselben Frage die
+   präparierte Antwort.
+
+   AUSGESCHALTET, BIS DAS RECHT STEHT. Die Frage geht an OpenRouter (US).
+   Laut vault/40-Governance/Legal/Auftragsverarbeiter.md fehlt dafür noch
+   der AVV, und die Datenschutzerklärung nennt die Übermittlung nicht.
+   Erst wenn beides erledigt ist: define( 'EB_KI_HILFE_AN', true ) in
+   wp-config.php. Ohne die Konstante antwortet die Route `verfuegbar:false`,
+   und der Bot bleibt bei der lokalen Suche.
+   ===================================================================== */
+
+/** Ist die KI-Hilfe eingeschaltet UND ein Schlüssel da? */
+function eb_ki_hilfe_an() {
+    return defined( 'EB_KI_HILFE_AN' ) && true === EB_KI_HILFE_AN
+        && defined( 'EB_OPENROUTER_API_KEY' ) && EB_OPENROUTER_API_KEY;
+}
+
+/** Wissensabschnitte nach ID, aus der ausgelieferten Wissensbasis. */
+function eb_ki_hilfe_wissen() {
+    static $nach_id = null;
+    if ( null !== $nach_id ) { return $nach_id; }
+    $nach_id = array();
+    $datei = get_template_directory() . '/assets/eb-knowledge.json';
+    $kb = is_readable( $datei ) ? json_decode( (string) file_get_contents( $datei ), true ) : null;
+    foreach ( ( is_array( $kb ) && isset( $kb['entries'] ) ? $kb['entries'] : array() ) as $e ) {
+        if ( isset( $e['id'], $e['text'] ) ) { $nach_id[ (string) $e['id'] ] = $e; }
+    }
+    return $nach_id;
+}
+
+/** Zähler für heute: array( datum, anzahl ). */
+function eb_ki_hilfe_zaehler_lesen( $roh ) {
+    $heute = gmdate( 'Y-m-d' );
+    $teile = explode( ':', (string) $roh );
+    return ( 2 === count( $teile ) && $teile[0] === $heute ) ? (int) $teile[1] : 0;
+}
+
+function eb_ki_hilfe( WP_REST_Request $req ) {
+    if ( ! eb_ki_hilfe_an() ) {
+        return rest_ensure_response( array( 'verfuegbar' => false ) );
+    }
+    $frage = trim( (string) $req->get_param( 'frage' ) );
+    if ( mb_strlen( $frage ) < 3 || mb_strlen( $frage ) > 300 ) {
+        return new WP_REST_Response( array( 'fehler' => 'Frage zu kurz oder zu lang.' ), 400 );
+    }
+
+    // Nur bekannte IDs, höchstens vier, sortiert (gleicher Speicher-Schlüssel
+    // unabhängig von der Reihenfolge im Browser).
+    $wissen = eb_ki_hilfe_wissen();
+    $ids = array();
+    foreach ( (array) $req->get_param( 'ids' ) as $id ) {
+        if ( is_string( $id ) && isset( $wissen[ $id ] ) ) { $ids[ $id ] = true; }
+    }
+    $ids = array_slice( array_keys( $ids ), 0, 4 );
+    sort( $ids );
+    if ( ! $ids ) {
+        return rest_ensure_response( array( 'verfuegbar' => true, 'antwort' => null, 'grund' => 'kein_wissen' ) );
+    }
+
+    $norm = mb_strtolower( preg_replace( '/\s+/u', ' ', $frage ) );
+    $schluessel = 'eb_ki_hilfe_' . md5( $norm . '|' . implode( ',', $ids ) );
+    $gespeichert = get_transient( $schluessel );
+    if ( is_string( $gespeichert ) && '' !== $gespeichert ) {
+        return rest_ensure_response( array( 'verfuegbar' => true, 'antwort' => $gespeichert, 'aus_speicher' => true, 'ki' => true ) );
+    }
+
+    $nutzer = get_current_user_id();
+    $heute  = gmdate( 'Y-m-d' );
+    $eigen  = eb_ki_hilfe_zaehler_lesen( get_user_meta( $nutzer, 'eb_ki_hilfe_heute', true ) );
+    $alle   = eb_ki_hilfe_zaehler_lesen( get_option( 'eb_ki_hilfe_heute', '' ) );
+    if ( $eigen >= 20 ) {
+        return new WP_REST_Response( array( 'verfuegbar' => true, 'antwort' => null, 'grund' => 'limit_nutzer' ), 429 );
+    }
+    if ( $alle >= 500 ) {
+        return new WP_REST_Response( array( 'verfuegbar' => true, 'antwort' => null, 'grund' => 'limit_seite' ), 429 );
+    }
+
+    $teile = array();
+    foreach ( $ids as $id ) {
+        $e = $wissen[ $id ];
+        $teile[] = ( ! empty( $e['heading'] ) ? $e['heading'] . ":\n" : '' ) . mb_substr( wp_strip_all_tags( (string) $e['text'] ), 0, 900 );
+    }
+    $system = 'Du bist der Hilfe-Assistent von Eventbörse, einem Marktplatz für Event-Dienstleister. '
+        . 'Antworte auf Deutsch, freundlich, in höchstens vier Sätzen. Antworte AUSSCHLIESSLICH aus dem '
+        . 'mitgelieferten Wissen. Steht die Antwort nicht darin, sage das und verweise auf den Support. '
+        . 'Erfinde keine Preise, Fristen oder Zusagen. Du kannst nichts auslösen, buchen oder ändern.';
+
+    // Bewusst OHNE Nutzerkennung: an das Modell geht nur Frage + Wissen.
+    $res = wp_remote_post( 'https://openrouter.ai/api/v1/chat/completions', array(
+        'timeout' => 20,
+        'headers' => array(
+            'Authorization' => 'Bearer ' . EB_OPENROUTER_API_KEY,
+            'Content-Type'  => 'application/json',
+            'X-Title'       => 'Eventboerse Hilfe',
+        ),
+        'body' => wp_json_encode( array(
+            'model'       => 'mistralai/mistral-small-24b-instruct-2501',
+            'max_tokens'  => 260,
+            'temperature' => 0.2,
+            'messages'    => array(
+                array( 'role' => 'system', 'content' => $system ),
+                array( 'role' => 'user', 'content' => "WISSEN:\n" . implode( "\n\n---\n\n", $teile ) . "\n\nFRAGE: " . $frage ),
+            ),
+        ) ),
+    ) );
+    if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+        return rest_ensure_response( array( 'verfuegbar' => false ) );
+    }
+    $body = json_decode( wp_remote_retrieve_body( $res ), true );
+    $text = isset( $body['choices'][0]['message']['content'] ) ? trim( (string) $body['choices'][0]['message']['content'] ) : '';
+    if ( '' === $text ) {
+        return rest_ensure_response( array( 'verfuegbar' => false ) );
+    }
+    $text = mb_substr( wp_strip_all_tags( $text ), 0, 1200 );
+
+    // Gezählt wird nur, was wirklich ans Modell ging.
+    update_user_meta( $nutzer, 'eb_ki_hilfe_heute', $heute . ':' . ( $eigen + 1 ) );
+    update_option( 'eb_ki_hilfe_heute', $heute . ':' . ( $alle + 1 ), false );
+    set_transient( $schluessel, $text, 7 * DAY_IN_SECONDS );
+
+    return rest_ensure_response( array( 'verfuegbar' => true, 'antwort' => $text, 'aus_speicher' => false, 'ki' => true ) );
+}
+
+add_action( 'rest_api_init', function () {
+    register_rest_route( 'eventboerse/v1', '/hilfe/frage', array(
+        'methods'             => 'POST',
+        'callback'            => 'eb_ki_hilfe',
+        'permission_callback' => 'is_user_logged_in',
+    ) );
+} );
+
 add_action( 'rest_api_init', function () {
     register_rest_route( 'eventboerse/v1', '/hq/chat', array(
         'methods'             => 'POST',
