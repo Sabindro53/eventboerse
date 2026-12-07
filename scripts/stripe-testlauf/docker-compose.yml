@@ -1,0 +1,86 @@
+# Stripe-Testlauf: WordPress + MariaDB + Stripe CLI, nur Testmodus.
+#
+# Gestartet wird das nicht von Hand, sondern ueber scripts/stripe-testlauf.mjs
+# (prueft vorher, dass nur Test-Schluessel im Spiel sind). Das Theme wird
+# schreibgeschuetzt eingebunden: der Testlauf prueft genau den Code im Repo.
+#
+# MariaDB statt SQLite mit Absicht: der Buchungsweg sperrt per GET_LOCK
+# (includes/booking.php), das gibt es nur bei MySQL/MariaDB.
+
+name: eb-stripe-testlauf
+
+services:
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_RANDOM_ROOT_PASSWORD: '1'
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${EB_TESTLAUF_PORT:-8089}:80'
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wp
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      # Werte kommen aus der Umgebung des Aufrufers, nie aus einer Datei.
+      EB_STRIPE_TEST_SECRET_KEY: ${EB_STRIPE_TEST_SECRET_KEY:-}
+      EB_STRIPE_TEST_PUBLIC_KEY: ${EB_STRIPE_TEST_PUBLIC_KEY:-}
+      EB_STRIPE_TEST_WEBHOOK_SECRET: ${EB_STRIPE_TEST_WEBHOOK_SECRET:-}
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+        define( 'EB_STRIPE_MODE', 'test' );
+        define( 'EB_STRIPE_TEST_SECRET_KEY', getenv( 'EB_STRIPE_TEST_SECRET_KEY' ) );
+        define( 'EB_STRIPE_TEST_PUBLIC_KEY', getenv( 'EB_STRIPE_TEST_PUBLIC_KEY' ) );
+        define( 'EB_STRIPE_TEST_WEBHOOK_SECRET', getenv( 'EB_STRIPE_TEST_WEBHOOK_SECRET' ) );
+    volumes:
+      - wp:/var/www/html
+      - ../..:/var/www/html/wp-content/themes/eventboerse:ro
+      - ./htaccess:/var/www/html/.htaccess:ro
+
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: ['werkzeug']
+    user: '33:33'
+    depends_on: [wordpress]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wp
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+    volumes:
+      - wp:/var/www/html
+      - ../..:/var/www/html/wp-content/themes/eventboerse:ro
+
+  stripe:
+    image: stripe/stripe-cli:v1.56.0
+    profiles: ['webhooks']
+    depends_on: [wordpress]
+    environment:
+      # Als Umgebung, nicht als Argument: so steht der Schluessel weder in
+      # `docker compose config` noch in der Prozessliste.
+      STRIPE_API_KEY: ${EB_STRIPE_TEST_SECRET_KEY:-}
+    command:
+      - listen
+      - --forward-to
+      - http://wordpress/wp-json/eventboerse/v1/stripe/webhook
+      # Genau die Ereignisse, die auch live abonniert sein muessen — abgeleitet
+      # aus scripts/stripe-webhook.mjs (behandelt minus OHNE_ABO), nicht
+      # abgeschrieben. Connect-Ereignisse kommen bewusst NICHT an, wie live.
+      - --events
+      - ${EB_TESTLAUF_EVENTS:-}
+
+volumes:
+  wp:

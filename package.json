@@ -19,7 +19,8 @@
     "gate:liste": "node scripts/tore.mjs --liste",
     "test:agents": "node scripts/openrouter-agents.mjs --self-test",
     "test:verbindungen": "playwright test tests/e2e/verbindungen.spec.js",
-    "test:kern": "playwright test tests/e2e/kern.spec.js"
+    "test:kern": "playwright test tests/e2e/kern.spec.js",
+    "test:stripe": "node scripts/stripe-testlauf.mjs"
   },
   "repository": {
     "type": "git",

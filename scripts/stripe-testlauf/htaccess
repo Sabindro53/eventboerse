@@ -1,0 +1,12 @@
+# Standardregeln von WordPress fuer schoene Permalinks. WP-CLI schreibt sie
+# im Container nicht (es erkennt mod_rewrite dort nicht), ohne sie antwortet
+# /wp-json/ mit 404 — und Stripe CLI erreichte den Webhook nie.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>

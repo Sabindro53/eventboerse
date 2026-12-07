@@ -3952,8 +3952,9 @@ function eb_create_tables() {
         -- ausdruecklich erlaubt: 0/0 waere der Golf von Guinea, also ein Ort,
         -- und ein Inserat ohne Adresse gehoert nicht an einen Ort, sondern an
         -- keinen. decimal statt float, weil float Koordinaten unmerklich
-        -- verschiebt; 7 Nachkommastellen sind gut ein Zentimeter, 4 nutzen
-        -- wir davon.
+        -- verschiebt. 7 Nachkommastellen sind gut ein Zentimeter, 4 nutzen
+        -- wir davon. (Kein Semikolon in diesem SQL: dbDelta() trennt an
+        -- jedem, auch im Kommentar.)
         lat decimal(10,7) DEFAULT NULL,
         lng decimal(10,7) DEFAULT NULL,
         features longtext,

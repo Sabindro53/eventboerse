@@ -70,6 +70,44 @@ Für die Live-/Testdomain:
 
 Den angezeigten `whsec_...`-Wert als passendes Webhook-Secret setzen.
 
+## Automatischer Testlauf (Docker)
+
+`npm run test:stripe` baut WordPress + MariaDB + Stripe CLI frisch in Docker auf
+(Theme = dieser Arbeitsstand, schreibgeschützt) und fährt den echten Geldweg:
+
+1. Auszahlungskonto aktiv (Connect)
+2. Zahlung 49,00 € — Ziel = Anbieterkonto, Application Fee = Fee-Quote
+3. Webhook bucht die Zahlung, ohne dass `verify-payment` aufgerufen wird
+4. Gebührenabgleich gegen die echte Stripe-Abrechnung (Ledger)
+5. Planer darf nicht erstatten (403)
+6. Anbieter erstattet, Transfer wird zurückgeholt
+7. Chargeback (`pm_card_createDispute`) wird mit Frist festgehalten
+
+Die Stripe CLI leitet genau die Ereignisse weiter, die live abonniert sein
+müssen (abgeleitet aus `scripts/stripe-webhook.mjs`), Connect-Ereignisse wie
+live nicht. Live-Schlüssel bricht das Skript ab, bevor etwas startet.
+
+**Erster Lauf (lokal, einmalig):**
+
+```bash
+export EB_STRIPE_TEST_SECRET_KEY=…   # sk_test_… aus dem Dashboard (Testmodus)
+export EB_STRIPE_TEST_PUBLIC_KEY=…   # pk_test_…
+npm run test:stripe
+```
+
+Ohne `EB_STRIPE_TEST_CONNECT_ID` legt der Lauf ein Test-Auszahlungskonto an,
+gibt den Onboarding-Link aus und wartet bis zu 15 Minuten. Im Browser mit
+Stripes Testdaten durchklicken. Am Ende steht die Konto-ID (`acct_…`):
+als Repository-Variable `EB_STRIPE_TEST_CONNECT_ID` speichern.
+
+**Danach** in GitHub: Actions → „Stripe-Testlauf" → Run workflow. Der Bericht
+steht in der Zusammenfassung des Laufs. `--behalten` lässt den Stack lokal
+stehen (http://localhost:8089, Admin `admin` / `testlauf-admin`).
+
+Nicht Teil des Laufs: der Buchungs-Chat (Inserat und angenommenes Angebot
+werden direkt angelegt) und die Mail-Meldung beim Chargeback (kein Mailserver
+im Container — der Bericht sagt das ausdrücklich).
+
 ## Testfälle
 
 - Dienstleister erstellt Test-Auszahlungskonto.
