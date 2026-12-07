@@ -372,6 +372,90 @@ function eb_apple_zuordnung_ausliefern() {
     exit;
 }
 
+/* =====================================================================
+   ANDROID-ZUORDNUNG (/.well-known/assetlinks.json)
+
+   Das Gegenstueck zur Apple-Zuordnung oben. Android liest diese Datei, um
+   zu glauben, dass die App de.eventboerse.app zu dieser Domain gehoert:
+     · handle_all_urls  — ein Link auf eventbörse.de oeffnet die App
+                          (App Links, mit autoVerify im Manifest)
+     · get_login_creds  — der Credential Manager bietet in der App die
+                          Passkeys und Passwoerter der Domain an. Ohne diese
+                          Beziehung ist die Anmeldung in der App so tot wie
+                          auf iOS ohne webcredentials.
+
+   OHNE FINGERABDRUCK WIRD NICHTS AUSGELIEFERT. Der SHA-256 des
+   Signaturzertifikats entsteht erst mit dem Play-Konto (Play App Signing,
+   dazu meist der Upload-Schluessel). Er steht in wp-config.php als
+   EB_ANDROID_CERT_SHA256 — mehrere durch Komma getrennt —, nicht im Repo.
+   Ein einziger falsch geformter Wert verwirft ALLE: lieber 404 als eine
+   halb richtige Datei, die Android beim Installieren prueft und sich merkt.
+
+   Ausschluesse (HQ, wp-admin, REST) kennt Android erst ab Version 15 als
+   „dynamische" Regeln in genau dieser Datei; aeltere Geraete ignorieren den
+   Block und oeffnen dort die App, die dieselbe Seite laedt.
+   ===================================================================== */
+
+/** Die Fingerabdruecke als Liste, oder leer wenn nicht (richtig) eingerichtet. */
+function eb_android_fingerabdruecke() {
+    if ( ! defined( 'EB_ANDROID_CERT_SHA256' ) ) { return array(); }
+    $roh = strtoupper( trim( (string) EB_ANDROID_CERT_SHA256 ) );
+    $liste = array();
+    foreach ( preg_split( '/[\s,]+/', $roh ) as $fp ) {
+        if ( '' === $fp ) { continue; }
+        // 32 Bytes, hexadezimal, durch Doppelpunkte getrennt — so, wie
+        // `keytool -list` und die Play Console ihn anzeigen.
+        if ( ! preg_match( '/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/', $fp ) ) { return array(); }
+        $liste[] = $fp;
+    }
+    return array_values( array_unique( $liste ) );
+}
+
+/** Der Paketname, oder '' wenn ungueltig. */
+function eb_android_paket() {
+    $paket = defined( 'EB_ANDROID_PACKAGE' ) ? (string) EB_ANDROID_PACKAGE : 'de.eventboerse.app';
+    return preg_match( '/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/i', $paket ) ? $paket : '';
+}
+
+function eb_android_zuordnung_ausliefern() {
+    $abdruecke = eb_android_fingerabdruecke();
+    $paket     = eb_android_paket();
+    if ( ! $abdruecke || '' === $paket ) { return; }   // nicht eingerichtet -> 404
+
+    $zuordnung = array(
+        array(
+            'relation' => array(
+                'delegate_permission/common.handle_all_urls',
+                'delegate_permission/common.get_login_creds',
+            ),
+            // Android 15+: Ausschluesse wie bei Apple, erster Treffer gewinnt.
+            'relation_extensions' => array(
+                'delegate_permission/common.handle_all_urls' => array(
+                    'dynamic_app_link_components' => array(
+                        array( '/' => '/hq/*',         'exclude' => true, 'comments' => 'HQ bleibt im Browser' ),
+                        array( '/' => '/wp-admin/*',   'exclude' => true ),
+                        array( '/' => '/wp-json/*',    'exclude' => true ),
+                        array( '/' => '/wp-login.php', 'exclude' => true ),
+                        array( '/' => '/*' ),
+                    ),
+                ),
+            ),
+            'target' => array(
+                'namespace'                => 'android_app',
+                'package_name'             => $paket,
+                'sha256_cert_fingerprints' => $abdruecke,
+            ),
+        ),
+    );
+
+    status_header( 200 );
+    header( 'Content-Type: application/json' );
+    header( 'Cache-Control: public, max-age=3600, must-revalidate' );
+    header( 'X-Content-Type-Options: nosniff' );
+    echo wp_json_encode( $zuordnung );
+    exit;
+}
+
 function eb_serve_theme_root_file() {
     $path = parse_url( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '', PHP_URL_PATH );
     $path = '/' . ltrim( (string) $path, '/' );
@@ -405,6 +489,12 @@ function eb_serve_theme_root_file() {
     // allen drei Punkten unnachgiebig.
     if ( '/.well-known/apple-app-site-association' === $path ) {
         eb_apple_zuordnung_ausliefern();
+        return;
+    }
+
+    // Googles Zuordnungsdatei — MIT Endung, sonst dieselben Bedingungen.
+    if ( '/.well-known/assetlinks.json' === $path ) {
+        eb_android_zuordnung_ausliefern();
         return;
     }
 

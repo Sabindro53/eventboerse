@@ -126,6 +126,29 @@ Danach in Xcode:
 - Associated Domains: `webcredentials:xn--eventbrse-57a.de` und
   `applinks:xn--eventbrse-57a.de`.
 
+## Android (Stand 07.12.2026)
+
+Dieselbe App, dieselbe `capacitor.config.json` — `server.url` gilt für beide
+Plattformen, die Begründung oben auch. Eingerichtet wird mit
+
+    ./native/android-einrichten.sh
+
+Das braucht JDK 17+ und das Android-SDK (Android Studio), aber **keinen Mac**.
+Wie `ios/` liegt `android/` nicht im Repo: es ist erzeugt, nicht geschrieben.
+
+| iOS | Android |
+|---|---|
+| `/.well-known/apple-app-site-association` | `/.well-known/assetlinks.json` |
+| `EB_APPLE_TEAM_ID` (Secret → wp-config) | `EB_ANDROID_CERT_SHA256` (Secret → wp-config) |
+| `webcredentials:` → Passkeys | `get_login_creds` → Passkeys |
+| `applinks:` + Ausschlüsse | `handle_all_urls` + `autoVerify`, Ausschlüsse ab Android 15 |
+
+Ohne Fingerabdruck liefert der Server 404 — mit derselben Begründung wie bei
+der Team-ID. Geprüft in `tests/e2e/assetlinks.spec.js`.
+
+Google Play verlangt für Leistungen, die außerhalb der App erbracht werden,
+**kein** Play Billing. Stripe bleibt, wie auf iOS und im Web.
+
 ## Die Serverseite der Passkeys ist fertig
 
 `/.well-known/apple-app-site-association` wird ausgeliefert (`functions.php`,
