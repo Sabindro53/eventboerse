@@ -936,6 +936,30 @@ echo json_encode(array(
     expect(create.slice(0, 4000)).toMatch(/'lat'\s*=>\s*\$geo \? \$geo\[0\] : null/);
   });
 
+  test('jede CREATE TABLE übersteht dbDelta() als Ganzes', () => {
+    // dbDelta() zerlegt sein SQL mit explode( ';' ) — auch innerhalb eines
+    // SQL-Kommentars. Vom 10.08. bis 07.12.2026 stand im Koordinaten-Kommentar
+    // ein „;": eb_listings wurde auf jeder FRISCHEN Installation nie angelegt
+    // (Testumgebung, Wiederherstellung). Live fiel es nicht auf, weil die
+    // Tabelle dort schon bestand. Der Migrationstest oben ersetzt
+    // eb_create_tables() durch einen Stub und konnte es nicht sehen.
+    const quellen = [path.join(__dirname, '..', '..', 'functions.php'),
+      ...fs.readdirSync(path.join(__dirname, '..', '..', 'includes'), { recursive: true })
+        .filter((d) => d.endsWith('.php'))
+        .map((d) => path.join(__dirname, '..', '..', 'includes', d))];
+    let geprueft = 0;
+    for (const datei of quellen) {
+      const text = fs.readFileSync(datei, 'utf8');
+      for (const m of text.matchAll(/CREATE TABLE \{\$wpdb->prefix\}(\w+) \(([\s\S]*?)\) \$charset/g)) {
+        geprueft += 1;
+        // Genau das, was dbDelta() tut: am Semikolon trennen.
+        expect(m[2].split(';').length, `${m[1]} in ${path.basename(datei)}: dbDelta() schneidet am „;" ab`)
+          .toBe(1);
+      }
+    }
+    expect(geprueft, 'keine CREATE TABLE gefunden — prüft der Test noch etwas?').toBeGreaterThan(5);
+  });
+
   test('ein halbes Koordinatenpaar erreicht das Frontend nicht', () => {
     // radarPosition() hielte es für genau und rechnete mit einem
     // Nullmeridian-Wert — schlimmer als gar keine Koordinate.
