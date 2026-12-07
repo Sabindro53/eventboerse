@@ -13,7 +13,7 @@ tags: [layer/L5, domain/evolution, share/internal]
 
 Diese Zeilen sind der Ist-Stand; der Ensemble-Kontext liest genau diesen Abschnitt.
 
-- **Playwright-Suite: 1596 Tests in 109 Suiten**, blockierendes Gate in `pr-check.yml`
+- **Playwright-Suite: 1597 Tests in 109 Suiten**, blockierendes Gate in `pr-check.yml`
   (Pflicht-Kontexte: PR-Validierung **und** E2E-Testsuite). Läuft ohne Netzzugang.
 - **16 Tore** (`npm run gate`) grün; `kontext.mjs` misst die Zahlen in `CLAUDE.md`.
 - **Live-Stand-Tor bewährt:** Deploy vergleicht den ausgelieferten `eb-stand` mit dem
@@ -23,6 +23,28 @@ Diese Zeilen sind der Ist-Stand; der Ensemble-Kontext liest genau diesen Abschni
   Organisation); `tagesroutine.yml` auf GitHub läuft weiter.
 - **CLAUDE.md** ist seit 28.11.2026 ein Kern (305 Zeilen); Begründungen in
   `50-Evolution/Lehren/`, die alte Sprint-Historie in `50-Evolution/Archiv/`.
+
+## Fahrplan zum Ziel des Inhabers (07.12.2026)
+
+Auftrag: „Finden und gefunden werden" — Feeds wie Instagram, Inserate mit eBay-Gefühl,
+KI aus unserem RAG ohne viel Token-Kosten, iOS + Android + Web, Stripe-Verwaltung,
+Termine, Buchungen, Zahlungen, Mails und Chat in der App, ruhiges Apple-Design.
+Vieles davon steht schon (Feed, Inserate, Profile, Chat, Buchung, Stripe Connect,
+Board, iOS über Capacitor). Die Etappen, nach Wirkung geordnet:
+
+1. **Wissenssuche ohne Modell** — erledigt in `claude/rag-sparsam`: umformulierte
+   Alltagsfragen 65 % → 93 % lokal richtig (72 Fragen, `node scripts/wissen-messen.mjs`),
+   0 Schein-Treffer. Jede lokal beantwortete Frage kostet keine Tokens.
+2. **Kopfbereich ruhig im Apple-Stil** — Regenbogen-Verlauf in „Plane dein perfektes
+   Event.", Konfetti/Funken, Attrappen-Karten („DJ Max Beats ★ 4.9"). *Gestaltung →
+   Inhaber entscheidet.*
+3. **Stripe-Verwaltung in der App** — Auszahlungen, Kontostand, Belege über
+   Connect-Embedded-Components statt Absprung ins Stripe-Dashboard. *Zahlungsweg →
+   nur mit Inhaber.*
+4. **Android** — Capacitor-Plattform `android` anlegen, wie `native/` für iOS.
+5. **KI-Antworten für alle Nutzer** — erst wenn die lokale Suche nichts findet, mit
+   Antwort-Zwischenspeicher und Tageslimit. *Neue Weitergabe von Nutzerfragen an
+   OpenRouter → Datenschutzerklärung → Inhaber.*
 
 ## Was den Release sperrt (Inhaber)
 

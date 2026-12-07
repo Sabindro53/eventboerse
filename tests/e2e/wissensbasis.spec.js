@@ -59,6 +59,17 @@ test.describe('Wissensbasis: Antworten & Abgrenzung', () => {
   }
 });
 
+test.describe('Wissensbasis: Umformulierte Fragen ohne Modell', () => {
+  // Jede Frage, die die lokale Suche richtig zuordnet, ist eine bezahlte
+  // Modellanfrage weniger. Das Skript misst 72 Fragen in Alltagssprache und
+  // bricht ab, wenn die Quote unter die Untergrenze fällt oder eine
+  // Off-Topic-Frage einen Schein-Treffer bekommt.
+  test('scripts/wissen-messen.mjs --check hält die Untergrenze', () => {
+    const out = execFileSync(process.execPath, [path.join(__dirname, '..', '..', 'scripts', 'wissen-messen.mjs'), '--check'], { encoding: 'utf8' });
+    expect(out).toMatch(/Schein-Treffer 0/);
+  });
+});
+
 test.describe('Wissensbasis: Leckage-Schutz', () => {
   test('Export enthält ausschließlich Quellen aus 10-Produkt (public-Layer)', () => {
     const kb = JSON.parse(fs.readFileSync(KB_PATH, 'utf8'));

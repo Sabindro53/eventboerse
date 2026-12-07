@@ -16855,10 +16855,25 @@ var _EB_KB_STOP = ['und','oder','der','die','das','den','dem','ein','eine','ist'
   'funktioniert','funktionieren','funktionierts','geht','gehts','macht','machen','erklär','erkläre',
   'erklaer','erklaere','sagen','sag','bitte','eigentlich','genau','überhaupt','ueberhaupt',
   // Frage-Modifikatoren ohne eigenen Inhalt („Wie hoch/viel/lange …")
-  'hoch','viel','viele','lange','oft','weit','groß','gross'];
+  'hoch','viel','viele','lange','oft','weit','groß','gross',
+  // Anrede und Füllwörter aus umgangssprachlichen Fragen („was nehmt ihr an …")
+  'ihr','euch','uns','an','in','im','es','auch','noch','schon','mal','dauert','nehmt','krieg',
+  'kriege','kriegt','denn','so','als','meiner','meinem','meinen','wieviel'];
+
+/* Trennbare Verben: „Wie melde ich mich an?" meint Registrieren, nicht
+   Melden — als Wörter allein sähe die Suche nur „melde". */
+var _EB_KB_PHRASEN = [
+  [/\bmelde\b(.*)\ban\b/g, ' registriere $1 '],
+  [/\bstelle\b(.*)\bein\b/g, ' erstelle $1 '],
+  [/\bsage\b(.*)\bab\b/g, ' stornieren $1 '],
+  [/\bwie ?viel geld\b/g, ' budget '],
+  [/\bkomm\w* nicht (mehr )?(in|rein)\b/g, ' passwort vergessen ']
+];
 
 function _ebKbTokens(text) {
-  return String(text || '').toLowerCase()
+  var t = String(text || '').toLowerCase();
+  _EB_KB_PHRASEN.forEach(function(p) { t = t.replace(p[0], p[1]); });
+  return t
     .replace(/[^a-zäöüß0-9\s-]/g, ' ')
     .split(/\s+/)
     // ab 2 Zeichen, damit Fachbegriffe wie „dj" nicht verloren gehen
@@ -16871,52 +16886,115 @@ function _ebKbStem(w) {
   return w.replace(/(ungen|ende|erin|keit|heit|ung|est|ern|em|en|er|es|et|st|e|n|s|t)$/, '');
 }
 
+/* Alltagswörter → Wörter, die in der Wissensbasis stehen.
+   Gemessen mit `node scripts/wissen-messen.mjs`: Nutzer schreiben „Anzeige",
+   die Notizen „Inserat"; Nutzer „absagen", die Notizen „stornieren". Ohne
+   diese Brücke findet die Suche nichts und die Frage geht ins Leere — oder,
+   wo ein Modell angeschlossen ist, an das Modell, das dafür Tokens kostet. */
+var _EB_KB_SYN = {
+  anzeige: ['inserat'], anzeigen: ['inserat'], annonce: ['inserat'], aufgeben: ['erstelle'],
+  online: ['erstelle'], ändern: ['bearbeite'], aendern: ['bearbeite'], entfernen: ['lösche'],
+  absagen: ['stornieren', 'stornierung'], absage: ['stornierung'], abgesagt: ['stornierung'],
+  zurück: ['rückerstattung'], erstattung: ['rückerstattung'],
+  quittung: ['rechnung'], beleg: ['rechnung'],
+  auszahlung: ['ausgezahlt'], überweisung: ['ausgezahlt'], honorar: ['ausgezahlt'],
+  prozent: ['provision'], kommission: ['provision'], anteil: ['provision'],
+  bezahlt: ['zahlt'], zahlungsmethoden: ['bezahle'], zahlungsarten: ['bezahle'], paypal: ['bezahle'],
+  account: ['konto'], profil: ['konto'], login: ['passwort'], einloggen: ['passwort'],
+  handynummer: ['telefonnummer'], nummer: ['telefonnummer'], handy: ['telefonnummer'],
+  seriös: ['vertrauenswürdige'], seriöse: ['vertrauenswürdige'], vertrauen: ['vertrauenswürdige'],
+  betrug: ['verdächtigen'], betrüger: ['verdächtigen'], fake: ['verdächtigen'], scam: ['verdächtigen'],
+  merken: ['speichere'], favoriten: ['speichere'], merkliste: ['speichere'],
+  weihnachtsfeier: ['firmenfeier'], firma: ['firmenfeier'], betriebsfeier: ['firmenfeier'],
+  geburtstagsparty: ['geburtstag'], party: ['geburtstag'], heirat: ['hochzeit'],
+  kunden: ['anfragen'], aufträge: ['anfragen'], schreibe: ['kontaktiere'], schreiben: ['kontaktiere'],
+  nachrichten: ['unterhaltungen'], postfach: ['unterhaltungen'],
+  iphone: ['app'], ios: ['app'],
+  cookie: ['cookies'], tracking: ['cookies'],
+  stadt: ['region'], ort: ['region'], gegend: ['region'],
+  keinen: ['nichts'], keine: ['nichts'], kein: ['nichts'],
+  code: ['bestätigungscode'], anbieter: ['dienstleister'],
+  registrieren: ['registriere'], anmelden: ['registriere'], konto_anlegen: ['registriere']
+};
+
+/** Ein Fragewort und die Wörter, für die es steht. */
+function _ebKbVarianten(w) {
+  return [w].concat(_EB_KB_SYN[w] || []);
+}
+
+/** Wie gut trifft EIN Wort einen Abschnitt? 0 = gar nicht. */
+function _ebKbWortWert(w, e, hay, head) {
+  var keys = e.keys || [];
+  // Kurze Wörter nur als ganzes Wort werten — sonst trifft „hoch" die
+  // „Hochzeit" und eine Off-Topic-Frage bekommt eine Scheinantwort.
+  var whole = function(h) {
+    if (w.length >= 6) return h.indexOf(w) !== -1;
+    return new RegExp('(^|[^a-zäöüß])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-zäöüß]|$)').test(h);
+  };
+  if (whole(head)) return 6;
+  if (keys.indexOf(w) !== -1) return 4;
+  if (whole(hay)) return 2;
+  // Beugung abfangen: „kostet" ~ „Kosten"
+  var stem = _ebKbStem(w);
+  var frag = (stem.length >= 4 && hay.indexOf(stem) !== -1) ? stem : '';
+  // Komposita über Präfixe: „provisionsregelung" ~ „Provision"
+  if (!frag && w.length >= 8) {
+    for (var L = w.length - 1; L >= 6 && !frag; L--) {
+      if (hay.indexOf(w.slice(0, L)) !== -1) frag = w.slice(0, L);
+    }
+  }
+  if (!frag) return 0;
+  // Lange, spezifische Wörter sind ein starkes Signal — und noch stärker,
+  // wenn sie in der Überschrift des Abschnitts stecken.
+  return head.indexOf(frag) !== -1 ? 5 : (w.length >= 8 ? 4 : 1.5);
+}
+
 /** Beste Wissens-Abschnitte zu einer Frage (Keyword-Ranking, lokal). */
 function _ebKbSearch(query, limit) {
   if (_ebKbState !== 'ready' || !_ebKb) return [];
   var qs = _ebKbTokens(query);
   if (!qs.length) return [];
-  var scored = [];
-  _ebKb.entries.forEach(function(e) {
+  var entries = _ebKb.entries;
+  // Pro Abschnitt und Fragewort den besten Wert über alle Varianten.
+  var tabelle = entries.map(function(e) {
     var hay = (e.title + ' ' + e.heading + ' ' + e.text).toLowerCase();
-    var keys = e.keys || [];
+    var head = (e.heading || '').toLowerCase();
+    return qs.map(function(w) {
+      var best = 0;
+      _ebKbVarianten(w).forEach(function(v) {
+        // Eine Synonym-Brücke zählt etwas weniger als das Wort selbst.
+        var wert = _ebKbWortWert(v, e, hay, head) * (v === w ? 1 : 0.9);
+        if (wert > best) best = wert;
+      });
+      return best;
+    });
+  });
+  // Seltene Wörter entscheiden, häufige kaum: „Geld" steht in vielen
+  // Abschnitten, „Quittung" in einem. Ohne diese Gewichtung gewann bei
+  // „ich komme nicht mehr in mein Konto" der Abschnitt mit dem meisten „Geld".
+  var N = entries.length;
+  var gewicht = qs.map(function(_, i) {
+    var df = 0;
+    tabelle.forEach(function(z) { if (z[i] >= 4) df++; });
+    var w = Math.log(1 + N / Math.max(1, df)) / Math.log(1 + N / 4);
+    return Math.min(1.5, Math.max(0.6, w));
+  });
+  // Fragewort als leiser Hinweis: „Wo sind meine Nachrichten?" sucht den
+  // Abschnitt „Wo finde ich …", nicht „Kann ich Nachrichten löschen?".
+  var frageWort = (String(query).toLowerCase().match(/[a-zäöüß]+/) || [''])[0];
+  // „wie" fehlt bewusst: damit beginnt fast jede Überschrift, es unterscheidet nichts.
+  var FRAGEWOERTER = ['wo', 'wann', 'warum', 'was', 'wer', 'kann', 'gibt', 'woran', 'wozu'];
+  var scored = [];
+  entries.forEach(function(e, j) {
     var score = 0, hits = 0;
-    qs.forEach(function(w) {
-      // Kurze Wörter nur als ganzes Wort werten — sonst trifft „hoch" die
-      // „Hochzeit" und eine Off-Topic-Frage bekommt eine Scheinantwort.
-      var whole = function(h) {
-        if (w.length >= 6) return h.indexOf(w) !== -1;
-        return new RegExp('(^|[^a-zäöüß])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-zäöüß]|$)').test(h);
-      };
-      var inKey = keys.indexOf(w) !== -1;
-      var inHead = whole((e.heading || '').toLowerCase());
-      var inText = whole(hay);
-      if (inHead) { score += 6; hits++; }
-      else if (inKey) { score += 4; hits++; }
-      else if (inText) { score += 2; hits++; }
-      else {
-        // Beugung abfangen: „kostet" ~ „Kosten"
-        var stem = _ebKbStem(w);
-        var frag = (stem.length >= 4 && hay.indexOf(stem) !== -1) ? stem : '';
-        // Komposita über Präfixe: „provisionsregelung" ~ „Provision",
-        // „zahlungsdaten" ~ „Zahlung"
-        if (!frag && w.length >= 8) {
-          for (var L = w.length - 1; L >= 6 && !frag; L--) {
-            if (hay.indexOf(w.slice(0, L)) !== -1) frag = w.slice(0, L);
-          }
-        }
-        if (frag) {
-          // Lange, spezifische Wörter sind ein starkes Signal — und noch stärker,
-          // wenn sie in der Überschrift des Abschnitts stecken.
-          var inHeadFrag = (e.heading || '').toLowerCase().indexOf(frag) !== -1;
-          score += inHeadFrag ? 5 : (w.length >= 8 ? 4 : 1.5);
-          hits++;
-        }
-      }
+    tabelle[j].forEach(function(wert, i) {
+      if (wert > 0) { score += wert * gewicht[i]; hits++; }
     });
     if (!hits) return;
     // Abdeckung belohnen: viele der Frage-Wörter gefunden = relevanter
     score *= (0.5 + hits / qs.length);
+    if (FRAGEWOERTER.indexOf(frageWort) !== -1 &&
+        (e.heading || '').toLowerCase().indexOf(frageWort + ' ') === 0) score += 1;
     scored.push({ e: e, score: score, hits: hits });
   });
   scored.sort(function(a, b) { return b.score - a.score; });
