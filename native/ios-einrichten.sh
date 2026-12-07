@@ -31,7 +31,7 @@ PB=/usr/libexec/PlistBuddy
 # ── 1. Capacitor ──────────────────────────────────────────────────────────
 blau "Capacitor installieren"
 if [ ! -d node_modules/@capacitor/ios ]; then
-  npm install --save-dev @capacitor/core @capacitor/cli @capacitor/ios
+  npm install --save-dev --save-exact @capacitor/core@8.6.3 @capacitor/cli@8.6.3 @capacitor/ios@8.6.3
 else
   gruen "schon da"
 fi
