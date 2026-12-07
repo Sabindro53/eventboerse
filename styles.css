@@ -17529,3 +17529,111 @@ body.dark-mode .eb-stripe-vw-reiter[aria-selected="true"] { background: #3a3a3c;
 /* KI-Hilfe im Bot (07.12.2026): sichtbare Kennzeichnung jeder Modell-Antwort. */
 .eb-qa-ki-marke { display: block; margin-top: 6px; font-size: .72rem; opacity: .7; }
 .eb-qa-denkt .eb-qa-bubble { letter-spacing: .2em; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   BEWEGUNG: AUSDRUCKSSTARK (Entscheidung des Inhabers, 07.12.2026)
+   „Motion liquid": Federn statt Kurven, Glas statt Flächen, Bewegung, die
+   auf Scrollen und Tippen antwortet.
+
+   Drei Regeln, damit das nichts kostet, wenn niemand etwas tut:
+   1. KEINE Endlos-Animation und keine rAF-Schleife. Alles hier läuft auf
+      Anlass (Seitenwechsel, Tippen, Scrollen) und endet. leerlauf.spec.js
+      zählt Endlos-Animationen; dieser Block fügt keine hinzu.
+   2. Bewegte Karten benutzen `translate`/`scale` als EIGENE Eigenschaften,
+      nie `transform`. Eine Animation mit Füllmodus überschriebe sonst den
+      `transform` des Hover-Effekts für immer.
+   3. Seiten werden nur in der Deckkraft bewegt. Ein `transform` auf
+      `.page` machte sie für die Dauer zum Bezugsrahmen jedes
+      `position: fixed` darin — Dialoge sprängen.
+   Alles Bewegte steht unter `prefers-reduced-motion: no-preference`.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Feder mit leichtem Überschwingen (≈ iOS-Standardfeder, Dämpfung 0,8). */
+  --eb-feder: linear(0, 0.157 4.1%, 0.483 9.6%, 0.799 16.2%, 0.97 23.1%,
+    1.044 30.4%, 1.058 36.6%, 1.04 45.3%, 1.008 60.3%, 0.998 75%, 1);
+  --eb-feder-dauer: 560ms;
+  --eb-glas-hell: rgba(255, 255, 255, 0.68);
+  --eb-glas-dunkel: rgba(22, 22, 24, 0.66);
+  --eb-glas-filter: blur(22px) saturate(180%);
+  --eb-glas-kante: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* ── Glas: Leisten und Blätter (wirkt auch ohne Bewegung) ─────────────── */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #navbar,
+  .mobile-nav,
+  .post-options-sheet {
+    background: var(--eb-glas-hell);
+    -webkit-backdrop-filter: var(--eb-glas-filter);
+    backdrop-filter: var(--eb-glas-filter);
+  }
+  #navbar { box-shadow: var(--eb-glas-kante); }
+  .mobile-nav { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+  body.dark-mode #navbar,
+  body.dark-mode #navbar.scrolled,
+  body.dark-mode .mobile-nav,
+  body.dark-mode .post-options-sheet {
+    background: var(--eb-glas-dunkel);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ── Seitenwechsel: einblenden, nur Deckkraft (Regel 3) ─────────────── */
+  .page.active { animation: ebSeiteRein 320ms ease-out both; }
+  @keyframes ebSeiteRein { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ── Antippen: federt nach ──────────────────────────────────────────── */
+  .btn-primary:active,
+  .btn-outline:active,
+  .feed-tab:active,
+  .mobile-nav button:active { scale: 0.96; }
+  .feed-action-btn { transition: color 0.15s, background 0.15s, scale var(--eb-feder-dauer) var(--eb-feder); }
+  .feed-action-btn:active { scale: 0.9; transition-duration: 0.12s, 0.12s, 0.12s; }
+  .listing-card {
+    transition: transform 0.45s var(--eb-feder), box-shadow 0.3s ease, scale var(--eb-feder-dauer) var(--eb-feder);
+  }
+  .listing-card:active { scale: 0.975; }
+
+  /* ── Like: das Herz springt mit Feder ───────────────────────────────── */
+  .feed-action-btn.liked .material-icons-round { animation: ebHerz 620ms var(--eb-feder); }
+  @keyframes ebHerz {
+    0%   { scale: 0.55; }
+    55%  { scale: 1.28; }
+    100% { scale: 1; }
+  }
+
+  /* ── Blätter federn herein ──────────────────────────────────────────── */
+  .post-options-sheet { transition: transform var(--eb-feder-dauer) var(--eb-feder); }
+
+  /* ── Scrollen treibt die Karten (Compositor, kein JavaScript) ───────── */
+  @supports (animation-timeline: view()) {
+    .feed-post-card,
+    .listing-card {
+      animation: ebKarteRein linear both;
+      animation-timeline: view();
+      /* Längsformen, nicht `animation-range: entry 0% entry 70%`: csso
+         (Deploy) schreibt daraus „0%entry" ohne Leerzeichen — ungültig. */
+      animation-range-start: entry 0%;
+      animation-range-end: entry 70%;
+    }
+    /* Nur translate: `scale` gehört dem Antippen (eine Animation mit
+       Füllmodus schlüge die :active-Regel). */
+    @keyframes ebKarteRein {
+      from { translate: 0 40px; }
+      to   { translate: 0 0; }
+    }
+    /* Parallaxe: das Bild gleitet langsamer als die Karte. */
+    .feed-post-image:not(.feed-post-image-contain) {
+      animation: ebParallaxe linear both;
+      animation-timeline: view();
+      animation-range: cover;
+      scale: 1.12;
+    }
+    @keyframes ebParallaxe {
+      from { translate: 0 -5%; }
+      to   { translate: 0 5%; }
+    }
+  }
+}
