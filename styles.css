@@ -427,9 +427,11 @@ body.dark-mode .nav-clear-search:hover { background: var(--border-light); }
 /* ── Nav AI Search Button Glow ── */
 .nav-search-ai { position: relative; overflow: visible; }
 .nav-search-ai .label { display: flex !important; align-items: center; gap: 3px; }
-.nav-search-ai .ai-spark { background-image: linear-gradient(135deg, #7c3aed, #a855f7, #ec4899); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: navAiSparkle 2s ease-in-out infinite; }
+.nav-search-ai .ai-spark { color: var(--primary-text); }
 @keyframes navAiSparkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(1.18) rotate(8deg); } }
-.ai-glow-dot { position: absolute; top: 6px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: #a855f7; box-shadow: 0 0 6px 2px rgba(168,85,247,.55); animation: navGlowPulse 2s ease-in-out infinite; }
+.ai-glow-dot { display: none; position: absolute; top: 6px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); }
+/* 07.12.2026: der Punkt pulsierte dauernd lila. Jetzt erscheint er nur noch,
+   wenn eine Suche eingegeben ist (.has-query), ruhig und in der Markenfarbe. */
 @keyframes navGlowPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(1.5); } }
 .nav-search-ai .value { display: block; font-size: .78rem; color: var(--text-light); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .nav-search-ai:hover { background: linear-gradient(135deg, rgba(124,58,237,.06), rgba(168,85,247,.08)) !important; }
@@ -576,7 +578,7 @@ body.dark-mode .nav-clear-search:hover { background: var(--border-light); }
 
 /* Active search query shown in nav AI button */
 .nav-search-ai.has-query #navAiTyping { color: var(--primary); font-weight: 600; opacity: 1 !important; }
-.nav-search-ai.has-query .ai-glow-dot { background: var(--primary); }
+.nav-search-ai.has-query .ai-glow-dot { display: block; background: var(--primary); }
 
 /* Mobile bottom-sheet variant */
 .nav-date-popover.sheet {
@@ -14125,11 +14127,13 @@ body.dark-mode .search-badge-offer { background: rgba(0,166,153,0.12); }
   animation: fadeInPage 0.35s ease forwards;
 }
 
-/* Animated entry for sections */
+/* Animated entry for sections
+ * Dezent: kurz und fast ohne Weg, damit beim Scrollen keine leere Fläche
+ * stehen bleibt. Vorher 0.55s und 24px. */
 .animated-entry {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
 }
 .animated-entry.visible {
   opacity: 1;
@@ -16089,9 +16093,9 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
 .ebsc-stage {
   position: relative;
   border-radius: 24px;
-  background: radial-gradient(120% 140% at 50% 0%, #23202e 0%, #171522 60%, #121019 100%);
+  background: #17151d;
   border: 1px solid rgba(255,255,255,0.08);
-  box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.25);
   min-height: 340px;
   overflow: hidden;
 }
@@ -16641,14 +16645,12 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
    Nebenbei war das `onerror` einer der 459 Inline-Handler, die beim
    CSP-Schritt 2 im Weg stehen — einer weniger, ohne Gegenleistung.
    Soll ein echtes Foto dahinter: `<img>` samt eigener Regel anlegen, nicht
-   eine versteckte Leiche entsperren. Das ist eine Zeile. */
+   eine versteckte Leiche entsperren. Das ist eine Zeile.
+   07.12.2026: die drei Leucht-Flecken (lila, pink, blau) entfernt — eine
+   flache dunkle Fläche, auf Wunsch des Inhabers. */
 .ebsc-stage-bg {
   position: absolute; inset: 0; z-index: 0;
-  background:
-    radial-gradient(90% 70% at 70% 18%, rgba(216,112,255,0.45) 0%, transparent 60%),
-    radial-gradient(70% 60% at 20% 80%, rgba(255,94,148,0.35) 0%, transparent 65%),
-    radial-gradient(50% 45% at 85% 85%, rgba(94,120,255,0.3) 0%, transparent 60%),
-    linear-gradient(175deg, #241b33 0%, #170f22 55%, #0e0a16 100%);
+  background: #17151d;
   overflow: hidden;
 }
 .ebsc-stage-bg::after {
