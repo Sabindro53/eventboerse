@@ -33,7 +33,7 @@ fi
 # ── 1. Capacitor ──────────────────────────────────────────────────────────
 blau "Capacitor installieren"
 if [ ! -d node_modules/@capacitor/android ]; then
-  npm install --save-dev @capacitor/core @capacitor/cli @capacitor/android
+  npm install --save-dev --save-exact @capacitor/core@8.6.3 @capacitor/cli@8.6.3 @capacitor/android@8.6.3
 else
   gruen "schon da"
 fi

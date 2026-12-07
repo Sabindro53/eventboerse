@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eventbörse</title>
+<style>
+  html,body{margin:0;height:100%;font-family:-apple-system,system-ui,sans-serif;background:#fff;color:#1d1d1f}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;box-sizing:border-box}
+  h1{font-size:22px;margin:0}
+  p{margin:0;color:#6e6e73;max-width:28em;line-height:1.5}
+  button{margin-top:8px;font:inherit;font-weight:600;padding:12px 22px;border-radius:12px;border:0;background:#1d1d1f;color:#fff;min-height:44px}
+  @media (prefers-color-scheme: dark){html,body{background:#000;color:#f5f5f7}p{color:#a1a1a6}button{background:#f5f5f7;color:#000}}
+</style>
+</head>
+<body>
+<!-- Die App lädt die Live-Seite (server.url in capacitor.config.json).
+     Diese Seite erscheint nur, wenn das nicht klappt — etwa ohne Netz. -->
+<main>
+  <h1>Keine Verbindung</h1>
+  <p>Die Eventbörse braucht eine Internetverbindung. Prüfe WLAN oder mobile Daten und versuche es noch einmal.</p>
+  <button type="button" onclick="location.href='https://xn--eventbrse-57a.de/'">Erneut versuchen</button>
+</main>
+</body>
+</html>

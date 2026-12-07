@@ -1,7 +1,7 @@
 {
   "appId": "de.eventboerse.app",
   "appName": "Eventbörse",
-  "webDir": "../",
+  "webDir": "native/www",
   "loggingBehavior": "none",
   "server": {
     "url": "https://xn--eventbrse-57a.de",
