@@ -22,6 +22,7 @@ board/40-board-kanban.js
 board/41-flow-zahlung.js
 board/42-guide-social-feed.js
 board/43-planungs-zentrale.js
+board/44-stripe-verwaltung.js
 ui/43-showcase.js
 payments/44-kv-buchung.js
 payments/45-storno.js

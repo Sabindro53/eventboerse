@@ -126,12 +126,12 @@ Die Suite läuft ohne Netzzugang; alle Bibliotheken liegen im Theme.
 | Datei | Inhalt |
 |-------|--------|
 | `app.js` | **Generiert** aus `js/modules/**` via `./build-app-js.sh` — nie von Hand editieren |
-| `js/modules/` | Quelle des Frontends: 33 Module in `core/`, `search/`, `chat/`, `payments/`, `board/`, `ai/`, `ui/`, `social/` (Reihenfolge: `modules.list`) |
+| `js/modules/` | Quelle des Frontends: 34 Module in `core/`, `search/`, `chat/`, `payments/`, `board/`, `ai/`, `ui/`, `social/` (Reihenfolge: `modules.list`) |
 | `styles.css` | ~17 900 Zeilen CSS, mobile-first |
 | `app-shell.html` | **Einzige Quelle des SPA-Bodys** (PHP-frei). Body-Markup NUR hier editieren. |
 | `index.php` | WordPress-Template: PHP-Head (Per-Page-Meta) + `readfile(app-shell.html)` + `wp_footer()`. Body NICHT direkt editieren. |
 | `index.html` | Lokale Dev-Shell, **generiert** via `./build-index-html.sh` (= `index.local-head.html` + `app-shell.html` + `index.local-foot.html`). Nicht von Hand editieren. |
-| `functions.php` | WordPress-Theme: REST API (139 Routen), Asset-Registrierung — 23 davon in `includes/social/` (Freunde, Gruppen, gemeinsamer Plan), 2 in `includes/stimme/` (Sprachausgabe und -erkennung des Assistenten) |
+| `functions.php` | WordPress-Theme: REST API (140 Routen), Asset-Registrierung — 23 davon in `includes/social/` (Freunde, Gruppen, gemeinsamer Plan), 2 in `includes/stimme/` (Sprachausgabe und -erkennung des Assistenten) |
 | `includes/` | Buchung, Storno/Erstattung, Chat-Kontaktschutz, Social, Steuer (PStTG), Stimme, Profil, Sicherheit (Rechte, Rate-Limit, Webhook) |
 | `webauthn.php` | Passkey/WebAuthn ohne Composer-Dependencies |
 | `native/` | Capacitor-Konfiguration, Privacy-Manifest, TestFlight-Notizen (Xcode-Projekt nur auf dem Mac) |
@@ -200,7 +200,7 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
 
 ## Tests (Pflicht vor jedem Merge)
 
-1612 Tests in 110 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
+1622 Tests in 111 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
 (Abschnitt „Test-Landkarte"). Die Zahlen unten misst `kontext.mjs` gegen
 `playwright test --list` — wer eine dieser Suiten ändert, zieht die Zahl nach.
 

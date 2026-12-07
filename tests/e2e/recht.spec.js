@@ -323,7 +323,11 @@ test.describe('Drittanbieter im Auslieferungspfad', () => {
     // an der strengeren Fassung scheitert, misst nicht die Gefahr.
     const alleHosts = zeilen.flatMap(
       (z) => [...z.matchAll(/https:\/\/([a-z0-9.*-]+)/g)].map((m) => m[1]));
-    const fremde = alleHosts.filter((h) => h !== 'js.stripe.com');
+    // connect-js.stripe.com seit 07.12.2026: Stripe-Verwaltung in der App
+    // (Connect embedded components), vom Inhaber freigegeben. Derselbe
+    // Auftragsverarbeiter wie js.stripe.com — kein neuer Dritter.
+    const STRIPE = ['js.stripe.com', 'connect-js.stripe.com'];
+    const fremde = alleHosts.filter((h) => !STRIPE.includes(h));
     expect(fremde, `fremder Skript-Host in der CSP: ${fremde.join(', ')}`).toEqual([]);
     // Gegenprobe: findet die Host-Erhebung überhaupt etwas? Ohne sie wäre
     // ein kaputtes Muster eine Entwarnung — dieselbe Falle wie beim toten
