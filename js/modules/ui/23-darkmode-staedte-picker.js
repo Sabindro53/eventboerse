@@ -158,7 +158,10 @@ function initVisualMotion() {
         entry.target.classList.add('visible');
       }
     });
-  }, { threshold: 0.25 });
+  // threshold 0 statt 0.25: ein Abschnitt, der höher ist als vier
+  // Bildschirme, erreichte nie 25 % Sichtbarkeit und blieb als leere dunkle
+  // Fläche stehen (07.12.2026). Jetzt reicht die erste sichtbare Zeile.
+  }, { threshold: 0 });
 
   sections.forEach(el => {
     el.classList.add('animated-entry');
