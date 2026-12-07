@@ -81,25 +81,26 @@ test.describe('Hero-Überschrift', () => {
     expect(r.text).toBe('Plane dein perfektes Event.');
   });
 
-  test('die Verlaufsschrift bleibt lesbar, nicht transparent ins Nichts', async ({ page }) => {
+  test('die Parole ist einfarbig und lesbar (Inhaber, 07.12.2026)', async ({ page }) => {
+    // Vorher lief ein Verlauf Rot → Lila → Türkis über die Zeile, mit
+    // transparenter Füllung. Entscheidung: ruhig wie Apple, eine Farbe. Die
+    // Gefahr bleibt dieselbe: eine transparente Füllung ohne Verlauf wäre
+    // unsichtbarer Text.
     await openApp(page);
     await warteAufAppBereit(page);
     const r = await page.evaluate(() => {
-      const g = getComputedStyle(document.querySelector('.ai-hero-gradient'));
-      const b = getComputedStyle(document.querySelector('.ai-hero-brand'));
-      return {
-        gVerlauf: g.backgroundImage,
-        gClip: g.webkitBackgroundClip || g.backgroundClip,
-        bVerlauf: b.backgroundImage,
-      };
+      const aus = {};
+      for (const sel of ['.ai-hero-gradient', '.ai-hero-brand']) {
+        const g = getComputedStyle(document.querySelector(sel));
+        aus[sel] = { verlauf: g.backgroundImage, fuellung: g.webkitTextFillColor, farbe: g.color };
+      }
+      return aus;
     });
-    // Dieselbe Eigenschaft, die `css-minify.spec.js` gegen den Minifier
-    // hält: ohne `background-clip: text` wird aus der Verlaufsschrift ein
-    // Farbblock, und bei `-webkit-text-fill-color: transparent` ein
-    // unsichtbarer. Hier geprüft, weil die Zeile neu ist.
-    expect(r.gVerlauf).toContain('gradient');
-    expect(r.gClip).toBe('text');
-    expect(r.bVerlauf).toContain('gradient');
+    for (const [sel, g] of Object.entries(r)) {
+      expect(g.verlauf, `${sel} trägt wieder einen Verlauf`).toBe('none');
+      expect(g.fuellung, `${sel} ist transparent gefüllt — unsichtbarer Text`)
+        .not.toMatch(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)|transparent/);
+    }
   });
 
   test('die Zeile bricht auf dem Telefon wirklich um, statt zu schrumpfen', async ({ page }) => {

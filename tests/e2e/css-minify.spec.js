@@ -67,32 +67,26 @@ test.describe('CSS-Minifizierung: Verlaufsschrift', () => {
     expect(verletzer, `background-Kurzform neben background-clip:text gefunden — Verlaufsschrift bricht nach Minify: ${verletzer.join(', ')}`).toEqual([]);
   });
 
-  test('Live-Check: Hero-Verlaufsschrift rendert mit MINIFIZIERTEM CSS korrekt', async ({ page }) => {
+  test('Live-Check: Hero-Parole bleibt mit MINIFIZIERTEM CSS sichtbar', async ({ page }) => {
+    // Seit 07.12.2026 ist die Parole einfarbig (Inhaber: ruhig wie Apple).
+    // Geprüft wird, was der Minifier noch kaputtmachen kann: dass die Schrift
+    // nach dem Minify transparent oder als Farbblock erscheint.
     const min = minify();
-    // styles.css durch die minifizierte Fassung ersetzen — exakt wie live
     await page.route('**/styles.css*', (route) => {
       route.fulfill({ status: 200, contentType: 'text/css', body: min });
     });
     const errors = await openApp(page);
     await page.waitForSelector('.ai-hero-brand', { timeout: 10000 });
-
     for (const sel of ['.ai-hero-brand', '.ai-hero-gradient']) {
       const style = await page.evaluate((s) => {
         const el = document.querySelector(s);
         if (!el) return null;
         const cs = getComputedStyle(el);
-        return {
-          backgroundImage: cs.backgroundImage,
-          textFillColor: cs.webkitTextFillColor,
-          backgroundClip: cs.webkitBackgroundClip || cs.backgroundClip,
-        };
+        return { fill: cs.webkitTextFillColor, clip: cs.webkitBackgroundClip || cs.backgroundClip, bild: cs.backgroundImage };
       }, sel);
       expect(style, `${sel} muss im DOM existieren`).not.toBeNull();
-      // Der historische Bruch: backgroundImage wird 'none' bzw. clip nicht 'text'
-      // → statt Verlaufsschrift ein massiver Farbblock.
-      expect(style.backgroundImage, `${sel}: Verlauf muss erhalten bleiben`).toContain('gradient');
-      expect(style.backgroundClip, `${sel}: background-clip muss 'text' bleiben`).toBe('text');
-      expect(style.textFillColor, `${sel}: text-fill muss transparent bleiben`).toMatch(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)|transparent/);
+      expect(style.fill, `${sel}: Schrift ist transparent`).not.toMatch(/rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)|transparent/);
+      expect(style.bild, `${sel}: Hintergrundbild hinter der Schrift`).toBe('none');
     }
     expect(errors).toEqual([]);
   });
