@@ -36,6 +36,29 @@ function eb_beitrag_text( $roh, $max ) {
     return $t;
 }
 
+/**
+ * Eine Benachrichtigung an $an — nie an sich selbst, und dieselbe
+ * ($schluessel) höchstens einmal am Tag. Wer ein Like zehnmal an- und
+ * ausschaltet, soll keine zehn Meldungen erzeugen.
+ */
+function eb_beitrag_benachrichtigen( $an, $typ, $titel, $text, $pfad, $schluessel ) {
+    $an = absint( $an );
+    if ( ! $an || $an === get_current_user_id() || ! function_exists( 'eb_notification_add' ) ) {
+        return false;
+    }
+    $merk = 'eb_bn_' . md5( $schluessel );
+    if ( get_transient( $merk ) ) {
+        return false;
+    }
+    set_transient( $merk, 1, DAY_IN_SECONDS );
+    return eb_notification_add( $an, $typ, $titel, $text, home_url( $pfad ) );
+}
+
+function eb_beitrag_wer() {
+    $u = wp_get_current_user();
+    return ( $u && $u->display_name ) ? $u->display_name : 'Jemand';
+}
+
 /* ── Lesen ──────────────────────────────────────────────────────────── */
 
 function eb_beitraege_liste( WP_REST_Request $request ) {
@@ -181,6 +204,10 @@ function eb_beitrag_like( WP_REST_Request $request ) {
         ) );
     }
     $z = eb_beitrag_zaehler_auffrischen( (int) $row['id'] );
+    if ( ! $hat ) {
+        eb_beitrag_benachrichtigen( $row['user_id'], 'like', 'Neues Like',
+            eb_beitrag_wer() . ' gefällt dein Beitrag.', '/aktuelles', 'like|' . $row['id'] . '|' . $ich );
+    }
     return new WP_REST_Response( array( 'geliked' => ! $hat, 'likes' => $z['likes'] ), 200 );
 }
 
@@ -254,6 +281,8 @@ function eb_beitrag_kommentieren( WP_REST_Request $request ) {
         'created_at' => current_time( 'mysql', true ),
     );
     $z = eb_beitrag_zaehler_auffrischen( (int) $row['id'] );
+    eb_beitrag_benachrichtigen( $row['user_id'], 'comment', 'Neuer Kommentar',
+        eb_beitrag_wer() . ': ' . mb_substr( $inhalt, 0, 80 ), '/aktuelles', 'komm|' . $wpdb->insert_id );
     return new WP_REST_Response( array(
         'kommentar'  => eb_beitrag_kommentar_karte( $k, $ich, $row['user_id'] ),
         'kommentare' => $z['kommentare'],
@@ -404,6 +433,8 @@ function eb_folgen_umschalten( WP_REST_Request $request ) {
             "INSERT IGNORE INTO {$tab} (follower_id, followed_id, created_at) VALUES (%d, %d, %s)",
             $ich, $ziel, current_time( 'mysql', true )
         ) );
+        eb_beitrag_benachrichtigen( $ziel, 'follow', 'Neuer Follower',
+            eb_beitrag_wer() . ' folgt dir jetzt.', '/profil', 'folgt|' . $ziel . '|' . $ich );
     }
     return new WP_REST_Response( eb_folgen_stand( $ziel, $ich ), 200 );
 }

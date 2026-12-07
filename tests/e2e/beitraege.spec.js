@@ -115,6 +115,16 @@ test.describe('Beiträge: Server', () => {
     expect(s().routen).toContain('GET /folgen/(?P<id>\\d+) __return_true');
   });
 
+  test('Like, Kommentar und Folgen benachrichtigen — nie sich selbst, Umschalten nur einmal', () => {
+    const m = s().meldungen;
+    // Cem liked, nimmt es zurück: genau EINE Meldung von Cem.
+    expect(m.filter(([an, typ, text]) => an === 1 && typ === 'like' && text.startsWith('Cem'))).toHaveLength(1);
+    expect(m.filter(([an, typ]) => an === 1 && typ === 'comment')).toHaveLength(3);
+    expect(m).toContainEqual([3, 'follow', 'Ben folgt dir jetzt.']);
+    // Anna (1) hat nie sich selbst benachrichtigt: alle Meldungen an 1 kommen von anderen.
+    expect(m.filter(([an, , text]) => an === 1 && text.startsWith('Anna'))).toHaveLength(0);
+  });
+
   test('die Tabellen hängen an eb_social_tabellen_sql() und die Schema-Version ist 3.3+', () => {
     const fg = fs.readFileSync(path.join(ROOT, 'includes/social/freunde-gruppen.php'), 'utf8');
     expect(fg).toMatch(/eb_beitrag_tabellen_sql\(\)\s*\);/);

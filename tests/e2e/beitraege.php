@@ -21,6 +21,7 @@ if ( ! extension_loaded( 'pdo_sqlite' ) ) {
 $wurzel = __DIR__ . '/../..';
 define( 'ABSPATH', $wurzel . '/' );
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 );
 define( 'ARRAY_A', 'ARRAY_A' );
 
 class WP_Error {
@@ -62,6 +63,11 @@ function eb_avatar_url( $seed, $name = '' ) { return 'data:image/svg+xml;base64,
 function eb_handle_von( $id ) { return 'nutzer' . (int) $id; }
 function eb_ops_notify_address() { return 'ops@example.test'; }
 function wp_mail( $an, $betreff, $text ) { $GLOBALS['mails'][] = $betreff; return true; }
+$GLOBALS['transients'] = array();
+function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
+function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
+$GLOBALS['meldungen'] = array();
+function eb_notification_add( $an, $typ, $titel, $text = '', $url = '' ) { $GLOBALS['meldungen'][] = array( $an, $typ, $text ); return true; }
 function eventboerse_check_rate_limit( $a, $l = 5, $w = 900 ) { return true; }
 
 $GLOBALS['ich'] = 0;
@@ -284,4 +290,5 @@ ruf( 'eb_folgen_umschalten', array(), array( 'id' => 99 ) );
 eb_beitraege_konto_loeschen( 99 );
 $aus['folgenNachLoeschen'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_eb_follows WHERE follower_id = 99 OR followed_id = 99" );
 
+$aus['meldungen'] = $GLOBALS['meldungen'];
 echo json_encode( $aus, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
