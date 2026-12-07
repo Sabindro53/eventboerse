@@ -686,6 +686,12 @@ function openQaBot() {
   var input = document.getElementById('qaInput');
   if (!panel || !btn) return;
   _ebKbLoad(); // Wissensbasis beim Öffnen laden (einmalig, still)
+  // Memoji-Nicken (styles.css, ebMemojiNicken): einmal je Öffnen. Klasse
+  // neu setzen, damit es auch beim zweiten Öffnen wieder nickt.
+  btn.classList.remove('is-nicken');
+  void btn.offsetWidth;
+  btn.classList.add('is-nicken');
+  setTimeout(function() { btn.classList.remove('is-nicken'); }, 700);
   panel.hidden = false;
   btn.setAttribute('aria-expanded', 'true');
   if (!_qaBotOpenedOnce) {

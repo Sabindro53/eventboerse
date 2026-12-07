@@ -856,7 +856,53 @@ body.dark-mode .nav-clear-search:hover { background: var(--border-light); }
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  border-radius: 18px 18px 22px 22px;
+}
+/* Memoji-Rahmen: der Kopf sitzt in einem weichen Farbkreis und ragt oben
+   über den Rand hinaus, wie ein Kontaktbild auf dem iPhone. Die Maske ist
+   die Vereinigung aus dem Kreis unten und allem oberhalb seiner Mitte —
+   so endet der Oberkörper rund am Kreis statt gerade abgeschnitten. Der
+   Kreis selbst ist ::before, liegt also unter dem Bild und in der Maske. */
+.eb-qa-launcher-icon {
+  --eb-memoji-r: 30px;
+  -webkit-mask-image: radial-gradient(circle var(--eb-memoji-r) at 50% calc(100% - var(--eb-memoji-r)), #000 calc(var(--eb-memoji-r) - 0.5px), transparent var(--eb-memoji-r)), linear-gradient(#000, #000);
+          mask-image: radial-gradient(circle var(--eb-memoji-r) at 50% calc(100% - var(--eb-memoji-r)), #000 calc(var(--eb-memoji-r) - 0.5px), transparent var(--eb-memoji-r)), linear-gradient(#000, #000);
+  -webkit-mask-size: 100% 100%, 100% calc(100% - var(--eb-memoji-r));
+          mask-size: 100% 100%, 100% calc(100% - var(--eb-memoji-r));
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+.eb-qa-launcher-icon::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--eb-memoji-r) * 2);
+  height: calc(var(--eb-memoji-r) * 2);
+  margin-left: calc(var(--eb-memoji-r) * -1);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,0.75), rgba(255,255,255,0) 58%),
+    linear-gradient(160deg, #ffe0ea 0%, #ffb8cf 55%, #ff9fbd 100%);
+  box-shadow: inset 0 -6px 12px rgba(227,28,95,0.18), inset 0 2px 3px rgba(255,255,255,0.8);
+}
+.eb-qa-launcher-icon > .eb-qa-figur { position: relative; }
+body.dark-mode .eb-qa-launcher-icon::before {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,0.35), rgba(255,255,255,0) 60%),
+    linear-gradient(160deg, #b0567a 0%, #7a2f50 60%, #5b2240 100%);
+  box-shadow: inset 0 -6px 12px rgba(0,0,0,0.3), inset 0 1px 2px rgba(255,255,255,0.3), 0 0 0 1px rgba(255,255,255,0.08);
+}
+.eb-qa-launcher:focus-visible { border-radius: 50%; }
+/* Antippen: ein kurzes Nicken mit Federweg, einmal, nie in Schleife.
+   translate/rotate statt transform, damit :hover am Knopf frei bleibt. */
+@media (prefers-reduced-motion: no-preference) {
+  .eb-qa-launcher.is-nicken .eb-qa-figur { animation: ebMemojiNicken 0.55s cubic-bezier(.3,1.6,.5,1); }
+}
+@keyframes ebMemojiNicken {
+  0% { translate: 0 0; rotate: 0deg; }
+  35% { translate: 0 3px; rotate: -6deg; }
+  70% { translate: 0 -2px; rotate: 3deg; }
+  100% { translate: 0 0; rotate: 0deg; }
 }
 .eb-qa-head-avatar { overflow: hidden; }
 .eb-qa-head-avatar .eb-qa-figur {
@@ -1123,7 +1169,7 @@ body.dark-mode .eb-qa-action {
     justify-content: center;
   }
   .eb-qa-launcher::before { content: none; }
-  .eb-qa-launcher-icon { width: 56px; height: 72px; }
+  .eb-qa-launcher-icon { width: 56px; height: 72px; --eb-memoji-r: 26px; }
   .eb-qa-panel {
     width: calc(100vw - 24px);
     max-height: calc(100vh - var(--nav-height) - var(--mobile-nav-height) - 34px);
