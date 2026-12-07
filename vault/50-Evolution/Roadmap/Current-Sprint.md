@@ -13,7 +13,7 @@ tags: [layer/L5, domain/evolution, share/internal]
 
 Diese Zeilen sind der Ist-Stand; der Ensemble-Kontext liest genau diesen Abschnitt.
 
-- **Playwright-Suite: 1588 Tests in 108 Suiten**, blockierendes Gate in `pr-check.yml`
+- **Playwright-Suite: 1592 Tests in 108 Suiten**, blockierendes Gate in `pr-check.yml`
   (Pflicht-Kontexte: PR-Validierung **und** E2E-Testsuite). Läuft ohne Netzzugang.
 - **16 Tore** (`npm run gate`) grün; `kontext.mjs` misst die Zahlen in `CLAUDE.md`.
 - **Live-Stand-Tor bewährt:** Deploy vergleicht den ausgelieferten `eb-stand` mit dem
@@ -116,6 +116,21 @@ Server-Konfiguration) — Voraussetzung für Passkeys in der iOS-App.
 Format (`AGENTS.md` §7): **Befund** mit Zahl · **Nächster Schritt** mit Datei und
 Fundstelle · **Wer** (`claude` oder `codex`). Neue Einträge oben; abgeschlossene wandern
 ins Archiv.
+
+### Auto-Merge des Autopiloten angehalten (07.12.2026)
+
+**Wer:** claude, auf Wunsch des Inhabers. Zweig `claude/auto-merge-schalter`.
+
+**Befund:** `openrouter-auto-merge.yml` mergte grüne Autopilot-PRs ohne Durchsicht und
+deployte sie danach live.
+
+**Umgesetzt:** Merge nur bei Repository-Variable `EB_AUTO_MERGE` = `an`; sonst Label
+`wartet-auf-inhaber` + ein Kommentar am PR. `auto-merge.spec.js` 9 → 13 Tests, vier
+Mutationen am Schalter werden rot. `tagesroutine.yml` bleibt unverändert (merged nur
+erzeugte Dateien, keinen Modell-Code).
+
+**Nächster Schritt:** Inhaber prüft PRs mit `wartet-auf-inhaber` von Hand; Variable erst
+setzen, wenn die PRs überzeugen.
 
 ### CLAUDE.md auf den Kern gebracht, Sprint aufgeräumt (28.11.2026)
 
