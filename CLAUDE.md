@@ -200,7 +200,7 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
 
 ## Tests (Pflicht vor jedem Merge)
 
-1597 Tests in 109 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
+1613 Tests in 110 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
 (Abschnitt „Test-Landkarte"). Die Zahlen unten misst `kontext.mjs` gegen
 `playwright test --list` — wer eine dieser Suiten ändert, zieht die Zahl nach.
 

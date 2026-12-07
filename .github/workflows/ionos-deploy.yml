@@ -365,6 +365,58 @@ jobs:
           echo "✅ EB_APPLE_TEAM_ID in wp-config.php geschrieben" >> "$GITHUB_STEP_SUMMARY"
           echo "   Danach pruefen: curl -sSI https://xn--eventbrse-57a.de/.well-known/apple-app-site-association" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Inject Android certificate fingerprint into wp-config.php (optional)
+        env:
+          SFTP_PASS: ${{ secrets.IONOS_FTP_PASSWORD }}
+          SFTP_USER: ${{ secrets.IONOS_FTP_USERNAME }}
+          SFTP_HOST: ${{ secrets.IONOS_FTP_SERVER }}
+          ANDROID_SHA256: ${{ secrets.EB_ANDROID_CERT_SHA256 }}
+        run: |
+          # Gegenstueck zur Apple-Team-ID. Der SHA-256 des Signaturzertifikats
+          # ist oeffentlich (er steht in jeder assetlinks.json), gehoert aber
+          # zur Bereitstellung. Mehrere Abdruecke durch Komma getrennt
+          # (Play App Signing + Upload-Schluessel).
+          #
+          # Opt-in: ohne Secret bleibt wp-config.php unveraendert und
+          # /.well-known/assetlinks.json liefert 404 -- "nicht eingerichtet".
+          if [ -z "$ANDROID_SHA256" ]; then
+            echo "ℹ️ EB_ANDROID_CERT_SHA256 nicht gesetzt — wp-config bleibt unveraendert." >> "$GITHUB_STEP_SUMMARY"
+            echo "   /.well-known/assetlinks.json liefert weiterhin 404 (Absicht)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Dieselbe Pruefung wie eb_android_fingerabdruecke(): jeder Eintrag
+          # 32 Hex-Bytes mit Doppelpunkten. Ein Tippfehler scheitert HIER.
+          for fp in $(printf "%s" "$ANDROID_SHA256" | tr ',' ' '); do
+            if ! printf "%s" "$fp" | grep -qE '^([0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}$'; then
+              echo "::error::EB_ANDROID_CERT_SHA256 hat nicht das Format AA:BB:… (32 Bytes)."
+              exit 1
+            fi
+          done
+          SAUBER=$(printf "%s" "$ANDROID_SHA256" | tr -d ' ')
+          lftp -u "$SFTP_USER","$SFTP_PASS" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm yes;
+            get /public/wp-config.php -o /tmp/wp-config.php;
+            bye
+          "
+          sed -i '/EB_ANDROID_CERT_SHA256/d' /tmp/wp-config.php
+          LINENUM=$(grep -n '<?php' /tmp/wp-config.php | head -1 | cut -d: -f1)
+          if [ -z "$LINENUM" ]; then
+            echo "ERROR: <?php not found in wp-config.php!"
+            exit 1
+          fi
+          sed -i "${LINENUM}a\\
+          define('EB_ANDROID_CERT_SHA256', '${SAUBER}');" /tmp/wp-config.php
+          echo "--- verify ---"
+          grep -n 'EB_ANDROID_CERT_SHA256' /tmp/wp-config.php
+          lftp -u "$SFTP_USER","$SFTP_PASS" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm yes;
+            put /tmp/wp-config.php -o /public/wp-config.php;
+            bye
+          "
+          rm -f /tmp/wp-config.php
+          echo "✅ EB_ANDROID_CERT_SHA256 in wp-config.php geschrieben" >> "$GITHUB_STEP_SUMMARY"
+          echo "   Danach pruefen: curl -sS https://xn--eventbrse-57a.de/.well-known/assetlinks.json" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Inject tax identifiers into wp-config.php (optional)
         env:
           SFTP_PASS: ${{ secrets.IONOS_FTP_PASSWORD }}
