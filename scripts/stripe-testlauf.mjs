@@ -52,9 +52,14 @@ export function pruefeSchluessel(env = process.env) {
 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function dc(args, env = {}) {
+// Eine Umgebung für ALLE Compose-Aufrufe. Bekäme `run cli` (wp) eine andere,
+// sähe Compose eine geänderte WordPress-Konfiguration und baute den Container
+// mit leerem Webhook-Geheimnis neu — jeder Webhook liefe dann auf 500.
+const STACK_ENV = {};
+
+function dc(args, env = STACK_ENV) {
   return execFileSync('docker', ['compose', '-f', COMPOSE, ...args], {
-    env: { ...process.env, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, ...STACK_ENV, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
   });
 }
 const wp = (...args) => dc(['run', '--rm', '-T', 'cli', 'wp', ...args]).trim();
@@ -75,15 +80,24 @@ function pruefe(bedingung, meldung) {
 }
 
 /** REST-Aufruf an das Theme, angemeldet per Anwendungspasswort. */
-async function rest(konto, methode, pfad, body) {
-  const res = await fetch(`${BASIS}/wp-json/eventboerse/v1${pfad}`, {
-    method: methode,
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${konto.login}:${konto.passwort}`).toString('base64')}`,
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
+async function rest(konto, methode, pfad, body, versuch = 1) {
+  let res;
+  try {
+    res = await fetch(`${BASIS}/wp-json/eventboerse/v1${pfad}`, {
+      method: methode,
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${konto.login}:${konto.passwort}`).toString('base64')}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (e) {
+    // Lokal einmal gesehen: „fetch failed“ auf einer wiederverwendeten
+    // Keep-Alive-Verbindung, während WordPress normal weiterlief. Ein GET darf
+    // einmal wiederholt werden; ein POST nicht, er könnte schon gewirkt haben.
+    if (methode === 'GET' && versuch === 1) return rest(konto, methode, pfad, body, 2);
+    throw e;
+  }
   return { status: res.status, daten: await res.json().catch(() => ({})) };
 }
 
@@ -116,6 +130,10 @@ function stackAufbauen(env) {
     '--admin_password=testlauf-admin', '--admin_email=admin@example.test', '--skip-email');
   wp('theme', 'activate', 'eventboerse');
   wp('rewrite', 'structure', '/%postname%/');
+  // Das Theme schickt `Idempotency-Key: booking_offer_<id>`. Eine frische DB
+  // fängt wieder bei 1 an — Stripe gäbe 24 h lang den PaymentIntent eines
+  // früheren Laufs zurück. Darum starten die IDs je Lauf woanders.
+  wp('db', 'query', `ALTER TABLE wp_eb_messages AUTO_INCREMENT = ${Date.now() % 1e9}`);
 }
 
 function konto(login, rolle) {
@@ -186,11 +204,11 @@ async function lauf() {
   }
 
   const events = (await ereignisse()).join(',');
-  const env = {
+  const env = Object.assign(STACK_ENV, {
     EB_TESTLAUF_PORT: PORT,
     EB_TESTLAUF_EVENTS: events,
     EB_STRIPE_TEST_WEBHOOK_SECRET: '',
-  };
+  });
   let planer; let anbieter; let connectId = process.env.EB_STRIPE_TEST_CONNECT_ID || '';
   let zahlung; let a1;
 
