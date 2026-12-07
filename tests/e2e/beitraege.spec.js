@@ -115,6 +115,14 @@ test.describe('Beiträge: Server', () => {
     expect(s().routen).toContain('GET /folgen/(?P<id>\\d+) __return_true');
   });
 
+  test('„Folge ich": nur Leute, denen ich folge, und ich selbst; Gäste bekommen 401', () => {
+    expect(s().folgeGast.status).toBe(401);
+    expect(s().folgeLeer.daten.beitraege).toEqual([]);
+    const ids = s().folgeListe.daten.beitraege.map((b) => b.id);
+    expect(ids).toEqual([s().von3]);
+    expect(s().folgeEigene.daten.beitraege.map((b) => b.id)).toEqual([s().von3]);
+  });
+
   test('Like, Kommentar und Folgen benachrichtigen — nie sich selbst, Umschalten nur einmal', () => {
     const m = s().meldungen;
     // Cem liked, nimmt es zurück: genau EINE Meldung von Cem.
@@ -317,5 +325,71 @@ test.describe('Folgen: Profil', () => {
     await expect(page.locator('#followLabel')).toHaveText('Folgen', { timeout: 10000 });
     await page.locator('#followLabel').click();
     expect(rufe.filter((m) => m === 'POST')).toHaveLength(0);
+  });
+});
+
+// ── „Folge ich" ─────────────────────────────────────────────────────────
+test.describe('Beiträge: Reiter „Folge ich"', () => {
+  /** /beitraege mit ?folge=1 getrennt nachstellen; `folge` ist die Antwort darauf. */
+  async function folgeStellen(page, folge) {
+    const rufe = [];
+    await page.route('**/wp-json/eventboerse/v1/beitraege**', async (route) => {
+      const url = new URL(route.request().url());
+      rufe.push(url.search);
+      const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+      if (url.searchParams.get('folge') === '1') return typeof folge === 'number' ? json(folge, { error: 'x' }) : json(200, { beitraege: folge, weiter: 0 });
+      return json(200, { beitraege: [BEITRAG], weiter: 0 });
+    });
+    return rufe;
+  }
+  const REITER = '#page-aktuelles .feed-tab[data-feed="folge"]';
+
+  test('Gäste sehen die Einladung zur Anmeldung, nichts geht an den Server', async ({ page }) => {
+    const rufe = await folgeStellen(page, []);
+    await openApp(page);
+    await spaNavigate(page, 'aktuelles');
+    await page.locator(REITER).click();
+    await expect(page.locator('#feedList .feed-folge-leer')).toContainText('Melde dich an');
+    expect(rufe.filter((s) => s.includes('folge=1'))).toHaveLength(0);
+  });
+
+  test('angemeldet: nur die Beiträge aus ?folge=1, nicht der allgemeine Feed', async ({ page }) => {
+    const GEFOLGT = { ...BEITRAG, id: 8, inhalt: 'Nur für Folgende sichtbar', geliked: true };
+    const rufe = await folgeStellen(page, [GEFOLGT]);
+    await openApp(page);
+    await anmelden(page);
+    await spaNavigate(page, 'aktuelles');
+    await page.locator(REITER).click();
+    await expect(page.locator('#feedList .feed-post-card[data-post-id="b8"]')).toContainText('Nur für Folgende');
+    await expect(page.locator('#feedList ' + KARTE)).toHaveCount(0);
+    await expect(page.locator(REITER)).toHaveClass(/active/);
+    expect(rufe.filter((s) => s.includes('folge=1'))).toHaveLength(1);
+  });
+
+  test('folgt man niemandem, zeigt der Reiter den Weg zu neuen Leuten', async ({ page }) => {
+    await folgeStellen(page, []);
+    await openApp(page);
+    await anmelden(page);
+    await spaNavigate(page, 'aktuelles', 'folge');
+    await expect(page.locator('#feedList .feed-folge-leer')).toContainText('Du folgst noch niemandem');
+    await expect(page.locator('#feedList .feed-folge-leer button')).toContainText('Leute entdecken');
+  });
+
+  test('eine späte Antwort überschreibt keinen anderen Reiter', async ({ page }) => {
+    let freigeben;
+    const gate = new Promise((r) => { freigeben = r; });
+    await page.route('**/wp-json/eventboerse/v1/beitraege**', async (route) => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.get('folge') === '1') await gate;
+      await route.fulfill({ status: 200, contentType: 'application/json',
+        body: JSON.stringify({ beitraege: url.searchParams.get('folge') ? [{ ...BEITRAG, id: 8 }] : [BEITRAG], weiter: 0 }) });
+    });
+    await openApp(page);
+    await anmelden(page);
+    await spaNavigate(page, 'aktuelles', 'folge');
+    await page.locator('#page-aktuelles .feed-tab[data-feed="gesuche"]').click();
+    freigeben();
+    await page.waitForTimeout(400);
+    await expect(page.locator('#feedList .feed-post-card[data-post-id="b8"]')).toHaveCount(0);
   });
 });

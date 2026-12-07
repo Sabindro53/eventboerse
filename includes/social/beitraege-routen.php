@@ -3,6 +3,7 @@
  * REST-Routen für Beiträge im Feed.
  *
  *   GET    /beitraege                         öffentlich, 20 pro Seite, ?vor=<id> ?autor=<id> ?typ=
+ *                                              ?folge=1 (angemeldet): nur Leute, denen ich folge, und ich selbst
  *   POST   /beitraege                         angemeldet, 10 pro Stunde
  *   DELETE /beitraege/<id>                    Verfasser oder Betreiber
  *   POST   /beitraege/<id>/like               angemeldet, schaltet um
@@ -82,6 +83,18 @@ function eb_beitraege_liste( WP_REST_Request $request ) {
     if ( $typ !== '' && in_array( $typ, eb_beitrag_typen(), true ) ) {
         $wo[]    = 'typ = %s';
         $werte[] = $typ;
+    }
+    // „Folge ich": nur Beiträge von Leuten, denen ich folge, plus meine
+    // eigenen (wie bei Instagram erscheint der eigene Beitrag sofort).
+    // Ohne Anmeldung gibt es kein „ich" — dann 401 statt eines leeren Feeds,
+    // damit der Client zur Anmeldung führen kann.
+    if ( $request->get_param( 'folge' ) ) {
+        if ( ! $ich ) {
+            return eb_social_fehler( 'nicht_angemeldet', 401, 'Bitte melde dich an, um zu sehen, wem du folgst.' );
+        }
+        $wo[]    = "( user_id = %d OR user_id IN ( SELECT followed_id FROM {$p}eb_follows WHERE follower_id = %d ) )";
+        $werte[] = $ich;
+        $werte[] = $ich;
     }
     $gesperrt = eb_beitrag_gesperrte_ids( $ich );
     if ( $gesperrt ) {
