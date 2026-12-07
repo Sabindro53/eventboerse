@@ -29,6 +29,7 @@ require_once get_template_directory() . '/includes/security/rate-limit.php';
 require_once get_template_directory() . '/includes/social/freunde-gruppen.php';
 require_once get_template_directory() . '/includes/social/routen.php';
 require_once get_template_directory() . '/includes/social/plan-routen.php';
+require_once get_template_directory() . '/includes/social/beitraege-routen.php';
 require_once get_template_directory() . '/includes/booking.php';
 
 // Wer eine Zahlung erstatten darf. In eigener Datei, weil eine
@@ -3999,9 +4000,12 @@ add_filter( 'rest_post_dispatch', function( $response ) {
  * 3.0: der gemeinsame Plan einer Gruppe — eb_group_plan_items. Zeilen statt
  * eines JSON-Felds, damit zwei Personen sich nicht gegenseitig
  * ueberschreiben; die Begruendung steht in includes/social/plan.php.
+ * 3.3: Beitraege im Feed auf dem Server — eb_posts, eb_post_likes,
+ * eb_post_comments. Vorher lagen sie nur im Browser des Verfassers,
+ * siehe includes/social/beitraege.php.
  */
 if ( ! defined( 'EB_DB_VERSION' ) ) {
-    define( 'EB_DB_VERSION', '3.2' );
+    define( 'EB_DB_VERSION', '3.3' );
 }
 
 /**

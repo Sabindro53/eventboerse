@@ -1377,6 +1377,9 @@
           <button class="tab" id="providerTabGesuche" hidden onclick="switchProviderTab(this, 'gesuche')">
             <span class="material-icons-round">campaign</span> Gesuche
           </button>
+          <button class="tab" id="providerTabBeitraege" hidden onclick="switchProviderTab(this, 'beitraege')">
+            <span class="material-icons-round">dynamic_feed</span> Beiträge
+          </button>
           <button class="tab" data-profil-nur="anbieter" onclick="switchProviderTab(this, 'bewertungen')">
             <span class="material-icons-round">star</span> Bewertungen
           </button>
@@ -1390,6 +1393,9 @@
           </div>
           <div id="provider-tab-gesuche" class="provider-tab-content">
             <div class="listing-grid" id="providerGesuche"></div>
+          </div>
+          <div id="provider-tab-beitraege" class="provider-tab-content">
+            <div class="profil-beitraege" id="providerBeitraege"></div>
           </div>
           <div id="provider-tab-bewertungen" class="provider-tab-content">
             <div id="providerReviewsList"></div>

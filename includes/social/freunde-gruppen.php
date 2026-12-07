@@ -50,6 +50,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // einbindet — der Migrations-Prüfstand tut genau das —, bekäme sonst eine
 // Tabelle zu wenig, ohne dass es irgendwo auffiele.
 require_once __DIR__ . '/plan.php';
+require_once __DIR__ . '/beitraege.php';
 
 /** Höchstzahl Gruppen je Nutzer — ein Deckel, kein Geschäftsmodell. */
 if ( ! defined( 'EB_MAX_GRUPPEN' ) ) {
@@ -874,5 +875,5 @@ function eb_social_tabellen_sql() {
     // Migrations-Prüfstand tut genau das), bekäme drei statt vier und
     // merkte es nirgends. Die Datei lädt ihre Ergänzung deshalb selbst,
     // ganz oben.
-    return array_merge( array( $friendships, $groups, $members ), eb_plan_tabellen_sql() );
+    return array_merge( array( $friendships, $groups, $members ), eb_plan_tabellen_sql(), eb_beitrag_tabellen_sql() );
 }
