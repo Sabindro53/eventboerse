@@ -264,4 +264,24 @@ $aus['nachKontoLoeschen'] = $wpdb->get_row( "SELECT likes, kommentare FROM wp_eb
 eb_beitraege_konto_loeschen( 1 );
 $aus['annaRest'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_eb_posts WHERE user_id = 1" );
 
+// Folgen
+als( 0 );
+$aus['folgenGast']     = ruf( 'eb_folgen_lesen', array(), array( 'id' => 3 ) );
+als( 2 );
+$aus['folgen']         = ruf( 'eb_folgen_umschalten', array(), array( 'id' => 3 ) );
+als( 99 );
+$aus['folgen2']        = ruf( 'eb_folgen_umschalten', array(), array( 'id' => 3 ) );
+als( 2 );
+$aus['folgenStand']    = ruf( 'eb_folgen_lesen', array(), array( 'id' => 3 ) );
+$aus['entfolgen']      = ruf( 'eb_folgen_umschalten', array(), array( 'id' => 3 ) );
+$aus['selbst']         = ruf( 'eb_folgen_umschalten', array(), array( 'id' => 2 ) );
+$aus['unbekannt']      = ruf( 'eb_folgen_umschalten', array(), array( 'id' => 4711 ) );
+$wpdb->pdo->exec( "INSERT INTO wp_eb_friendships (user_low, user_high, requester_id, status) VALUES (2, 3, 3, 'blocked')" );
+$aus['gesperrtFolgen'] = ruf( 'eb_folgen_umschalten', array(), array( 'id' => 3 ) );
+$wpdb->pdo->exec( "DELETE FROM wp_eb_friendships" );
+als( 3 );
+ruf( 'eb_folgen_umschalten', array(), array( 'id' => 99 ) );
+eb_beitraege_konto_loeschen( 99 );
+$aus['folgenNachLoeschen'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_eb_follows WHERE follower_id = 99 OR followed_id = 99" );
+
 echo json_encode( $aus, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );

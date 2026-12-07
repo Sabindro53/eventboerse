@@ -834,6 +834,7 @@ function loadProvider(providerId) {
   loadProviderCollaborations(pid, isOwnProviderProfile);
   renderOwnProfileHub(pid);
   if (typeof profilBeitraegeLaden === 'function') profilBeitraegeLaden(pid);
+  profilFolgenLaden(pid);
 }
 
 function switchProviderTab(btn, tab) {
@@ -1723,13 +1724,36 @@ function lightboxNav(dir) {
   lb.addEventListener('wheel', function(e) { e.preventDefault(); }, { passive: false });
 })();
 
+/* Folgen — auf dem Server (/folgen/<id>). Bis 12/2026 schaltete der Knopf
+ * nur sein Symbol um und vergaß es beim nächsten Laden. */
+function _folgenKnopfZeigen(folgt) {
+  var icon = document.getElementById('followIcon');
+  var label = document.getElementById('followLabel');
+  if (icon) icon.textContent = folgt ? 'person_remove' : 'person_add';
+  if (label) label.textContent = folgt ? 'Entfolgen' : 'Folgen';
+}
+
+function profilFolgenLaden(pid) {
+  if (!pid || !document.getElementById('followLabel')) return Promise.resolve(null);
+  return fetch(_apiUrl('folgen/' + pid), { headers: _apiHeaders(), credentials: 'same-origin' })
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (d && _currentProviderId === pid) _folgenKnopfZeigen(!!d.folgt);
+      return d;
+    }).catch(function() { return null; });
+}
+
 function toggleFollow() {
-  const icon = document.getElementById('followIcon');
-  const label = document.getElementById('followLabel');
-  const following = icon.textContent.trim() === 'person_add';
-  icon.textContent = following ? 'person_remove' : 'person_add';
-  label.textContent = following ? 'Entfolgen' : 'Folgen';
-  showToast(following ? 'Du folgst jetzt diesem Anbieter!' : 'Du folgst nicht mehr.', following ? 'person_add' : 'person_remove');
+  if (!isLoggedIn || !currentUser) { showToast('Bitte melde dich an, um zu folgen.', 'lock'); try { openModal('loginModal'); } catch (e) {} return; }
+  var pid = _currentProviderId;
+  if (!pid) return;
+  fetch(_apiUrl('folgen/' + pid), { method: 'POST', headers: _apiHeaders(), credentials: 'same-origin' })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { if (!r.ok) throw new Error(d.message || 'Das hat nicht geklappt.'); return d; }); })
+    .then(function(d) {
+      _folgenKnopfZeigen(!!d.folgt);
+      showToast(d.folgt ? 'Du folgst jetzt diesem Profil.' : 'Du folgst nicht mehr.', d.folgt ? 'person_add' : 'person_remove');
+    })
+    .catch(function(e) { showToast(e.message, 'error_outline'); });
 }
 
 function shareProvider() {

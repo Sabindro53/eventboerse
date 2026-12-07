@@ -93,7 +93,17 @@ function eb_beitrag_tabellen_sql() {
         KEY idx_user (user_id)
     ) $charset;";
 
-    return array( $posts, $likes, $kommentare );
+    // Folgen: eine Richtung, ohne Zustimmung — anders als Freundschaft.
+    // Wer folgt, sieht nichts, was nicht ohnehin öffentlich ist.
+    $folgen = "CREATE TABLE {$wpdb->prefix}eb_follows (
+        follower_id bigint(20) unsigned NOT NULL,
+        followed_id bigint(20) unsigned NOT NULL,
+        created_at datetime NOT NULL,
+        PRIMARY KEY  (follower_id, followed_id),
+        KEY idx_followed (followed_id)
+    ) $charset;";
+
+    return array( $posts, $likes, $kommentare, $folgen );
 }
 
 /** UTC-Zeit aus der Datenbank als ISO-Zeichenkette. */
@@ -235,6 +245,8 @@ function eb_beitraege_konto_loeschen( $user_id ) {
     }
     $wpdb->delete( $p . 'eb_post_likes', array( 'user_id' => $user_id ), array( '%d' ) );
     $wpdb->delete( $p . 'eb_post_comments', array( 'user_id' => $user_id ), array( '%d' ) );
+    $wpdb->delete( $p . 'eb_follows', array( 'follower_id' => $user_id ), array( '%d' ) );
+    $wpdb->delete( $p . 'eb_follows', array( 'followed_id' => $user_id ), array( '%d' ) );
     foreach ( $betroffen as $pid ) {
         if ( ! in_array( $pid, $eigene, false ) ) {
             eb_beitrag_zaehler_auffrischen( (int) $pid );

@@ -22,7 +22,7 @@ test.describe('Beiträge: Server', () => {
     for (const z of r.filter((x) => !x.startsWith('GET '))) {
       expect(z, z).toMatch(/ is_user_logged_in$/);
     }
-    expect(r).toHaveLength(8);
+    expect(r).toHaveLength(10);
   });
 
   test('ein Beitrag wird angelegt, HTML wird entfernt, das Bild kommt vom Server', () => {
@@ -100,6 +100,19 @@ test.describe('Beiträge: Server', () => {
   test('Konto gelöscht: Beiträge, Likes und Kommentare weg, Zähler stimmen', () => {
     expect(s().nachKontoLoeschen).toEqual({ likes: 0, kommentare: 0 });
     expect(s().annaRest).toBe(0);
+  });
+
+  test('Folgen: Gäste lesen die Zahl, Angemeldete schalten um, nie sich selbst, nie gesperrt', () => {
+    expect(s().folgenGast.daten).toEqual({ folgt: false, folgende: 0 });
+    expect(s().folgen.daten).toEqual({ folgt: true, folgende: 1 });
+    expect(s().folgen2.daten).toEqual({ folgt: true, folgende: 2 });
+    expect(s().folgenStand.daten).toEqual({ folgt: true, folgende: 2 });
+    expect(s().entfolgen.daten).toEqual({ folgt: false, folgende: 1 });
+    expect(s().selbst.status).toBe(400);
+    expect(s().unbekannt.status).toBe(404);
+    expect(s().gesperrtFolgen.status).toBe(404);
+    expect(s().folgenNachLoeschen).toBe(0);
+    expect(s().routen).toContain('GET /folgen/(?P<id>\\d+) __return_true');
   });
 
   test('die Tabellen hängen an eb_social_tabellen_sql() und die Schema-Version ist 3.3+', () => {
@@ -257,5 +270,42 @@ test.describe('Beiträge: Profil', () => {
     await spaNavigate(page, 'provider', 90001);
     await page.waitForTimeout(500);
     await expect(page.locator('#providerTabBeitraege')).toBeHidden();
+  });
+});
+
+test.describe('Folgen: Profil', () => {
+  async function profilStellen(page, folgt) {
+    const rufe = [];
+    await page.route('**/wp-json/eventboerse/v1/provider/11?**', (route) => route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ id: 11, name: 'Maria Heilig', role: 'Eventplaner', since: '2026', tagline: '',
+        location: '', bio: '', photoUrl: '', gallery: [], listings: [], reviews: [], collaborations: [] }) }));
+    await page.route('**/wp-json/eventboerse/v1/folgen/11', (route) => {
+      rufe.push(route.request().method());
+      if (route.request().method() === 'POST') folgt = !folgt;
+      return route.fulfill({ status: 200, contentType: 'application/json',
+        body: JSON.stringify({ folgt, folgende: folgt ? 1 : 0 }) });
+    });
+    return rufe;
+  }
+
+  test('der Knopf zeigt den Stand vom Server und schaltet über den Server um', async ({ page }) => {
+    const rufe = await profilStellen(page, true);
+    await openApp(page);
+    await anmelden(page);
+    await spaNavigate(page, 'provider', 11);
+    await expect(page.locator('#followLabel')).toHaveText('Entfolgen', { timeout: 10000 });
+    await page.locator('#followLabel').click();
+    await expect(page.locator('#followLabel')).toHaveText('Folgen');
+    expect(rufe).toEqual(['GET', 'POST']);
+  });
+
+  test('Gäste werden zur Anmeldung geschickt, nichts wird gesendet', async ({ page }) => {
+    const rufe = await profilStellen(page, false);
+    await openApp(page);
+    await spaNavigate(page, 'provider', 11);
+    await expect(page.locator('#followLabel')).toHaveText('Folgen', { timeout: 10000 });
+    await page.locator('#followLabel').click();
+    expect(rufe.filter((m) => m === 'POST')).toHaveLength(0);
   });
 });

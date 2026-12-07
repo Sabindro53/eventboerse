@@ -10,6 +10,8 @@
  *   POST   /beitraege/<id>/kommentare         angemeldet, 60 pro Stunde
  *   DELETE /beitraege/<id>/kommentare/<kid>   Verfasser des Kommentars, des Beitrags oder Betreiber
  *   POST   /beitraege/<id>/melden             angemeldet, landet in eb_content_reports
+ *   GET    /folgen/<id>                       öffentlich: Zahl der Folgenden, und ob ich folge
+ *   POST   /folgen/<id>                       angemeldet, schaltet um
  *
  * „Nicht gefunden" gilt auch für Beiträge, die es gibt, die der Fragende
  * aber wegen einer Sperre nicht sehen darf — wie bei den Gruppen.
@@ -346,6 +348,66 @@ function eb_beitrag_melden( WP_REST_Request $request ) {
     return new WP_REST_Response( array( 'success' => true, 'fall' => $fall ), 201 );
 }
 
+/* ── Folgen ─────────────────────────────────────────────────────────── */
+
+function eb_folgen_stand( $ziel, $ich ) {
+    global $wpdb;
+    $tab = $wpdb->prefix . 'eb_follows';
+    $zahl = (int) $wpdb->get_var( $wpdb->prepare(
+        "SELECT COUNT(*) FROM {$tab} WHERE followed_id = %d", $ziel
+    ) );
+    $folgt = $ich ? (bool) $wpdb->get_var( $wpdb->prepare(
+        "SELECT COUNT(*) FROM {$tab} WHERE follower_id = %d AND followed_id = %d", $ich, $ziel
+    ) ) : false;
+    return array( 'folgt' => $folgt, 'folgende' => $zahl );
+}
+
+/** Gibt es das Konto, und darf $ich es sehen? Sonst „nicht gefunden". */
+function eb_folgen_ziel( $id, $ich ) {
+    $id = absint( $id );
+    if ( ! $id || ! get_userdata( $id ) || in_array( $id, eb_beitrag_gesperrte_ids( $ich ), true ) ) {
+        return 0;
+    }
+    return $id;
+}
+
+function eb_folgen_lesen( WP_REST_Request $request ) {
+    $ich  = get_current_user_id();
+    $ziel = eb_folgen_ziel( $request['id'], $ich );
+    if ( ! $ziel ) {
+        return eb_social_fehler( 'nicht_gefunden', 404, 'Konto nicht gefunden.' );
+    }
+    $antwort = new WP_REST_Response( eb_folgen_stand( $ziel, $ich ), 200 );
+    $antwort->header( 'Cache-Control', 'no-store, private' );
+    return $antwort;
+}
+
+function eb_folgen_umschalten( WP_REST_Request $request ) {
+    global $wpdb;
+    $rl = eventboerse_check_rate_limit( 'folgen', 120, HOUR_IN_SECONDS );
+    if ( is_wp_error( $rl ) ) {
+        return $rl;
+    }
+    $ich  = get_current_user_id();
+    $ziel = eb_folgen_ziel( $request['id'], $ich );
+    if ( ! $ziel ) {
+        return eb_social_fehler( 'nicht_gefunden', 404, 'Konto nicht gefunden.' );
+    }
+    if ( $ziel === $ich ) {
+        return eb_social_fehler( 'ungueltig', 400, 'Dir selbst kannst du nicht folgen.' );
+    }
+    $tab = $wpdb->prefix . 'eb_follows';
+    if ( eb_folgen_stand( $ziel, $ich )['folgt'] ) {
+        $wpdb->delete( $tab, array( 'follower_id' => $ich, 'followed_id' => $ziel ), array( '%d', '%d' ) );
+    } else {
+        $wpdb->query( $wpdb->prepare(
+            "INSERT IGNORE INTO {$tab} (follower_id, followed_id, created_at) VALUES (%d, %d, %s)",
+            $ich, $ziel, current_time( 'mysql', true )
+        ) );
+    }
+    return new WP_REST_Response( eb_folgen_stand( $ziel, $ich ), 200 );
+}
+
 /* ── Registrierung ──────────────────────────────────────────────────── */
 
 function eb_beitrag_routen_registrieren() {
@@ -372,6 +434,10 @@ function eb_beitrag_routen_registrieren() {
     ) );
     register_rest_route( $ns, $id . '/melden', array(
         'methods' => 'POST', 'callback' => 'eb_beitrag_melden', 'permission_callback' => $auf,
+    ) );
+    register_rest_route( $ns, '/folgen/(?P<id>\d+)', array(
+        array( 'methods' => 'GET',  'callback' => 'eb_folgen_lesen',      'permission_callback' => '__return_true' ),
+        array( 'methods' => 'POST', 'callback' => 'eb_folgen_umschalten', 'permission_callback' => $auf ),
     ) );
 }
 add_action( 'rest_api_init', 'eb_beitrag_routen_registrieren' );
