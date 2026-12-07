@@ -254,7 +254,11 @@ jobs:
             exit 1
           }
 
+      # Schalter des Inhabers (derselbe wie beim Autopiloten): nur `an` liefert
+      # Zweig, PR, Merge und damit Deploy. Seit 07.12.2026 aus — die Pruefungen
+      # oben laufen weiter und melden Ausfaelle wie bisher.
       - name: Committen, falls geaendert
+        if: vars.EB_AUTO_MERGE == 'an'
         env:
           GH_TOKEN: ${{ steps.apptoken.outputs.token || secrets.GITHUB_TOKEN }}
           HAT_ROUTINE_TOKEN: ${{ steps.apptoken.outputs.token != '' }}

@@ -310,3 +310,21 @@ test.describe('Auto-Merge: Schalter des Inhabers', () => {
     expect(WF).toMatch(/EB_AUTO_MERGE:\s*\$\{\{\s*vars\.EB_AUTO_MERGE\s*\}\}/);
   });
 });
+
+// Derselbe Schalter haelt die Lieferung der Tagesroutine an: kein Zweig, kein
+// PR, kein Merge, kein Deploy. Die Pruefungen der Routine laufen weiter.
+test.describe('Tagesroutine: Lieferung hinter demselben Schalter', () => {
+  const { workflowSchritte } = require('./lib/workflow-schritte');
+  const routine = workflowSchritte(path.join(ROOT, '.github', 'workflows', 'tagesroutine.yml'));
+  const LIEFERT = /git push|git commit|gh pr (create|merge)/;
+
+  test('jeder liefernde Schritt läuft nur bei EB_AUTO_MERGE = an', () => {
+    const liefernd = routine.alle().filter((s) => LIEFERT.test(s.block));
+    expect(liefernd.length, 'kein liefernder Schritt gefunden — prüft der Test noch etwas?')
+      .toBeGreaterThan(0);
+    for (const s of liefernd) {
+      expect(s.block, `„${s.name}" liefert ohne Schalter`)
+        .toMatch(/^\s+if: vars\.EB_AUTO_MERGE == 'an'\s*$/m);
+    }
+  });
+});

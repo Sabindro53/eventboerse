@@ -190,8 +190,9 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
   `core/30-auth.js`, `payments/`.
 - **PR-Check:** Der erzwungene Kontext hängt per `needs: tests` + `if: always()` an der
   vollen Suite — ein übersprungener Pflicht-Check gälte sonst als bestanden.
-- **Auto-Merge des Autopiloten:** nur bei Repository-Variable `EB_AUTO_MERGE` = `an`;
-  fehlt sie, wartet der PR mit Label `wartet-auf-inhaber` (angehalten seit 07.12.2026).
+- **Schalter `EB_AUTO_MERGE`** (Repository-Variable, seit 07.12.2026 aus): nur `an` merged
+  Autopilot-PRs (sonst Label `wartet-auf-inhaber`) und liefert die Tagesroutine aus
+  (sonst laufen nur ihre Prüfungen).
 - **Tagesroutine:** erneuert Demo-Feed, Aktivitäten, Rechtslage, Auftragsstrom; ein PR wird
   am selben Tag gemergt oder geschlossen.
 - **Deploy:** Push auf `main` → `.github/workflows/ionos-deploy.yml` → SFTP nach
@@ -201,7 +202,7 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
 
 ## Tests (Pflicht vor jedem Merge)
 
-1592 Tests in 108 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
+1593 Tests in 108 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
 (Abschnitt „Test-Landkarte"). Die Zahlen unten misst `kontext.mjs` gegen
 `playwright test --list` — wer eine dieser Suiten ändert, zieht die Zahl nach.
 
@@ -217,7 +218,7 @@ npx playwright test tests/e2e/profil-oeffentlich.spec.js   # 16 Tests, 14 Mutati
 # CI, Tore & Deploy
 npx playwright test tests/e2e/tore.spec.js   # 10 Tests, 14 Mutationen
 npx playwright test tests/e2e/ci-zeitlimit.spec.js   # 3 Tests, 9 Mutationen
-npx playwright test tests/e2e/auto-merge.spec.js   # 13 Tests, 4 Mutationen am Schalter
+npx playwright test tests/e2e/auto-merge.spec.js   # 14 Tests, 6 Mutationen am Schalter
 npx playwright test tests/e2e/live-stand.spec.js   # 19 Tests, 14 Mutationen
 npx playwright test tests/e2e/site-monitor.spec.js # 9 Tests
 npx playwright test tests/e2e/zusammenarbeit.spec.js   # 7 Tests, 6 Mutationen
