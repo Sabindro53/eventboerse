@@ -3068,7 +3068,7 @@ document.addEventListener('DOMContentLoaded', function() {
  */
 function ebDekoRuhenLassen() {
   if (ebDekoRuhenLassen._an || typeof IntersectionObserver !== 'function') return;
-  var ziele = document.querySelectorAll('.hero-fx, .ai-hero, [data-eb-deko]');
+  var ziele = document.querySelectorAll('.hero-night, .ai-hero, [data-eb-deko]');
   if (!ziele.length) return;
   ebDekoRuhenLassen._an = true;
 

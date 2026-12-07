@@ -101,9 +101,12 @@ test.describe('Leerlauf: was die Seite kostet, wenn niemand etwas tut', () => {
     await startseite(page);
     const alle = await dauerAnimationen(page);
 
+    // Seit 07.12.2026 (Kopfbereich ruhig, Inhaber) laufen hier 4 statt 58:
+    // drei Hintergrund-Kugeln und der Punkt im Hinweis. Die Untergrenze 3
+    // hält die Prüfung sehend, ohne die alte Deko zurückzuverlangen.
     expect(alle.length, 'es läuft gar keine Dauer-Animation — dann ist diese '
       + 'Prüfung blind (läuft die Seite versehentlich mit reducedMotion?)')
-      .toBeGreaterThan(10);
+      .toBeGreaterThanOrEqual(3);
 
     const blind = alle.filter((a) => a.unsichtbar);
     expect(blind.map((a) => `${a.name} auf ${a.ziel} (${a.unsichtbar})`),
@@ -181,7 +184,7 @@ test.describe('Leerlauf: was die Seite kostet, wenn niemand etwas tut', () => {
     // unterscheiden. `animation: none` sähe in der blossen Anzahl genauso
     // aus wie `paused` — nur beginnt danach alles von vorn.
     const uhr = () => page.evaluate(() => {
-      const a = document.getAnimations().find((x) => x.animationName === 'heroFwRise');
+      const a = document.getAnimations().find((x) => x.animationName === 'aiOrbFloat');
       return a ? Math.round(a.currentTime || 0) : -1;
     });
 
@@ -193,13 +196,21 @@ test.describe('Leerlauf: was die Seite kostet, wenn niemand etwas tut', () => {
     await page.evaluate(() => window.scrollTo(0, 4000));
     await page.waitForTimeout(2500);
     const unten = await laufend();
+    // Was im KOPFBEREICH läuft, muss unten stehen. Gezählt über alle wäre
+    // seit dem ruhigen Kopfbereich (4 statt 58) zu grob: unten laufen zu
+    // Recht der Knopf-Atem und der Schreibcursor der Demo, die dort im Bild
+    // sind.
+    const kopfUnten = await page.evaluate(() => document.getAnimations()
+      .filter((a) => a.effect.getTiming().iterations === Infinity && a.playState === 'running'
+        && a.effect.target && a.effect.target.closest && a.effect.target.closest('.ai-hero, .hero-night'))
+      .map((a) => a.animationName));
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(900);
     const zurueck = await laufend();
     const uhrZurueck = await uhr();
 
-    expect(uhrOben, 'die Probe-Animation heroFwRise gibt es nicht mehr — '
+    expect(uhrOben, 'die Probe-Animation aiOrbFloat gibt es nicht mehr — '
       + 'dann misst dieser Test das Anhalten nicht').toBeGreaterThan(500);
     expect(uhrZurueck, `die Deko lief nach dem Zurückscrollen bei `
       + `${uhrZurueck} ms wieder an, vorher stand sie bei ${uhrOben} ms — sie `
@@ -208,10 +219,11 @@ test.describe('Leerlauf: was die Seite kostet, wenn niemand etwas tut', () => {
       + '`animation: none`').toBeGreaterThan(uhrOben * 0.8);
 
     expect(oben, 'oben läuft keine Deko — dann prüft dieser Test nichts')
-      .toBeGreaterThan(10);
-    expect(unten, `weit unten laufen weiterhin ${unten} von ${oben} Animationen. `
+      .toBeGreaterThanOrEqual(3);
+    expect(kopfUnten, `weit unten laufen im Kopfbereich weiterhin `
+      + `${kopfUnten.join(', ')} (insgesamt ${unten} von ${oben}). `
       + 'Der IntersectionObserver in ebDekoRuhenLassen() greift nicht, oder '
-      + '.eb-deko-ruht hält nicht mehr an').toBeLessThan(oben / 2);
+      + '.eb-deko-ruht hält nicht mehr an').toEqual([]);
     // MINDESTENS so viele wie oben, nicht genau so viele. Beim Weg nach
     // unten bekommen weitere Abschnitte `.visible`, deren Animationen
     // danach zu Recht laufen — die erste Fassung verlangte Gleichheit und

@@ -192,10 +192,6 @@ html.dark-early body {
   --danger-glow: rgba(221, 51, 51, .45);
   --primary-ultralight: rgba(255,56,92,.05);
   --bg-soft: rgba(0,0,0,.04);
-  /* Konfetti-Runden. Der Kommentar bei .ai-popper sagte seit dem 13.09.2026,
-     die Zahl stehe „an EINER Stelle" — sie stand viermal als Fallback da,
-     weil dieses Token fehlte. Jetzt stimmt die Aussage. */
-  --pp-runden: 2;
 }
 
 /* ---- Reset ---- */
@@ -1309,324 +1305,15 @@ body.dark-mode .eb-qa-action {
   align-items: center;
   justify-content: center;
   /* KEIN overflow:hidden — sonst schneidet der Hero die Suchvorschläge ab.
-     Die Deko-Ebenen (.ai-hero-bg/.ai-hero-decor/.ai-hero-poppers) clippen
-     sich selbst, damit nichts aus dem Hero herausragt. */
+     Die Hintergrund-Ebene (.ai-hero-bg) clippt sich selbst, damit nichts
+     aus dem Hero herausragt. */
   padding: calc(var(--nav-height) + 16px) 24px 24px;
   background: linear-gradient(160deg, #fff 0%, #fef2f5 45%, #f0fafe 100%);
 }
 .ai-hero-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 
-/* ── Professional party-poppers (SVG): striped cone + streamers + confetti ──
-   Each .ai-popper is a tiny inline SVG with:
-     • .ai-popper-cone  — cone body, white stripes, dark mouth opening
-     • .ai-popper-stream × 4 — curved streamer paths, animated via stroke-dashoffset
-                              so they appear to be 'drawn' out of the cone mouth
-     • .ai-popper-bit × 6   — confetti rects + circles, each flying in its own
-                              direction with rotation and gravity drop
-   Wrapper does the launch motion (anticipation → shoot → settle → fade).
-
-   ── WARUM ZWEI RUNDEN UND NICHT ENDLOS (13.09.2026) ────────────────────
-   Ein Popper ist ein GRUSS, kein Dauerzustand. Endlos lief er in einer
-   11-Sekunden-Schleife, und von 72 % bis 100 % jedes Zyklus stand er auf
-   `opacity: 0` — seine 28 Unteranimationen liefen darin weiter, fuer etwas,
-   das niemand sieht. Dieselbe Klasse wie der Farbverlauf im geschlossenen
-   Dropdown.
-   Gemessen auf der Landeseite, Hauptthread je 3 s (Median aus 3
-   verschachtelten Runden): alles laeuft 530 ms, Konfetti angehalten
-   423 ms, ALLE Animationen angehalten 389 ms. Das Konfetti allein traegt
-   also 107 der 141 ms, die ueberhaupt auf Animationen entfallen — Funkeln
-   (34 ms) und Luftschlangen (18 ms) sind daneben Rauschen und bleiben.
-   Nach zwei Runden (22 s) ist gesagt, was der Effekt sagt; danach ist die
-   Seite still. Derselbe Weg wie bei der Schreibmaschine in der Leiste.
-   `--pp-runden` haelt die Zahl an EINER Stelle fuer alle vier Animationen —
-   vier Zahlen, die zusammen stimmen muessen, driften. */
-.ai-hero-poppers {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.ai-popper {
-  position: absolute;
-  display: inline-block;
-  width: var(--pp-size, 32px);
-  height: var(--pp-size, 32px);
-  /* Weicherer, gefarbter Glow statt harter Shadow */
-  filter: drop-shadow(0 6px 14px rgba(255, 56, 92, 0.22))
-          drop-shadow(0 2px 4px rgba(168, 85, 247, 0.14));
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: aiPopperShoot 11s var(--pp-runden, 2) cubic-bezier(.22, .8, .3, 1.05);
-  animation-delay: var(--pp-delay, 0s);
-}
-.ai-popper-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  display: block;
-}
-.ai-popper-cone {
-  transform-box: fill-box;
-  transform-origin: 15% 85%;
-  will-change: transform, opacity;
-  animation: aiPopperCone 11s var(--pp-runden, 2) cubic-bezier(.22, .8, .3, 1.2);
-  animation-delay: var(--pp-delay, 0s);
-}
-.ai-popper-stream {
-  fill: none;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-  opacity: 0;
-  will-change: stroke-dashoffset, opacity;
-  animation: aiPopperStream 11s var(--pp-runden, 2) cubic-bezier(.18, .82, .3, 1);
-  animation-delay: var(--pp-delay, 0s);
-}
-.ai-popper-bit {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: aiPopperBit 11s var(--pp-runden, 2) cubic-bezier(.22, .82, .3, 1);
-  animation-delay: var(--pp-delay, 0s);
-}
-/* Each confetti bit flies in its own direction (relative to cone-mouth area) */
-.ai-popper-bit.b1 { --fx:  8px; --fy: -10px; --frot:  180deg; }
-.ai-popper-bit.b2 { --fx: 14px; --fy:  -2px; --frot: -140deg; }
-.ai-popper-bit.b3 { --fx:  6px; --fy: -14px; --frot:  240deg; }
-.ai-popper-bit.b4 { --fx: 16px; --fy:   8px; --frot: -180deg; }
-.ai-popper-bit.b5 { --fx:  4px; --fy:  14px; --frot:   90deg; }
-.ai-popper-bit.b6 { --fx: 12px; --fy: -12px; --frot:  300deg; }
-
-/* Asymmetric positions — scattered around the hero */
-.ai-popper.pop-1 {
-  /* upper left, biggest */
-  top: 14%; left: 7%;
-  --pp-size: 46px;
-  --pp-rot: -28deg;
-  --pp-shoot-x: -8px;
-  --pp-shoot-y: -6px;
-  --pp-spin: -10deg;
-  --pp-delay: 0s;
-}
-.ai-popper.pop-2 {
-  /* upper-right */
-  top: 8%; right: 14%;
-  --pp-size: 38px;
-  --pp-rot: 36deg;
-  --pp-flip: -1;
-  --pp-shoot-x: 9px;
-  --pp-shoot-y: -8px;
-  --pp-spin: 14deg;
-  --pp-delay: 2.2s;
-}
-
-/* Wrapper: hidden between pops, brief anticipation, then shoots outward */
-@keyframes aiPopperShoot {
-  0%, 5% {
-    opacity: 0;
-    transform:
-      translate(0, 0)
-      rotate(var(--pp-rot, 0deg))
-      scaleX(var(--pp-flip, 1));
-  }
-  /* Anticipation — recoil slightly inward */
-  9% {
-    opacity: 0.78;
-    transform:
-      translate(calc(var(--pp-shoot-x, 0px) * -0.25), calc(var(--pp-shoot-y, 0px) * -0.25))
-      rotate(var(--pp-rot, 0deg))
-      scaleX(var(--pp-flip, 1));
-  }
-  /* THE shot — sanfter, weniger Overshoot */
-  14% {
-    opacity: 0.85;
-    transform:
-      translate(calc(var(--pp-shoot-x, 0px) * 1.15), calc(var(--pp-shoot-y, 0px) * 1.15))
-      rotate(calc(var(--pp-rot, 0deg) + var(--pp-spin, 0deg)))
-      scaleX(var(--pp-flip, 1));
-  }
-  /* Settle */
-  20% {
-    opacity: 0.85;
-    transform:
-      translate(var(--pp-shoot-x, 0px), var(--pp-shoot-y, 0px))
-      rotate(calc(var(--pp-rot, 0deg) + var(--pp-spin, 0deg) * 0.4))
-      scaleX(var(--pp-flip, 1));
-  }
-  55% {
-    opacity: 0.85;
-    transform:
-      translate(var(--pp-shoot-x, 0px), var(--pp-shoot-y, 0px))
-      rotate(calc(var(--pp-rot, 0deg) + var(--pp-spin, 0deg) * 0.4))
-      scaleX(var(--pp-flip, 1));
-  }
-  72% {
-    opacity: 0;
-    transform:
-      translate(var(--pp-shoot-x, 0px), var(--pp-shoot-y, 0px))
-      rotate(calc(var(--pp-rot, 0deg) + var(--pp-spin, 0deg) * 0.4))
-      scaleX(var(--pp-flip, 1));
-  }
-  100% {
-    opacity: 0;
-    transform:
-      translate(0, 0)
-      rotate(var(--pp-rot, 0deg))
-      scaleX(var(--pp-flip, 1));
-  }
-}
-
-/* Cone: pops in FIRST with squash → stretch → settle, holds, fades */
-@keyframes aiPopperCone {
-  0%, 5%   { opacity: 0; transform: scale(0); }
-  9%       { opacity: 1; transform: scale(1.35, 0.65); }   /* horizontal squash */
-  11%      { transform: scale(0.85, 1.18); }               /* vertical stretch */
-  14%      { transform: scale(1.08, 0.94); }
-  17%      { transform: scale(1); }
-  55%      { opacity: 1; transform: scale(1); }
-  72%      { opacity: 0; transform: scale(1); }
-  100%     { opacity: 0; transform: scale(0); }
-}
-
-/* Streamers: drawn out of the cone mouth via stroke-dashoffset */
-@keyframes aiPopperStream {
-  0%, 13% { stroke-dashoffset: 100; opacity: 0; }
-  17%     { opacity: 0.8; stroke-dashoffset: 100; }
-  30%     { opacity: 0.8; stroke-dashoffset: 0; }
-  55%     { opacity: 0.8; stroke-dashoffset: 0; }
-  72%     { opacity: 0; stroke-dashoffset: 0; }
-  100%    { opacity: 0; stroke-dashoffset: 100; }
-}
-
-/* Confetti bits: fly outward in their own direction, rotate, then drop and fade */
-@keyframes aiPopperBit {
-  0%, 13%  { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
-  17%      { opacity: 0.85;
-             transform:
-               translate(calc(var(--fx, 8px) * 0.25), calc(var(--fy, -8px) * 0.25))
-               rotate(calc(var(--frot, 180deg) * 0.15))
-               scale(1); }
-  32%      { opacity: 0.85;
-             transform:
-               translate(var(--fx, 8px), var(--fy, -8px))
-               rotate(var(--frot, 180deg))
-               scale(1); }
-  55%      { opacity: 0.85;
-             transform:
-               translate(var(--fx, 8px), var(--fy, -8px))
-               rotate(var(--frot, 180deg))
-               scale(1); }
-  72%      { opacity: 0;
-             transform:
-               translate(calc(var(--fx, 8px) * 1.3), calc(var(--fy, -8px) * 1.3 + 5px))
-               rotate(calc(var(--frot, 180deg) * 1.3))
-               scale(1); }
-  100%     { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.4); }
-}
-
-/* ───────────────────────────────────────────────────────────────────────────
-   Dezente Deko: hängende Luftschlangen + kleine Funken/Feuerwerk
-   Subtile Hintergrund-Layer hinter den Poppers, low-opacity, langsame Loop.
-   ─────────────────────────────────────────────────────────────────────────── */
-.ai-hero-decor {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-.ai-streamer {
-  position: absolute;
-  top: -8px;
-  width: 26px;
-  height: 180px;
-  opacity: 0.22;
-  transform-origin: 50% 0;
-  animation: aiStreamerSway 7s ease-in-out infinite;
-  will-change: transform;
-}
-.ai-streamer path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-/* Lametta hängt still von oben und WIEGT nur sanft vertikal + schimmert —
-   KEINE Skew/Rotation mehr (die erzeugte die kreisförmige Bewegung).
-   Bewusst wenige, dezente Stränge (vorher „zu viel"). */
-.ai-streamer.st-1 { left: 12%;  color: #FF385C; height: 190px; animation-delay: 0s;    animation-duration: 9s; }
-.ai-streamer.st-2 { left: 34%;  color: #a855f7; height: 150px; opacity: 0.13; animation-delay: -2.5s; animation-duration: 11s; }
-.ai-streamer.st-3 { right: 34%; color: #00A699; height: 130px; opacity: 0.13; animation-delay: -4s;   animation-duration: 12s; }
-.ai-streamer.st-4 { right: 9%;  color: #a855f7; height: 175px; animation-delay: -1.5s; animation-duration: 10s; } /* oben rechts */
-.ai-streamer.st-5 { display: none; }
-.ai-streamer { opacity: 0.16; }
-body.dark-mode .ai-streamer { opacity: 0.24; }
-body.dark-mode .ai-streamer.st-2,
-body.dark-mode .ai-streamer.st-3 { opacity: 0.15; }
-
-@keyframes aiStreamerSway {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(4px); }
-}
-
-/* Funken / Feuerwerk - winzige Lichtpunkte, sanftes Pulsieren */
-.ai-spark {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(255,56,92,0.55) 45%, transparent 75%);
-  opacity: 0;
-  filter: blur(0.2px);
-  animation: aiSparkTwinkle 4.5s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-.ai-spark::before,
-.ai-spark::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 16px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
-  transform: translate(-50%, -50%);
-}
-.ai-spark::after { transform: translate(-50%, -50%) rotate(90deg); }
-
-.ai-spark.sp-1 { top: 22%; left: 22%; animation-delay: 0s;   --sp-hue: #FF385C; }
-.ai-spark.sp-2 { top: 18%; right: 28%; animation-delay: 0.7s; --sp-hue: #a855f7; width: 5px; height: 5px; }
-.ai-spark.sp-3 { top: 44%; left: 4%;  animation-delay: 1.4s; --sp-hue: #00A699; width: 4px; height: 4px; }
-.ai-spark.sp-4 { top: 62%; right: 18%; animation-delay: 2.1s; --sp-hue: #FF385C; width: 5px; height: 5px; }
-.ai-spark.sp-5 { bottom: 28%; left: 36%; animation-delay: 2.8s; --sp-hue: #E31C5F; width: 4px; height: 4px; }
-.ai-spark.sp-6 { bottom: 18%; right: 32%; animation-delay: 3.5s; --sp-hue: #a855f7; }
-.ai-spark.sp-7 { top: 36%; left: 58%;  animation-delay: 1.0s; --sp-hue: #00A699; width: 3px; height: 3px; }
-.ai-spark.sp-8 { bottom: 36%; right: 6%; animation-delay: 3.0s; --sp-hue: #FF385C; width: 4px; height: 4px; }
-
-.ai-spark { background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, var(--sp-hue, #FF385C) 50%, transparent 75%); }
-
-@keyframes aiSparkTwinkle {
-  0%, 100%  { opacity: 0;    transform: scale(0.4); }
-  40%       { opacity: 0.55; transform: scale(1); }
-  60%       { opacity: 0.55; transform: scale(1); }
-}
-body.dark-mode .ai-spark { filter: blur(0.2px) brightness(1.1); }
-
-@media (max-width: 640px) {
-  /* Auf Mobile nur EIN dezenter Strang — sonst wirkt es überladen */
-  .ai-streamer.st-2,
-  .ai-streamer.st-3,
-  .ai-spark.sp-7,
-  .ai-spark.sp-8 { display: none; }
-  .ai-streamer { opacity: 0.14; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ai-streamer,
-  .ai-spark { animation: none; }
-  .ai-spark { opacity: 0.35; }
-}
+/* Konfetti-Popper, Luftschlangen und Funken: entfernt am 07.12.2026
+   (Entscheidung des Inhabers, Kopfbereich ruhig wie bei Apple). */
 
 .ai-bg-orb {
   position: absolute;
@@ -1683,35 +1370,25 @@ body.dark-mode .ai-spark { filter: blur(0.2px) brightness(1.1); }
   margin-bottom: 14px;
   letter-spacing: -0.03em;
 }
+/* Einfarbig seit 07.12.2026 (Inhaber: „ruhig wie Apple"). Vorher lief hier
+   ein Verlauf Rot → Lila → Türkis über die Parole. Eine Farbe trägt die
+   Zeile allein; der Verlauf wurde zum Hingucker, der vom Suchfeld ablenkt. */
 .ai-hero-gradient {
-  /* background-image (nicht die Kurzform) — siehe Hinweis bei .ai-hero-brand */
-  color: var(--primary);
-  background-image: linear-gradient(135deg, var(--primary) 0%, #a855f7 55%, #00A699 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--primary-text);
 }
-/* Markenzeile „EVENTBÖRSE, PLANE DEIN PERFEKTES EVENT."
-   WICHTIG: `background-image` statt der `background`-Kurzform verwenden.
-   Die Kurzform setzt `background-clip` zurück — schiebt ein Minifier sie
-   hinter die clip-Zeile, wird aus der Verlaufsschrift ein Farbblock.
-   Ebenso KEIN text-shadow auf transparent gefüllter Schrift (malt einen
-   verwaschenen Block statt einer Kontur). */
+/* Markenzeile „EVENTBÖRSE, Plane dein perfektes Event." — einfarbig seit
+   07.12.2026. Kommt eine Verlaufsschrift zurück: `background-image` statt der
+   `background`-Kurzform (die setzt `background-clip` zurück; Prüfung in
+   css-minify.spec.js). */
 .ai-hero-brand {
   letter-spacing: 0.02em;
   color: #fff;
-  background-image: linear-gradient(135deg, #ffffff 0%, #ffe9ef 55%, #ffc9d8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 body:not(.dark-mode) .ai-hero-brand {
   color: #1f1f1f;
-  background-image: linear-gradient(135deg, #1f1f1f 0%, #3b3b3b 100%);
 }
 .ai-hero-comma {
   color: var(--primary);
-  -webkit-text-fill-color: var(--primary);
 }
 /* KEIN `white-space: nowrap` mehr. Es hielt das fruehere `©` an seinem Wort
    („finde dein Event©", 16 Zeichen). Die Zeile heisst seit dem 01.10.2026
@@ -2089,7 +1766,6 @@ body.dark-mode .ai-sug-chip:hover { background: rgba(255,56,92,0.15); }
 /* Mobile */
 @media (max-width: 640px) {
   .ai-hero { padding: calc(var(--mobile-nav-height) + 8px) 16px 16px; min-height: auto; }
-  .ai-popper .material-icons-round { font-size: clamp(20px, 5vw, 28px); }
   .ai-hero-h1 { font-size: 2rem; }
   .ai-hero-sub { font-size: 0.9rem; margin-bottom: 24px; }
   .ai-searchbar { flex-wrap: wrap; border-radius: 18px; padding: 14px 14px; gap: 10px; box-shadow: 0 4px 32px rgba(0,0,0,0.08), 0 0 0 1.5px rgba(0,0,0,0.07); }
@@ -2104,14 +1780,6 @@ body.dark-mode .ai-sug-chip:hover { background: rgba(255,56,92,0.15); }
   .ai-btn-text { display: inline; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ai-popper,
-  .ai-popper::before,
-  .ai-popper::after {
-    animation: none !important;
-    opacity: 0.5;
-  }
-}
 
 /* ======== Category Icon Bar (Airbnb-style) ======== */
 .browse-categories-bar {
@@ -17192,146 +16860,12 @@ body.dark-mode .hero.hero-night .hero-content {
 .hero.hero-night .hero-content h1 { color: #fff; }
 .hero.hero-night .hero-content > p { color: rgba(245,245,247,0.78); }
 
-/* ── FX-Ebene ── */
-.hero-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-
-/* Feuerwerk: gestrichelter Streifen steigt von unten auf → BOOM (Partikel-Ring).
-   .hero-fw sitzt am Explosionspunkt; ::after = Aufstieg, ::before = Ring.
-   Beide teilen Dauer + Delay, damit der Ring genau beim Ankommen zündet. */
-/* SEQUENZIELL: gemeinsamer 8s-Zyklus, Raketen 2s versetzt (0/2/4/6s) →
-   es steigt IMMER NUR EINE auf und explodiert, dann die nächste. Aktives
-   Fenster pro Rakete ~2s (Aufstieg 0–11 %, Boom 13–26 %), Rest Pause. */
-.hero-fw { position: absolute; width: 6px; height: 6px; --fw-dur: 8s; }
-
-/* Aufstieg — dünner gestrichelter Streifen kommt klar von UNTEN hoch */
-.hero-fw::after {
-  content: '';
-  position: absolute;
-  left: 50%; top: 0;
-  width: 3px; height: 64px;
-  border-radius: 3px;
-  background-image: repeating-linear-gradient(to bottom,
-    currentColor 0 6px, transparent 6px 12px);
-  filter: drop-shadow(0 0 6px currentColor);
-  transform: translate(-50%, 150px) scaleY(0.4);
-  opacity: 0;
-  animation: heroFwRise var(--fw-dur) cubic-bezier(.2,.7,.3,1) infinite;
-  animation-delay: var(--fw-delay, 0s);
-  will-change: transform, opacity;
-}
-@keyframes heroFwRise {
-  0%   { transform: translate(-50%, 170px) scaleY(0.35); opacity: 0; }
-  1.5% { opacity: 1; }
-  /* Aufstieg läuft sichtbar über ~1,3 s, erst danach folgt der Knall */
-  15%  { transform: translate(-50%, 2px)   scaleY(1);    opacity: 1; }
-  16.5%{ transform: translate(-50%, -6px)  scaleY(0.45); opacity: 0; }
-  100% { transform: translate(-50%, -6px)  scaleY(0.45); opacity: 0; }
-}
-
-/* BOOM — Partikel-Ring, zündet exakt wenn der Streifen oben ankommt (13 %) */
-.hero-fw::before {
-  content: '';
-  position: absolute; inset: 0; border-radius: 50%;
-  box-shadow:
-    0 -26px 0 -1px currentColor,  18px -18px 0 -1.5px currentColor,
-    26px 0 0 -1px currentColor,   18px 18px 0 -1.5px currentColor,
-    0 26px 0 -1px currentColor,   -18px 18px 0 -1.5px currentColor,
-    -26px 0 0 -1px currentColor,  -18px -18px 0 -1.5px currentColor,
-    0 -14px 0 -2px currentColor,  10px -10px 0 -2.5px currentColor,
-    14px 0 0 -2px currentColor,   10px 10px 0 -2.5px currentColor,
-    0 14px 0 -2px currentColor,   -10px 10px 0 -2.5px currentColor,
-    -14px 0 0 -2px currentColor,  -10px -10px 0 -2.5px currentColor;
-  transform: scale(0.1);
-  opacity: 0;
-  animation: heroFwBurst var(--fw-dur) ease-out infinite;
-  animation-delay: var(--fw-delay, 0s);
-  will-change: transform, opacity;
-}
-@keyframes heroFwBurst {
-  /* Bis 16,5 % unsichtbar — solange steigt nur die Linie. */
-  0%, 16.5% { transform: scale(0.05); opacity: 0; }
-  18%       { transform: scale(0.45); opacity: 1; }
-  26%       { transform: scale(1.15); opacity: 0.9; }
-  33%       { transform: scale(1.45); opacity: 0; }
-  100%      { transform: scale(1.45); opacity: 0; }
-}
-/* Vier Raketen, streng nacheinander (0 → 2 → 4 → 6 s).
-   Alle vier sind bewusst IDENTISCH aufgebaut: gleiche Höhe, gleicher
-   Ring, gleiche Dauer — nur Zeitpunkt, Position und Farbe unterscheiden
-   sich. Die Positionen halten Abstand zum Rand (>= 12 %), damit kein
-   Ring vom Hero-Rand angeschnitten wird und alle gleich groß wirken. */
-.hero-fw.fw1 { top: 30%; left: 14%; color: #ff5c7c; --fw-delay: 0s; }
-.hero-fw.fw2 { top: 30%; left: 38%; color: #c084fc; --fw-delay: 2s; }
-.hero-fw.fw3 { top: 30%; left: 62%; color: #34d399; --fw-delay: 4s; }
-.hero-fw.fw4 { top: 30%; left: 86%; color: #fbbf24; --fw-delay: 6s; }
-
-/* Konfetti: fallende Farbpunkte über box-shadow verteilt */
-.hero-confetti { position: absolute; top: -12px; left: 0; width: 6px; height: 10px; border-radius: 2px; opacity: 0.85; }
-.hero-confetti,
-.hero-confetti::before,
-.hero-confetti::after { content: ''; position: absolute; width: 6px; height: 10px; border-radius: 2px; }
-.hero-confetti {
-  background: #ff5c7c;
-  box-shadow: 22vw 0 0 #c084fc, 47vw 0 0 #fbbf24, 71vw 0 0 #34d399, 89vw 0 0 #60a5fa;
-  animation: heroConfettiFall 7s linear infinite;
-}
-.hero-confetti::before {
-  left: 11vw; background: #34d399;
-  box-shadow: 24vw 0 0 #ff5c7c, 53vw 0 0 #60a5fa, 76vw 0 0 #c084fc;
-  animation: heroConfettiFall 9s linear 2s infinite;
-}
-.hero-confetti::after {
-  left: 33vw; background: #fbbf24;
-  box-shadow: 28vw 0 0 #ff8aa1, 49vw 0 0 #a78bfa;
-  animation: heroConfettiFall 8s linear 4.5s infinite;
-}
-@keyframes heroConfettiFall {
-  0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
-  6%   { opacity: 0.9; }
-  90%  { opacity: 0.75; }
-  100% { transform: translateY(480px) rotate(300deg); opacity: 0; }
-}
-
-/* Logo-Partypopper: 1× oben links, 1× unten rechts (wie im Eventbörse-Logo) */
-.hero-popper {
-  position: absolute;
-  color: #FF385C;
-  text-shadow: 0 6px 24px rgba(255,56,92,0.45);
-  animation: heroPopperFloat 5s ease-in-out infinite;
-}
-.hero-popper.popper-tl {
-  top: 26px; left: max(18px, 3.5vw);
-  font-size: clamp(34px, 4.5vw, 54px);
-  transform: rotate(-12deg);
-}
-.hero-popper.popper-br {
-  bottom: 22px; right: max(18px, 3.5vw);
-  font-size: clamp(28px, 3.5vw, 44px);
-  transform: rotate(168deg);
-  animation-delay: 2.5s;
-  opacity: 0.9;
-}
-@keyframes heroPopperFloat {
-  0%, 100% { translate: 0 0; }
-  50%      { translate: 0 -8px; }
-}
-
-/* Ruhe-Modus: alles statisch */
-@media (prefers-reduced-motion: reduce) {
-  .hero-fw::before, .hero-fw::after, .hero-confetti, .hero-confetti::before, .hero-confetti::after,
-  .hero-popper, .hero.hero-night .hero-bg::after { animation: none; }
-  .hero-confetti, .hero-confetti::before, .hero-confetti::after, .hero-fw::after { display: none; }
-  .hero-fw::before { opacity: 0; }
-}
-@media (max-width: 720px) {
-  .hero-fw.fw3, .hero-fw.fw4 { display: none; }
-  .hero-popper.popper-tl { top: 14px; }
-  .hero-popper.popper-br { bottom: 12px; }
-}
+/* Feuerwerk, Konfetti-Regen und Logo-Popper: entfernt am 07.12.2026
+   (Entscheidung des Inhabers, Kopfbereich ruhig wie bei Apple). */
 
 /* ==================== Such-Hero: Party-Nacht-Upgrade ==================== */
-/* Feuerwerk + Konfetti + Sternenhimmel im ai-hero; Popper-Layout wie im
-   Eventbörse-Logo: EIN großer oben links, EINER unten rechts. */
+/* Nur noch die Hintergrundverläufe; Feuerwerk, Sternenhimmel und Popper
+   sind seit 07.12.2026 entfernt. */
 
 /* Nachtverlauf (dunkler Modus): tiefes Festival-Lila statt flachem Navy */
 body.dark-mode .ai-hero {
@@ -17340,64 +16874,6 @@ body.dark-mode .ai-hero {
 /* Heller Modus: festlicher, wärmerer Verlauf (Hochzeit/Geburtstag-Vibes) */
 .ai-hero {
   background: linear-gradient(160deg, #fff 0%, #fff0f4 40%, #f3efff 72%, #eefaf7 100%);
-}
-
-/* Sternenhimmel — nur auf der Nachtbühne sichtbar */
-.ai-nightsky { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
-body.dark-mode .ai-nightsky {
-  opacity: 1;
-  background-image:
-    radial-gradient(1.5px 1.5px at 11% 24%, rgba(255,255,255,0.9) 50%, transparent 51%),
-    radial-gradient(1px 1px at 26% 62%, rgba(255,255,255,0.55) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 39% 14%, rgba(255,255,255,0.75) 50%, transparent 51%),
-    radial-gradient(1px 1px at 55% 38%, rgba(255,255,255,0.5) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 67% 10%, rgba(255,255,255,0.85) 50%, transparent 51%),
-    radial-gradient(1px 1px at 81% 50%, rgba(255,255,255,0.55) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 91% 26%, rgba(255,255,255,0.7) 50%, transparent 51%),
-    radial-gradient(1px 1px at 6% 74%, rgba(255,255,255,0.45) 50%, transparent 51%),
-    radial-gradient(1px 1px at 95% 78%, rgba(255,255,255,0.5) 50%, transparent 51%);
-  animation: heroStars 6s ease-in-out infinite alternate;
-}
-
-/* Feuerwerk im Such-Hero — vier IDENTISCHE Raketen.
-   Gleiche Explosionshöhe, gleicher Ring, gleicher Ablauf; nur Zeitpunkt,
-   Position und Farbe unterscheiden sich. Gleichmäßige Abstände und
-   Randabstand >= 12 %, damit kein Ring angeschnitten wird und alle
-   Explosionen exakt gleich groß erscheinen. */
-.ai-hero .hero-fw.fw1 { top: 30%; left: 14%; }
-.ai-hero .hero-fw.fw2 { top: 30%; left: 38%; }
-.ai-hero .hero-fw.fw3 { top: 30%; left: 62%; }
-.ai-hero .hero-fw.fw4 { top: 30%; left: 86%; }
-/* Konfetti-Regen entfernt (rotierte unruhig, wirkte „too much"); die
-   Logo-Popper liefern weiterhin Konfetti-Bursts. */
-.hero-confetti { display: none; }
-
-/* Popper-Layout: genau ZWEI — groß oben links, unten rechts (wie gewünscht).
-   pop-3/4/5 waren bis zum 13.09.2026 nur per `display: none` stillgelegt und
-   wurden trotzdem an jeden Besucher ausgeliefert: 78 Zeilen SVG, an fuenf
-   Breiten (390/720/900/1280/1600 px) gemessen NIE gerendert. Markup und
-   Layout-Regeln sind jetzt weg — wer einen dritten Popper will, legt ihn an,
-   statt einen versteckten zu entsperren. */
-.ai-popper.pop-1 {
-  top: 12%; left: 5%;
-  --pp-size: 56px;
-}
-.ai-popper.pop-2 {
-  top: auto; bottom: 9%; right: 4%;
-  --pp-size: 48px;
-  --pp-delay: 3.4s;
-}
-
-@media (max-width: 640px) {
-  .ai-popper.pop-1 { --pp-size: 40px; top: 9%; left: 4%; }
-  .ai-popper.pop-2 { --pp-size: 34px; bottom: 6%; right: 4%; }
-  /* Mobile: nur 2 Raketen — ruhiger, aber gleiche Höhe & symmetrisch */
-  .ai-hero .hero-fw.fw3, .ai-hero .hero-fw.fw4 { display: none; }
-  .ai-hero .hero-fw.fw1 { top: 30%; left: 22%; }
-  .ai-hero .hero-fw.fw2 { top: 30%; left: 74%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.dark-mode .ai-nightsky { animation: none; }
 }
 
 /* ==================== Feed-Kommentare (Instagram-Style) ==================== */
@@ -17632,7 +17108,7 @@ body.dark-mode .geo-treffer-btn { background: var(--bg-alt); color: var(--text);
  * die Deko bei jedem Hochscrollen neu anspringen.
  *
  * Der Nachfahren-Selektor ist Absicht: die Animationen sitzen auf den
- * Kindern (.hero-fw, .ai-popper, .ai-spark), nicht auf dem Behaelter. */
+ * Kindern (z. B. den Hintergrund-Kugeln .ai-bg-orb), nicht auf dem Behaelter. */
 .eb-deko-ruht,
 .eb-deko-ruht *,
 .eb-deko-ruht::before, .eb-deko-ruht::after,
