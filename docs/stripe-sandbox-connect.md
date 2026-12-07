@@ -76,9 +76,11 @@ Den angezeigten `whsec_...`-Wert als passendes Webhook-Secret setzen.
 (Theme = dieser Arbeitsstand, schreibgeschützt) und fährt den echten Geldweg:
 
 1. Auszahlungskonto aktiv (Connect)
-2. Zahlung 49,00 € — Ziel = Anbieterkonto, Application Fee = Fee-Quote
+2. Zahlung 49,00 € mit deutscher Testkarte (`pm_card_de`) — Ziel = Anbieterkonto,
+   Application Fee = Fee-Quote
 3. Webhook bucht die Zahlung, ohne dass `verify-payment` aufgerufen wird
-4. Gebührenabgleich gegen die echte Stripe-Abrechnung (Ledger)
+4. Gebührenabgleich gegen die echte Stripe-Abrechnung (Ledger): bei der
+   deutschen Karte muss die Schätzung (1,5 % + 0,25 €) centgenau stimmen
 5. Planer darf nicht erstatten (403)
 6. Anbieter erstattet, Transfer wird zurückgeholt
 7. Chargeback (`pm_card_createDispute`) wird mit Frist festgehalten
