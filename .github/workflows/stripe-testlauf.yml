@@ -1,0 +1,42 @@
+name: Stripe-Testlauf
+
+# Der echte Zahlungsweg im Stripe-TESTMODUS, von Anfang bis Ende:
+# Connect-Konto → Zahlung mit Ziel und Provision → Webhook → Gebuehrenabgleich
+# → Erstattung → Chargeback. WordPress + MariaDB + Stripe CLI laufen in
+# Docker auf dem Runner, das Theme ist der Stand dieses Commits.
+#
+# Nur von Hand (workflow_dispatch): der Lauf legt bei Stripe echte Test-
+# Objekte an. scripts/stripe-testlauf.mjs bricht ab, bevor irgendetwas
+# startet, wenn ein Schluessel kein Test-Schluessel ist.
+#
+# Braucht: Secrets EB_STRIPE_TEST_SECRET_KEY und EB_STRIPE_TEST_PUBLIC_KEY,
+# Variable EB_STRIPE_TEST_CONNECT_ID (acct_… — einmal lokal per Test-
+# Onboarding anlegen, siehe docs/stripe-sandbox-connect.md).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testlauf:
+    name: Zahlungsweg im Testmodus
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Testlauf
+        env:
+          EB_STRIPE_TEST_SECRET_KEY: ${{ secrets.EB_STRIPE_TEST_SECRET_KEY }}
+          EB_STRIPE_TEST_PUBLIC_KEY: ${{ secrets.EB_STRIPE_TEST_PUBLIC_KEY }}
+          EB_STRIPE_TEST_CONNECT_ID: ${{ vars.EB_STRIPE_TEST_CONNECT_ID }}
+        run: node scripts/stripe-testlauf.mjs

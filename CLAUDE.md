@@ -72,6 +72,7 @@ npm test                     # komplette Playwright-Suite (Server startet automa
 npm run gate                 # alle Tore aus pr-check.yml, in Workflow-Reihenfolge
 npm run gate:liste           # nur zeigen, welche Tore laufen würden
 npm run test:agents          # Guardrails des OpenRouter-Autopiloten
+npm run test:stripe          # Zahlungsweg im Stripe-Testmodus (Docker + Test-Schlüssel, nicht in CI)
 ```
 
 Einzelne Tore (alle mit `--check` als CI-Tor):
@@ -104,7 +105,7 @@ Die Suite läuft ohne Netzzugang; alle Bibliotheken liegen im Theme.
 | neues Icon | `node scripts/icons.mjs && python3 scripts/icons-subset.py` |
 | neues Stylesheet | `<link>` in `index.php` **oder** `wp_enqueue_style()`, nie beides |
 | neue Bibliothek | nach `assets/lib/` (nicht `vendor/` — `.gitignore`), Handle mit `eb-` davor |
-| neue Tabelle / Spalte | SQL bei der Logik, `EB_DB_VERSION` hochzählen; Nachweis aus demselben SQL abgeleitet |
+| neue Tabelle / Spalte | SQL bei der Logik, `EB_DB_VERSION` hochzählen; Nachweis aus demselben SQL abgeleitet; **kein `;` im CREATE-TABLE-SQL, auch nicht im Kommentar** (dbDelta trennt dort) |
 | Bewegung / Animation | `ebBewegungReduziert()`; Deko außerhalb des Bildes per `animation-play-state: paused`, nie `animation: none` |
 | Feed-Kanal öffnen | `navigateTo('aktuelles', kanal)` statt `setTimeout(switchFeedTab)` |
 | Zeiten an Board-Karten | lesen `ebKartenZeiten(card)`, setzen `ebKartenZeitenSetzen()` |
@@ -202,7 +203,7 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
 
 ## Tests (Pflicht vor jedem Merge)
 
-1593 Tests in 108 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
+1601 Tests in 109 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
 (Abschnitt „Test-Landkarte"). Die Zahlen unten misst `kontext.mjs` gegen
 `playwright test --list` — wer eine dieser Suiten ändert, zieht die Zahl nach.
 
@@ -249,6 +250,7 @@ npx playwright test tests/e2e/psttg.spec.js   # 6 Tests, 6 Mutationen
 npx playwright test tests/e2e/provisionsrechnung.spec.js   # 7 Tests, 8 Mutationen
 npx playwright test tests/e2e/impressum.spec.js   # 6 Tests, 4 Mutationen
 npx playwright test tests/e2e/preisangabe.spec.js   # 5 Tests, 5 Mutationen
+npx playwright test tests/e2e/stripe-testlauf.spec.js   # 7 Tests, 4 Mutationen
 
 # Planung, Social & Assistent
 npx playwright test tests/e2e/social.spec.js           # 71 Tests, PHP wirklich ausgefuehrt
