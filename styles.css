@@ -16897,6 +16897,8 @@ body.dark-mode .ai-hero {
 .fc-author { font-weight: 700; margin-right: 6px; }
 .fc-text { color: var(--text); }
 .fc-time { display: block; font-size: 0.72rem; color: var(--text-light); margin-top: 3px; }
+.fc-loeschen { background: none; border: 0; padding: 4px 0; margin-top: 2px; font: inherit; font-size: 0.72rem; color: var(--text-light); cursor: pointer; min-height: 24px; }
+.fc-loeschen:hover, .fc-loeschen:focus-visible { color: var(--danger, #c62828); text-decoration: underline; }
 .fc-empty { font-size: 0.85rem; color: var(--text-light); padding: 4px 0 8px; }
 .fc-input-row { display: flex; align-items: center; gap: 10px; }
 .fc-input-row .fc-avatar { width: 30px; height: 30px; flex-basis: 30px; }

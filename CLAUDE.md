@@ -131,7 +131,7 @@ Die Suite läuft ohne Netzzugang; alle Bibliotheken liegen im Theme.
 | `app-shell.html` | **Einzige Quelle des SPA-Bodys** (PHP-frei). Body-Markup NUR hier editieren. |
 | `index.php` | WordPress-Template: PHP-Head (Per-Page-Meta) + `readfile(app-shell.html)` + `wp_footer()`. Body NICHT direkt editieren. |
 | `index.html` | Lokale Dev-Shell, **generiert** via `./build-index-html.sh` (= `index.local-head.html` + `app-shell.html` + `index.local-foot.html`). Nicht von Hand editieren. |
-| `functions.php` | WordPress-Theme: REST API (141 Routen), Asset-Registrierung — 23 davon in `includes/social/` (Freunde, Gruppen, gemeinsamer Plan), 2 in `includes/stimme/` (Sprachausgabe und -erkennung des Assistenten) |
+| `functions.php` | WordPress-Theme: REST API (147 Routen), Asset-Registrierung — 23 davon in `includes/social/` (Freunde, Gruppen, gemeinsamer Plan), 2 in `includes/stimme/` (Sprachausgabe und -erkennung des Assistenten) |
 | `includes/` | Buchung, Storno/Erstattung, Chat-Kontaktschutz, Social, Steuer (PStTG), Stimme, Profil, Sicherheit (Rechte, Rate-Limit, Webhook) |
 | `webauthn.php` | Passkey/WebAuthn ohne Composer-Dependencies |
 | `native/` | Capacitor-Konfiguration, Privacy-Manifest, TestFlight-Notizen (Xcode-Projekt nur auf dem Mac) |
@@ -200,7 +200,7 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
 
 ## Tests (Pflicht vor jedem Merge)
 
-1633 Tests in 112 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
+1652 Tests in 113 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
 (Abschnitt „Test-Landkarte"). Die Zahlen unten misst `kontext.mjs` gegen
 `playwright test --list` — wer eine dieser Suiten ändert, zieht die Zahl nach.
 

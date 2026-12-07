@@ -25940,6 +25940,9 @@ function openPostMenu(event, postId, authorName) {
       '<span class="material-icons-round">person_off</span> @' + authorName + ' ignorieren' +
     '</button>' : '') +
     '<div class="post-options-divider"></div>' +
+    ((_feedBeitrag(postId) || {})._eigener ? '<button class="post-options-item danger" onclick="beitragLoeschen(\'' + postId + '\')">' +
+      '<span class="material-icons-round">delete</span> Beitrag löschen' +
+    '</button>' : '') +
     '<button class="post-options-item danger" onclick="reportPost(\'' + postId + '\')">' +
       '<span class="material-icons-round">flag</span> Beitrag melden' +
     '</button>' +
@@ -26063,8 +26066,21 @@ function reportPost(postId) {
   _attachSheetSwipe(sheet, overlay);
 }
 
+var _EB_MELDEGRUENDE = {
+  'Spam oder Werbung': 'spam', 'Unangemessene Inhalte': 'unangemessen',
+  'Belästigung oder Mobbing': 'belaestigung', 'Falsche Informationen': 'falsch',
+  'Urheberrechtsverletzung': 'rechte', 'Anderer Grund': 'anderes'
+};
+
 function submitReport(postId, reason) {
   closePostMenu();
+  var sp = _feedBeitrag(postId);
+  if (sp && sp._server) {
+    if (!isLoggedIn || !currentUser) { showToast('Bitte melde dich an, um zu melden.', 'lock'); try { openModal('loginModal'); } catch (e) {} return; }
+    _beitragRuf('beitraege/' + sp._serverId + '/melden', 'POST', { grund: _EB_MELDEGRUENDE[reason] || 'anderes' })
+      .then(function() { showToast('Beitrag gemeldet. Unser Team prüft ihn.', 'flag'); })
+      .catch(function(e) { showToast(e.message, 'error_outline'); });
+  }
   _ignoredPosts.add(postId);
   var card = document.querySelector('[data-post-id="' + postId + '"]');
   if (card) {
@@ -26072,7 +26088,7 @@ function submitReport(postId, reason) {
     card.style.opacity = '0';
     setTimeout(function() { if (card.parentNode) card.parentNode.removeChild(card); }, 300);
   }
-  showToast('Beitrag gemeldet. Danke für dein Feedback.', 'flag');
+  if (!(sp && sp._server)) showToast('Beitrag gemeldet. Danke für dein Feedback.', 'flag');
 }
 
 // Vergleichbarer Zeitstempel (ms) aus createdAt/time — robust ggü. MySQL-
@@ -26169,8 +26185,83 @@ _registerSocialPostAccounts(_socialPosts);
 // Filter Bot-/Demo-Beiträge aus dem Feed, wenn EB_HIDE_DEMO aktiv ist.
 function _visibleSocialPosts() {
   var assigned = _socialPosts.filter(_socialPostHasAccount);
-  if (!window.EB_HIDE_DEMO) return assigned;
-  return assigned.filter(function(p) { return p._isDemo !== true; });
+  if (window.EB_HIDE_DEMO) assigned = assigned.filter(function(p) { return p._isDemo !== true; });
+  return _serverBeitraege.filter(_socialPostHasAccount).concat(assigned);
+}
+
+/* ==================== BEITRÄGE VOM SERVER ====================
+ * Beiträge, Likes und Kommentare echter Konten liegen auf dem Server
+ * (/beitraege), damit ANDERE sie sehen. Im Browser bleiben nur die
+ * Demo-Beiträge. Ist die API nicht da (statische Vorschau), gilt der
+ * alte lokale Weg — und der Toast sagt es.
+ */
+var _serverBeitraege = [];
+var _serverBeitraegeStand = 0;
+var _serverBeitraegeLaedt = null;
+
+function _beitragAusServer(b) {
+  var a = b.autor || {};
+  return {
+    id: 'b' + b.id, _serverId: b.id, _server: true, _eigener: !!b.eigener,
+    type: b.typ, author: a.name, authorId: a.id, authorHandle: a.handle,
+    avatar: a.photoUrl, content: b.inhalt, image: b.bild || null, time: b.zeit,
+    likes: b.likes || 0, comments: b.kommentare || 0,
+    title: b.titel || null, category: b.kategorie || null, location: b.ort || null,
+    date: b.datum || null, budget: b.budget || null,
+    metAt: b.anlass ? { eventName: b.anlass, date: '' } : null
+  };
+}
+
+function _feedBeitrag(postId) {
+  return _serverBeitraege.find(function(p) { return p.id === postId; }) ||
+    _socialPosts.find(function(p) { return p.id === postId; });
+}
+
+/** Ruf an /beitraege. Wirft mit .keineApi, wenn der Server die Route nicht kennt. */
+function _beitragRuf(pfad, methode, rumpf) {
+  var opt = { method: methode || 'GET', headers: _apiHeaders(), credentials: 'same-origin' };
+  if (rumpf) opt.body = JSON.stringify(rumpf);
+  return fetch(_apiUrl(pfad), opt).then(function(r) {
+    return r.json().catch(function() { return {}; }).then(function(d) {
+      if (!r.ok) {
+        var e = new Error((d && d.message) || 'Das hat nicht geklappt.');
+        e.status = r.status;
+        e.keineApi = r.status === 404 && (!d || d.code === 'rest_no_route' || !d.error);
+        throw e;
+      }
+      return d;
+    });
+  }, function() { var e = new Error('Keine Verbindung.'); e.keineApi = true; throw e; });
+}
+
+function _serverBeitraegeLaden(erzwingen) {
+  if (_serverBeitraegeLaedt) return _serverBeitraegeLaedt;
+  if (!erzwingen && Date.now() - _serverBeitraegeStand < 60000) return Promise.resolve(false);
+  _serverBeitraegeStand = Date.now();
+  _serverBeitraegeLaedt = _beitragRuf('beitraege').then(function(d) {
+    if (!d || !Array.isArray(d.beitraege)) return false;
+    _serverBeitraege = d.beitraege.map(_beitragAusServer);
+    d.beitraege.forEach(function(b) {
+      if (b.geliked) _likedPosts.add('b' + b.id); else _likedPosts.delete('b' + b.id);
+    });
+    return true;
+  }).catch(function() { return false; }).then(function(neu) {
+    _serverBeitraegeLaedt = null;
+    return neu;
+  });
+  return _serverBeitraegeLaedt;
+}
+
+function beitragLoeschen(postId) {
+  closePostMenu();
+  var post = _feedBeitrag(postId);
+  if (!post || !post._server) return;
+  if (!window.confirm('Beitrag endgültig löschen? Likes und Kommentare gehen mit.')) return;
+  _beitragRuf('beitraege/' + post._serverId, 'DELETE').then(function() {
+    _serverBeitraege = _serverBeitraege.filter(function(p) { return p.id !== postId; });
+    _rerenderCurrentFeed();
+    showToast('Beitrag gelöscht.', 'delete');
+  }).catch(function(e) { showToast(e.message, 'error_outline'); });
 }
 var _likedPosts = new Set(JSON.parse(localStorage.getItem('eb_liked_posts') || '[]'));
 
@@ -26492,6 +26583,7 @@ function renderFeed(tab) {
 
   _ebDemoFeedLoad();
   renderSidebarUpcoming();
+  _serverBeitraegeLaden().then(function(neu) { if (neu) _rerenderCurrentFeed(); });
 
   if (tab === 'radar') {
     renderFeedRadar(list);
@@ -26674,7 +26766,7 @@ function renderSocialPostCard(post) {
           '<span class="like-count">' + (post.likes || 0) + '</span>' +
         '</button>' +
         '<button class="feed-action-btn" onclick="openPostComments(\'' + post.id + '\')">' +
-          '<span class="material-icons-round">chat_bubble_outline</span> <span class="comment-count" data-cc="' + _escHtml(post.id) + '">' + _postCommentCount(post.id) + '</span>' +
+          '<span class="material-icons-round">chat_bubble_outline</span> <span class="comment-count" data-cc="' + _escHtml(post.id) + '">' + (post._server ? (post.comments || 0) : _postCommentCount(post.id)) + '</span>' +
         '</button>' +
       '</div>' +
       contactBtn +
@@ -26714,8 +26806,9 @@ function renderListingFeedCard(l) {
 }
 
 function togglePostLike(btn, postId) {
-  var post = _socialPosts.find(function(p) { return p.id === postId; });
+  var post = _feedBeitrag(postId);
   if (!post) return;
+  if (post._server) return _beitragLiken(btn, post);
   if (_likedPosts.has(postId)) {
     _likedPosts.delete(postId);
     post.likes = Math.max(0, (post.likes || 1) - 1);
@@ -26730,6 +26823,31 @@ function togglePostLike(btn, postId) {
   var countEl = btn.querySelector('.like-count');
   if (countEl) countEl.textContent = post.likes;
   _saveSocialData();
+}
+
+function _likeKnopfZeigen(btn, an, zahl) {
+  btn.classList.toggle('liked', an);
+  var icon = btn.querySelector('.material-icons-round');
+  if (icon) icon.textContent = an ? 'favorite' : 'favorite_border';
+  var countEl = btn.querySelector('.like-count');
+  if (countEl) countEl.textContent = zahl;
+}
+
+function _beitragLiken(btn, post) {
+  if (!isLoggedIn || !currentUser) { showToast('Bitte melde dich an, um zu liken.', 'lock'); try { openModal('loginModal'); } catch (e) {} return; }
+  if (btn.dataset.laedt) return;
+  var vorher = _likedPosts.has(post.id), vorherZahl = post.likes || 0;
+  // Sofort zeigen, dann vom Server bestätigen lassen.
+  _likeKnopfZeigen(btn, !vorher, Math.max(0, vorherZahl + (vorher ? -1 : 1)));
+  btn.dataset.laedt = '1';
+  _beitragRuf('beitraege/' + post._serverId + '/like', 'POST').then(function(d) {
+    post.likes = d.likes;
+    if (d.geliked) _likedPosts.add(post.id); else _likedPosts.delete(post.id);
+    _likeKnopfZeigen(btn, !!d.geliked, d.likes);
+  }).catch(function(e) {
+    _likeKnopfZeigen(btn, vorher, vorherZahl);
+    showToast(e.message, 'error_outline');
+  }).then(function() { delete btn.dataset.laedt; });
 }
 
 /* ==================== FEED-KOMMENTARE (Instagram-Style, XSS-sicher) ==================== */
@@ -26791,6 +26909,7 @@ function _renderCommentItemHtml(c) {
       '<span class="fc-author">' + _escHtml(c.author || 'Nutzer') + '</span>' +
       '<span class="fc-text">' + _escHtml(c.text || '') + '</span>' +
       '<span class="fc-time" title="' + _escHtml(_absTime(c.time)) + '">' + timeAgo(c.time) + '</span>' +
+      (c._loeschbar ? '<button type="button" class="fc-loeschen" aria-label="Kommentar löschen" onclick="beitragKommentarLoeschen(\'' + _escHtml(c._postId) + '\',' + (c._id | 0) + ')">Löschen</button>' : '') +
     '</div>' +
   '</div>';
 }
@@ -26818,12 +26937,56 @@ function openPostComments(postId) {
   var existing = card.querySelector('.feed-comments');
   if (existing) { existing.remove(); return; } // Toggle zu
   card.insertAdjacentHTML('beforeend', _renderCommentsSectionHtml(postId));
+  var sp = _feedBeitrag(postId);
+  if (sp && sp._server) _beitragKommentareLaden(card, sp);
   var sec = card.querySelector('.feed-comments');
   if (sec) {
     var inp = sec.querySelector('.fc-input');
     if (inp) inp.focus();
     sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+}
+
+function _kommentarAusServer(k, postId) {
+  var a = k.autor || {};
+  return { id: 'k' + k.id, _id: k.id, _postId: postId, _loeschbar: !!k.loeschbar,
+    author: a.name, avatar: a.photoUrl, text: k.inhalt, time: k.zeit };
+}
+
+function _kommentarZaehlerSetzen(postId, n) {
+  document.querySelectorAll('.comment-count[data-cc="' + (window.CSS && CSS.escape ? CSS.escape(postId) : postId) + '"]').forEach(function(el) {
+    el.textContent = n;
+  });
+}
+
+function _beitragKommentareLaden(card, post) {
+  var liste = card.querySelector('.feed-comments .fc-list');
+  if (liste && !(_postComments[post.id] || []).length) liste.innerHTML = '<div class="fc-empty">Kommentare werden geladen …</div>';
+  _beitragRuf('beitraege/' + post._serverId + '/kommentare').then(function(d) {
+    _postComments[post.id] = (d.kommentare || []).map(function(k) { return _kommentarAusServer(k, post.id); });
+    post.comments = _postComments[post.id].length;
+    var l = card.querySelector('.feed-comments .fc-list');
+    if (l) l.innerHTML = _postComments[post.id].map(_renderCommentItemHtml).join('') ||
+      '<div class="fc-empty">Noch keine Kommentare — schreib den ersten!</div>';
+    _kommentarZaehlerSetzen(post.id, post.comments);
+  }).catch(function(e) {
+    var l = card.querySelector('.feed-comments .fc-list');
+    if (l) l.innerHTML = '<div class="fc-empty">' + _escHtml(e.message) + '</div>';
+  });
+}
+
+function beitragKommentarLoeschen(postId, kid) {
+  var post = _feedBeitrag(postId);
+  if (!post || !post._server) return;
+  _beitragRuf('beitraege/' + post._serverId + '/kommentare/' + kid, 'DELETE').then(function(d) {
+    _postComments[postId] = (_postComments[postId] || []).filter(function(c) { return c._id !== kid; });
+    post.comments = d.kommentare;
+    var card = document.querySelector('.feed-post-card[data-post-id="' + (window.CSS && CSS.escape ? CSS.escape(postId) : postId) + '"]');
+    var l = card && card.querySelector('.feed-comments .fc-list');
+    if (l) l.innerHTML = _postComments[postId].map(_renderCommentItemHtml).join('') ||
+      '<div class="fc-empty">Noch keine Kommentare — schreib den ersten!</div>';
+    _kommentarZaehlerSetzen(postId, d.kommentare);
+  }).catch(function(e) { showToast(e.message, 'error_outline'); });
 }
 
 function submitPostComment(ev, postId) {
@@ -26836,6 +26999,26 @@ function submitPostComment(ev, postId) {
   var text = (inp.value || '').trim();
   if (!text) return false;
   if (text.length > 500) text = text.slice(0, 500);
+  var serverPost = _feedBeitrag(postId);
+  if (serverPost && serverPost._server) {
+    inp.disabled = true;
+    _beitragRuf('beitraege/' + serverPost._serverId + '/kommentare', 'POST', { inhalt: text }).then(function(d) {
+      var c = _kommentarAusServer(d.kommentar, postId);
+      if (!Array.isArray(_postComments[postId])) _postComments[postId] = [];
+      _postComments[postId].push(c);
+      serverPost.comments = d.kommentare;
+      var l = sec.querySelector('.fc-list');
+      if (l) {
+        var leer = l.querySelector('.fc-empty');
+        if (leer) leer.remove();
+        l.insertAdjacentHTML('beforeend', _renderCommentItemHtml(c));
+      }
+      inp.value = '';
+      _kommentarZaehlerSetzen(postId, d.kommentare);
+    }).catch(function(e) { showToast(e.message, 'error_outline'); })
+      .then(function() { inp.disabled = false; inp.focus(); });
+    return false;
+  }
   var name = (currentUser.name || currentUser.first_name || 'Ich').toString();
   var comment = {
     id: 'c' + Date.now() + Math.random().toString(36).slice(2, 6),
@@ -27271,12 +27454,14 @@ function _selectPostType(btn) {
 }
 
 var _postImageData = null;
+var _postImageFile = null;   // die vorbereitete Datei — für den Upload zum Server
 
 function _handlePostImage(input) {
   if (!input.files || !input.files[0]) return;
   var raw = input.files[0];
   ebPrepareImageFile(raw).then(function(file) {
     if (!file) return;   // Grund wurde bereits als Toast gezeigt
+    _postImageFile = file;
     var reader = new FileReader();
     reader.onload = function(e) {
       _postImageData = e.target.result;
@@ -27292,6 +27477,7 @@ function _handlePostImage(input) {
 
 function _removePostImage() {
   _postImageData = null;
+  _postImageFile = null;
   var preview = document.getElementById('postImgPreview');
   var upload = document.getElementById('postImgUpload');
   if (preview) preview.style.display = 'none';
@@ -27358,9 +27544,47 @@ function _createSocialPost(event) {
     post.metAt = me && me.value.trim() ? { eventName: me.value.trim(), date: '' } : null;
   }
 
-  _postImageData = null;
-  _socialPosts.unshift(post);
-  _saveSocialData();
+  var knopf = event && event.target && event.target.querySelector ? event.target.querySelector('[type="submit"]') : null;
+  if (knopf) knopf.disabled = true;
+  _beitragVeroeffentlichen(post, _postImageFile).then(function(fertig) {
+    if (fertig === 'lokal') {
+      // Kein Server erreichbar (statische Vorschau): wie bisher im Browser.
+      _socialPosts.unshift(post);
+      _saveSocialData();
+    }
+    _postImageData = null;
+    _postImageFile = null;
+    _beitragNachVeroeffentlichen(type);
+    if (fertig === 'lokal') showToast('Nur in diesem Browser gespeichert — der Server ist nicht erreichbar.', 'cloud_off');
+  }).catch(function(e) {
+    if (knopf) knopf.disabled = false;
+    showToast(e.message || 'Der Beitrag konnte nicht veröffentlicht werden.', 'error_outline');
+  });
+}
+
+/** Gibt 'server' oder 'lokal' zurück; wirft bei einer echten Absage. */
+function _beitragVeroeffentlichen(post, bildDatei) {
+  var bild = bildDatei && typeof uploadFile === 'function'
+    ? uploadFile(bildDatei).then(function(r) { return r && r.id; }, function(e) { e.keineApi = /Netzwerk|nicht erreichbar/.test(e.message || ''); throw e; })
+    : Promise.resolve(0);
+  return bild.then(function(bildId) {
+    return _beitragRuf('beitraege', 'POST', {
+      typ: post.type, inhalt: post.content, bildId: bildId || 0,
+      titel: post.title || '', kategorie: post.category || '', ort: post.location || '',
+      datum: post.date || '', budget: post.budget || '',
+      anlass: post.metAt && post.metAt.eventName ? post.metAt.eventName : ''
+    });
+  }).then(function(d) {
+    var neu = _beitragAusServer(d.beitrag);
+    _serverBeitraege.unshift(neu);
+    return 'server';
+  }, function(e) {
+    if (e && e.keineApi) return 'lokal';
+    throw e;
+  });
+}
+
+function _beitragNachVeroeffentlichen(type) {
   document.getElementById('createPostModal') && document.getElementById('createPostModal').remove();
 
   // Switch to the matching tab so the new post is visible at the top
