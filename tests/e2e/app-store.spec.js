@@ -464,3 +464,28 @@ test.describe('Händlerstatus: die Umstellung darf nicht vergessen werden', () =
       .toMatch(satz('niemals an, die App werde im EU-App-Store verteilt'));
   });
 });
+
+test.describe('Capacitor-Einrichtung', () => {
+  test('webDir bleibt im Repo: die Konfiguration wird ins Wurzelverzeichnis verlinkt', () => {
+    // Am 07.12.2026 stand hier "../" — vom Wurzelverzeichnis aus das
+    // Verzeichnis ÜBER dem Repo. `cap add ios` wollte ~/Documents in die
+    // App kopieren und brach nur an der Selbstkopie-Prüfung ab.
+    const ziel = path.resolve(ROOT, CAPACITOR.webDir);
+    expect(ziel.startsWith(ROOT + path.sep), `webDir ${CAPACITOR.webDir} zeigt aus dem Repo`).toBe(true);
+    expect(fs.existsSync(path.join(ziel, 'index.html')), 'webDir braucht eine index.html').toBe(true);
+  });
+
+  test('iOS und Android installieren dieselbe, fest gepinnte Capacitor-Version', () => {
+    // 9.1.0 stand auf npm, das Swift-Paket dazu nicht: xcodebuild fand die
+    // Abhängigkeit nicht. Ohne Pin holt das Skript wieder "latest".
+    const versionen = ['ios-einrichten.sh', 'android-einrichten.sh'].map((d) => {
+      const zeile = lies('native', d).split('\n').find((z) => /npm install/.test(z));
+      expect(zeile, d).toMatch(/--save-exact/);
+      const v = [...zeile.matchAll(/@capacitor\/\w+@([\d.]+)/g)].map((m) => m[1]);
+      expect(v.length, d).toBe(3);
+      expect(new Set(v).size, `${d}: alle Pakete gleich`).toBe(1);
+      return v[0];
+    });
+    expect(versionen[0]).toBe(versionen[1]);
+  });
+});

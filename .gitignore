@@ -53,3 +53,7 @@ Attached Element Context*
 test-results/
 playwright-report/
 blob-report/
+
+# Native Projekte entstehen lokal (native/ios-einrichten.sh, android-einrichten.sh)
+/ios/
+/android/
