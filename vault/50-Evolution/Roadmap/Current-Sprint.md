@@ -13,7 +13,7 @@ tags: [layer/L5, domain/evolution, share/internal]
 
 Diese Zeilen sind der Ist-Stand; der Ensemble-Kontext liest genau diesen Abschnitt.
 
-- **Playwright-Suite: 1596 Tests in 109 Suiten**, blockierendes Gate in `pr-check.yml`
+- **Playwright-Suite: 1601 Tests in 109 Suiten**, blockierendes Gate in `pr-check.yml`
   (Pflicht-Kontexte: PR-Validierung **und** E2E-Testsuite). Läuft ohne Netzzugang.
 - **16 Tore** (`npm run gate`) grün; `kontext.mjs` misst die Zahlen in `CLAUDE.md`.
 - **Live-Stand-Tor bewährt:** Deploy vergleicht den ausgelieferten `eb-stand` mit dem
@@ -144,6 +144,22 @@ abweichendem Betrag, 400 bei falscher Signatur, signierter Webhook → Buchungse
 **Nächster Schritt:** Inhaber lokal `npm run test:stripe` mit Test-Schlüsseln, Test-
 Onboarding einmal durchklicken, ausgegebene `acct_…` als Repository-Variable
 `EB_STRIPE_TEST_CONNECT_ID` speichern; danach Workflow „Stripe-Testlauf" starten.
+
+### Auto-Merge des Autopiloten und Tagesroutine angehalten (07.12.2026)
+
+**Wer:** claude, auf Wunsch des Inhabers. Zweig `claude/auto-merge-schalter`.
+
+**Befund:** `openrouter-auto-merge.yml` mergte grüne Autopilot-PRs ohne Durchsicht und
+deployte sie danach live.
+
+**Umgesetzt:** Merge nur bei Repository-Variable `EB_AUTO_MERGE` = `an`; sonst Label
+`wartet-auf-inhaber` + ein Kommentar am PR. Derselbe Schalter hält in `tagesroutine.yml`
+den Schritt „Committen, falls geaendert" an (kein Zweig, PR, Merge, Deploy); ihre
+Prüfungen laufen weiter. `auto-merge.spec.js` 9 → 14 Tests, sechs Mutationen werden rot.
+Folge: Demo-Feed und `audit/latest.json` auf `main` werden nicht mehr erneuert.
+
+**Nächster Schritt:** Inhaber prüft PRs mit `wartet-auf-inhaber` von Hand; Variable erst
+setzen, wenn die PRs überzeugen.
 
 ### CLAUDE.md auf den Kern gebracht, Sprint aufgeräumt (28.11.2026)
 

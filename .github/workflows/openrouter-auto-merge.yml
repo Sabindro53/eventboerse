@@ -49,6 +49,9 @@ jobs:
 
       - name: Sicheren Autopilot-PR ausliefern
         uses: actions/github-script@v7
+        env:
+          # Schalter des Inhabers: nur `an` erlaubt Merge und Deploy (seit 07.12.2026 aus).
+          EB_AUTO_MERGE: ${{ vars.EB_AUTO_MERGE }}
         with:
           script: |
             const run = context.payload.workflow_run;
@@ -80,6 +83,24 @@ jobs:
                 || !pr.head.ref.startsWith('openrouter/auto-')
                 || pr.head.repo.full_name !== `${owner}/${repo}`) {
               core.notice(`PR #${pull_number} ist kein auslieferbarer Autopilot-PR.`);
+              return;
+            }
+
+            // Schalter des Inhabers, vor Rahmen, Pruefungen und Merge. Angehalten
+            // ist kein roter Lauf, aber sichtbar: Label + EIN Kommentar (der
+            // Autopilot aktualisiert denselben PR stuendlich).
+            if (process.env.EB_AUTO_MERGE !== 'an') {
+              if (!labels.has('wartet-auf-inhaber')) {
+                await github.rest.issues.addLabels({
+                  owner, repo, issue_number: pull_number, labels: ['wartet-auf-inhaber'],
+                });
+                await github.rest.issues.createComment({
+                  owner, repo, issue_number: pull_number,
+                  body: '⏸️ **Auto-Merge angehalten.** Kein automatischer Merge, kein Deploy. '
+                    + 'Wieder an: Repository-Variable `EB_AUTO_MERGE` = `an`.',
+                });
+              }
+              core.notice(`Auto-Merge angehalten — PR #${pull_number} wartet auf den Inhaber.`);
               return;
             }
 

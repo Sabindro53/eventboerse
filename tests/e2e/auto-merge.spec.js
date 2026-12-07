@@ -48,6 +48,10 @@ function skript() {
   return code;
 }
 
+// Marke fuer „Variable gar nicht gesetzt" — `undefined` wuerde der
+// Vorgabewert des Parameters still zu `an` machen.
+const FEHLT = Symbol('fehlt');
+
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 
 /**
@@ -57,7 +61,7 @@ const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
  * so lässt sich „läuft noch, läuft noch, fertig" nachbilden und zeigen, dass
  * wirklich gewartet wird.
  */
-async function lauf({ pruefungen, dateien, mergeFehler = [] }) {
+async function lauf({ pruefungen, dateien, mergeFehler = [], autoMerge = 'an', prLabels = ['openrouter-autonomous'] }) {
   const protokoll = [];
   let runde = 0;
   let mergeVersuch = 0;
@@ -83,7 +87,7 @@ async function lauf({ pruefungen, dateien, mergeFehler = [] }) {
         }] }),
         get: async () => ({ data: {
           number: 204, draft: false, title: 'T',
-          labels: [{ name: 'openrouter-autonomous' }],
+          labels: prLabels.map((name) => ({ name })),
           head: { ref: 'openrouter/auto-x', sha: 'abc123', repo: { full_name: 'o/r' } },
         } }),
         listFiles: () => {},
@@ -108,6 +112,7 @@ async function lauf({ pruefungen, dateien, mergeFehler = [] }) {
       issues: {
         createComment: async ({ body }) => { protokoll.push(`KOMMENTAR: ${body}`); },
         removeLabel: async () => {},
+        addLabels: async ({ labels }) => { protokoll.push(`LABEL: ${labels.join(',')}`); },
       },
       repos: {
         getBranch: async () => ({ data: { commit: { sha: 'neu' } } }),
@@ -133,7 +138,8 @@ async function lauf({ pruefungen, dateien, mergeFehler = [] }) {
 
   try {
     await new AsyncFunction('github', 'context', 'core', 'process', skript())(
-      github, context, core, { env: { GITHUB_WORKSPACE: ROOT } });
+      github, context, core,
+      { env: { GITHUB_WORKSPACE: ROOT, ...(autoMerge === FEHLT ? {} : { EB_AUTO_MERGE: autoMerge }) } });
   } finally {
     globalThis.setTimeout = echterTimeout;
     Date.now = echtesNow;
@@ -269,5 +275,56 @@ test.describe('Auto-Merge: erst die Prüfungen, dann der Merge', () => {
     expect(r.protokoll).not.toContain('MERGE');
     expect(r.protokoll).not.toContain('CHECKS');
     expect(r.gescheitert).toMatch(/Scope verletzt/);
+  });
+});
+
+// Seit 07.12.2026 haelt der Inhaber den Auto-Merge an (Repository-Variable
+// EB_AUTO_MERGE, nur `an` oeffnet). Die Tests oben laufen mit `an`; hier der
+// angehaltene Zustand.
+test.describe('Auto-Merge: Schalter des Inhabers', () => {
+  const ALLES_GRUEN = { dateien: ERLAUBT, pruefungen: [[GRUEN]] };
+
+  for (const [fall, wert] of [['fehlt die Variable', FEHLT], ['steht sie nicht auf „an"', 'aus']]) {
+    test(`${fall}, wird weder gemerged noch deployt — sichtbar am PR`, async () => {
+      const r = await lauf({ ...ALLES_GRUEN, autoMerge: wert });
+      expect(r.protokoll, 'trotz angehaltenem Auto-Merge gemerged').not.toContain('MERGE');
+      expect(r.protokoll).not.toContain('DEPLOY');
+      expect(r.protokoll, 'erst gewartet statt sofort angehalten').not.toContain('CHECKS');
+      expect(r.protokoll).toContain('LABEL: wartet-auf-inhaber');
+      expect(r.protokoll.some((z) => z.startsWith('KOMMENTAR:') && z.includes('angehalten'))).toBe(true);
+      expect(r.gescheitert, 'angehalten ist kein roter Lauf').toBeNull();
+    });
+  }
+
+  test('der Hinweis steht nur einmal am PR, nicht jede Stunde neu', async () => {
+    const r = await lauf({
+      ...ALLES_GRUEN, autoMerge: FEHLT,
+      prLabels: ['openrouter-autonomous', 'wartet-auf-inhaber'],
+    });
+    expect(r.protokoll.some((z) => z.startsWith('KOMMENTAR:') || z.startsWith('LABEL:'))).toBe(false);
+    expect(r.protokoll).not.toContain('MERGE');
+  });
+
+  test('der Workflow reicht die Repository-Variable an das Skript durch', () => {
+    // Ohne diese Zeile waere der Schalter fuer immer aus — und niemand saehe warum.
+    expect(WF).toMatch(/EB_AUTO_MERGE:\s*\$\{\{\s*vars\.EB_AUTO_MERGE\s*\}\}/);
+  });
+});
+
+// Derselbe Schalter haelt die Lieferung der Tagesroutine an: kein Zweig, kein
+// PR, kein Merge, kein Deploy. Die Pruefungen der Routine laufen weiter.
+test.describe('Tagesroutine: Lieferung hinter demselben Schalter', () => {
+  const { workflowSchritte } = require('./lib/workflow-schritte');
+  const routine = workflowSchritte(path.join(ROOT, '.github', 'workflows', 'tagesroutine.yml'));
+  const LIEFERT = /git push|git commit|gh pr (create|merge)/;
+
+  test('jeder liefernde Schritt läuft nur bei EB_AUTO_MERGE = an', () => {
+    const liefernd = routine.alle().filter((s) => LIEFERT.test(s.block));
+    expect(liefernd.length, 'kein liefernder Schritt gefunden — prüft der Test noch etwas?')
+      .toBeGreaterThan(0);
+    for (const s of liefernd) {
+      expect(s.block, `„${s.name}" liefert ohne Schalter`)
+        .toMatch(/^\s+if: vars\.EB_AUTO_MERGE == 'an'\s*$/m);
+    }
   });
 });
