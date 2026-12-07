@@ -13,7 +13,7 @@ tags: [layer/L5, domain/evolution, share/internal]
 
 Diese Zeilen sind der Ist-Stand; der Ensemble-Kontext liest genau diesen Abschnitt.
 
-- **Playwright-Suite: 1588 Tests in 108 Suiten**, blockierendes Gate in `pr-check.yml`
+- **Playwright-Suite: 1596 Tests in 109 Suiten**, blockierendes Gate in `pr-check.yml`
   (Pflicht-Kontexte: PR-Validierung **und** E2E-Testsuite). Läuft ohne Netzzugang.
 - **16 Tore** (`npm run gate`) grün; `kontext.mjs` misst die Zahlen in `CLAUDE.md`.
 - **Live-Stand-Tor bewährt:** Deploy vergleicht den ausgelieferten `eb-stand` mit dem
@@ -74,6 +74,8 @@ Server-Konfiguration) — Voraussetzung für Passkeys in der iOS-App.
 **P0**
 - [ ] **Stripe Connect E2E im Testmodus:** Onboarding, PaymentIntent, Webhook, Reconcile,
       Refund/Dispute. Keine echte Buchung ohne aktives Auszahlungskonto.
+      *07.12.: gebaut (`npm run test:stripe`, Workflow „Stripe-Testlauf"), noch nie mit
+      echten Test-Schlüsseln gelaufen — offen bis zum ersten grünen Lauf.*
 
 **P1**
 - [ ] Stripe-Flow härten (Reconcile, Return, Regressionsszenarien); API-Version pinnen nur
@@ -116,6 +118,26 @@ Server-Konfiguration) — Voraussetzung für Passkeys in der iOS-App.
 Format (`AGENTS.md` §7): **Befund** mit Zahl · **Nächster Schritt** mit Datei und
 Fundstelle · **Wer** (`claude` oder `codex`). Neue Einträge oben; abgeschlossene wandern
 ins Archiv.
+
+### Stripe-Testlauf gebaut — und eine frische Installation hatte keine Inserate (07.12.2026)
+
+**Wer:** claude, auf Wunsch des Inhabers. Zweig `claude/stripe-testlauf`.
+
+**Befund 1:** `eb_create_tables()` legte `eb_listings` auf **jeder frischen Installation** nie
+an: ein `;` im SQL-Kommentar zu `lat`/`lng` (seit `cea1c5f`, 10.08.2026), `dbDelta()` trennt
+dort. Live unbetroffen (Tabelle bestand, `lat`/`lng` kommen per eigenem ALTER). Der
+Migrationstest in `radar.spec.js` ersetzt `eb_create_tables()` durch einen Stub und sah es
+nicht. Behoben, `EB_DB_VERSION` bewusst nicht erhöht (kein Schemawechsel); neuer Test prüft
+jede CREATE TABLE so, wie dbDelta sie trennt (Mutation: Semikolon zurück → rot).
+
+**Befund 2:** Der Testlauf ist gebaut, aber **noch nie mit echten Test-Schlüsseln gelaufen**
+(von hier keine Stripe-Schlüssel). Belegt ohne Stripe, in Docker: frische Installation mit
+allen 12 Tabellen, Anmeldung per Anwendungspasswort, 409 ohne Connect-Konto, 409 bei
+abweichendem Betrag, 400 bei falscher Signatur, signierter Webhook → Buchungseintrag.
+
+**Nächster Schritt:** Inhaber lokal `npm run test:stripe` mit Test-Schlüsseln, Test-
+Onboarding einmal durchklicken, ausgegebene `acct_…` als Repository-Variable
+`EB_STRIPE_TEST_CONNECT_ID` speichern; danach Workflow „Stripe-Testlauf" starten.
 
 ### CLAUDE.md auf den Kern gebracht, Sprint aufgeräumt (28.11.2026)
 
