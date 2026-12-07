@@ -472,3 +472,5 @@ function eb_beitrag_routen_registrieren() {
     ) );
 }
 add_action( 'rest_api_init', 'eb_beitrag_routen_registrieren' );
+// Konto gelöscht: Beiträge, Likes, Kommentare und Folgen mit (beitraege.php).
+add_action( 'delete_user', 'eb_beitraege_konto_loeschen' );

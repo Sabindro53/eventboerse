@@ -253,7 +253,8 @@ function eb_beitraege_konto_loeschen( $user_id ) {
         }
     }
 }
-add_action( 'delete_user', 'eb_beitraege_konto_loeschen' );
+// Der Haken steht in beitraege-routen.php: diese Datei bleibt ohne
+// WordPress ladbar (die Migrationsprobe in radar.spec.js bindet sie ein).
 
 /** Einen Beitrag mit allem, was an ihm hängt, endgültig entfernen. */
 function eb_beitrag_entfernen( $post_id ) {
