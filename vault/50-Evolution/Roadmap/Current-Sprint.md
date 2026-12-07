@@ -74,8 +74,9 @@ Server-Konfiguration) — Voraussetzung für Passkeys in der iOS-App.
 **P0**
 - [ ] **Stripe Connect E2E im Testmodus:** Onboarding, PaymentIntent, Webhook, Reconcile,
       Refund/Dispute. Keine echte Buchung ohne aktives Auszahlungskonto.
-      *07.12.: gebaut (`npm run test:stripe`, Workflow „Stripe-Testlauf"), noch nie mit
-      echten Test-Schlüsseln gelaufen — offen bis zum ersten grünen Lauf.*
+      *07.12.: gebaut (`npm run test:stripe`, Workflow „Stripe-Testlauf"). Erster Lauf mit
+      echten Test-Schlüsseln laut Inhaber (Commit `18e3635`) lokal gegen die Sandbox
+      bestanden; offen bis zum ersten grünen Lauf des Workflows in GitHub.*
 
 **P1**
 - [ ] Stripe-Flow härten (Reconcile, Return, Regressionsszenarien); API-Version pinnen nur
@@ -130,8 +131,13 @@ Migrationstest in `radar.spec.js` ersetzt `eb_create_tables()` durch einen Stub 
 nicht. Behoben, `EB_DB_VERSION` bewusst nicht erhöht (kein Schemawechsel); neuer Test prüft
 jede CREATE TABLE so, wie dbDelta sie trennt (Mutation: Semikolon zurück → rot).
 
-**Befund 2:** Der Testlauf ist gebaut, aber **noch nie mit echten Test-Schlüsseln gelaufen**
-(von hier keine Stripe-Schlüssel). Belegt ohne Stripe, in Docker: frische Installation mit
+**Befund 2:** Der Testlauf ist gebaut. Vorher stand hier „noch nie mit echten
+Test-Schlüsseln gelaufen“ — der Inhaber hat ihn am 07.12. lokal gegen die Sandbox laufen
+lassen, alle Schritte bestanden (Commit `18e3635`). Dabei fielen zwei Fehler im Skript auf,
+die ohne Stripe nicht sichtbar waren: `wp()` lief ohne die Compose-Umgebung, Compose baute
+WordPress ohne Webhook-Geheimnis neu (jeder Webhook 500); und `Idempotency-Key:
+booking_offer_<id>` gab auf frischer DB den PaymentIntent eines früheren Laufs zurück.
+Belegt ohne Stripe, in Docker: frische Installation mit
 allen 12 Tabellen, Anmeldung per Anwendungspasswort, 409 ohne Connect-Konto, 409 bei
 abweichendem Betrag, 400 bei falscher Signatur, signierter Webhook → Buchungseintrag.
 
