@@ -257,7 +257,10 @@ async function lauf() {
 
     await schritt('Zahlung 49,00 € mit Ziel und Provision', async () => {
       a1 = angebot(planer, anbieter, 49);
-      zahlung = await bezahlen(planer, a1, 49, 'pm_card_visa');
+      // Deutsche Karte: so zahlen die echten Kunden. pm_card_visa (4242) ist
+      // eine US-Karte — Stripe rechnet sie zum Satz für internationale Karten
+      // ab, die Schätzung (EWR: 1,5 % + 0,25 €) läge dann absichtlich daneben.
+      zahlung = await bezahlen(planer, a1, 49, 'pm_card_de');
       const { pi, quote } = zahlung;
       pruefe(pi.amount === 4900, `Betrag ${pi.amount} statt 4900`);
       pruefe(pi.transfer_data?.destination === connectId, `Ziel ${pi.transfer_data?.destination} statt ${connectId}`);
@@ -282,6 +285,10 @@ async function lauf() {
       pruefe(l, 'Ledger-Eintrag nach 90 s nicht abgeglichen');
       pruefe(l.gross_cents === 4900, `Brutto ${l.gross_cents}`);
       pruefe(l.platform_fee_cents === zahlung.quote.platform_fee_cents, `Provision ${l.platform_fee_cents} statt ${zahlung.quote.platform_fee_cents}`);
+      // Bei einer EWR-Karte muss die Schätzung stimmen — sonst sieht jeder
+      // Anbieter vorab eine falsche Auszahlung.
+      pruefe(l.stripe_fee_actual_cents === l.stripe_fee_est_cents,
+        `Stripe-Gebühr für deutsche Karte: geschätzt ${l.stripe_fee_est_cents} ct, tatsächlich ${l.stripe_fee_actual_cents} ct`);
       return `Stripe-Gebühr geschätzt ${l.stripe_fee_est_cents} ct, tatsächlich ${l.stripe_fee_actual_cents} ct, Ausgleich ${l.adjustment?.type}`;
     });
 
