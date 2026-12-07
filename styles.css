@@ -17522,3 +17522,7 @@ body.dark-mode .eb-stripe-vw-reiter[aria-selected="true"] { background: #3a3a3c;
   .eb-stripe-vw:not([hidden]) .eb-stripe-vw-blatt { animation: ebStripeVwHoch .32s cubic-bezier(.2, .8, .2, 1); }
 }
 @keyframes ebStripeVwHoch { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* KI-Hilfe im Bot (07.12.2026): sichtbare Kennzeichnung jeder Modell-Antwort. */
+.eb-qa-ki-marke { display: block; margin-top: 6px; font-size: .72rem; opacity: .7; }
+.eb-qa-denkt .eb-qa-bubble { letter-spacing: .2em; }

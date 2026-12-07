@@ -865,8 +865,59 @@ function _qaAnswer(text) {
     // Statt Sackgasse: ähnliche beantwortbare Fragen anbieten.
     var sug = _ebKbSuggestions(text, 3);
     if (sug.length) answer += ' Vielleicht hilft dir eine dieser Fragen: „' + sug.join('", „') + '".';
+    // Angemeldet und lokal nichts Sicheres: die KI-Hilfe darf aus denselben
+    // Abschnitten formulieren. Ohne Abschnitt fragen wir das Modell nicht.
+    var ids = currentUser ? _ebKbSearch(text, 4).map(function(r) { return r.e.id; }) : [];
+    if (ids.length) {
+      _ebKiHilfeFragen(text, ids, function() { senden(answer, topic.actions); });
+      return;
+    }
   }
   senden(answer, topic.actions);
+}
+
+/* KI-Hilfe für Angemeldete — Server: eb_ki_hilfe() in functions.php.
+   Ist sie aus (verfuegbar:false), gesperrt oder gestört, läuft `sonst`:
+   die bisherige Antwort ohne Modell. Niemand sieht einen Fehler, weil die
+   KI fehlt. Jede Modell-Antwort trägt sichtbar „KI-Antwort" (AI Act
+   Art. 50: wer mit einer KI spricht, muss das erkennen können). */
+function _ebKiHilfeFragen(frage, ids, sonst) {
+  var box = document.getElementById('qaMessages');
+  var warte = document.createElement('div');
+  warte.className = 'eb-qa-msg bot eb-qa-denkt';
+  warte.setAttribute('aria-label', 'Antwort wird formuliert');
+  warte.innerHTML = '<div class="eb-qa-bubble">…</div>';
+  if (box) { box.appendChild(warte); box.scrollTop = box.scrollHeight; }
+  fetch(_apiUrl('hilfe/frage'), {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: _apiHeaders(),
+    body: JSON.stringify({ frage: frage, ids: ids })
+  })
+  .then(function(r) { return r.json().catch(function() { return {}; }); })
+  .then(function(d) {
+    if (warte.parentNode) warte.parentNode.removeChild(warte);
+    if (!d || !d.antwort) {
+      if (d && d.grund === 'limit_nutzer') {
+        _qaAddMessage('bot', 'Für heute hast du alle KI-Antworten genutzt. Ich antworte dir weiter aus der Hilfe.', []);
+      }
+      sonst();
+      return;
+    }
+    _qaAddMessage('bot', d.antwort, QA_FALLBACK.actions);
+    var letzte = box && box.lastElementChild;
+    var blase = letzte && letzte.querySelector('.eb-qa-bubble');
+    if (blase) {
+      var marke = document.createElement('span');
+      marke.className = 'eb-qa-ki-marke';
+      marke.textContent = 'KI-Antwort aus unserer Hilfe · kann Fehler enthalten';
+      blase.appendChild(marke);
+    }
+  })
+  .catch(function() {
+    if (warte.parentNode) warte.parentNode.removeChild(warte);
+    sonst();
+  });
 }
 
 function handleQaAsk(e) {
