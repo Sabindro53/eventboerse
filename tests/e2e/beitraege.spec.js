@@ -236,3 +236,26 @@ test.describe('Beiträge: Feed im Browser', () => {
     await expect(page.locator('body')).toContainText('Nur in diesem Browser gespeichert');
   });
 });
+
+test.describe('Beiträge: Profil', () => {
+  test('hat die Person Beiträge, zeigt das Profil den Reiter „Beiträge" mit ihnen', async ({ page }) => {
+    const rufe = await serverStellen(page);
+    const fehler = await openApp(page);
+    await spaNavigate(page, 'provider', 90001);
+    const reiter = page.locator('#providerTabBeitraege');
+    await expect(reiter).toBeVisible({ timeout: 10000 });
+    await reiter.click();
+    await expect(page.locator('#providerBeitraege .feed-post-card[data-post-id="b5"]')).toContainText('Frisch vom Server');
+    expect(rufe.some((r) => r.methode === 'GET' && r.pfad === 'beitraege')).toBe(true);
+    expect(fehler).toEqual([]);
+  });
+
+  test('ohne Beiträge bleibt der Reiter verborgen', async ({ page }) => {
+    await page.route('**/wp-json/eventboerse/v1/beitraege**', (route) => route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ beitraege: [], weiter: 0 }) }));
+    await openApp(page);
+    await spaNavigate(page, 'provider', 90001);
+    await page.waitForTimeout(500);
+    await expect(page.locator('#providerTabBeitraege')).toBeHidden();
+  });
+});

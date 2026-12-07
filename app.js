@@ -6166,6 +6166,7 @@ function loadProvider(providerId) {
 
   loadProviderCollaborations(pid, isOwnProviderProfile);
   renderOwnProfileHub(pid);
+  if (typeof profilBeitraegeLaden === 'function') profilBeitraegeLaden(pid);
 }
 
 function switchProviderTab(btn, tab) {
@@ -26214,7 +26215,35 @@ function _beitragAusServer(b) {
 
 function _feedBeitrag(postId) {
   return _serverBeitraege.find(function(p) { return p.id === postId; }) ||
+    _profilBeitraege.find(function(p) { return p.id === postId; }) ||
     _socialPosts.find(function(p) { return p.id === postId; });
+}
+
+/* Beiträge einer Person auf ihrem Profil (Reiter „Beiträge").
+ * Der Reiter erscheint nur, wenn es welche gibt — ein leerer Reiter
+ * auf jedem Profil wäre Lärm. */
+var _profilBeitraege = [];
+var _profilBeitraegeFolge = 0;
+
+function profilBeitraegeLaden(pid) {
+  var folge = ++_profilBeitraegeFolge;
+  var reiter = document.getElementById('providerTabBeitraege');
+  var ziel = document.getElementById('providerBeitraege');
+  if (reiter) reiter.hidden = true;
+  if (ziel) ziel.innerHTML = '';
+  _profilBeitraege = [];
+  if (!pid) return Promise.resolve(0);
+  return _beitragRuf('beitraege?autor=' + encodeURIComponent(pid)).then(function(d) {
+    if (folge !== _profilBeitraegeFolge) return 0;   // inzwischen anderes Profil
+    _profilBeitraege = (d.beitraege || []).map(_beitragAusServer);
+    _profilBeitraege.forEach(function(p, i) {
+      if (d.beitraege[i].geliked) _likedPosts.add(p.id); else _likedPosts.delete(p.id);
+    });
+    if (!_profilBeitraege.length) return 0;
+    if (ziel) ziel.innerHTML = _profilBeitraege.map(renderSocialPostCard).join('');
+    if (reiter) reiter.hidden = false;
+    return _profilBeitraege.length;
+  }).catch(function() { return 0; });
 }
 
 /** Ruf an /beitraege. Wirft mit .keineApi, wenn der Server die Route nicht kennt. */

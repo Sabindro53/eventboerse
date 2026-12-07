@@ -833,6 +833,7 @@ function loadProvider(providerId) {
 
   loadProviderCollaborations(pid, isOwnProviderProfile);
   renderOwnProfileHub(pid);
+  if (typeof profilBeitraegeLaden === 'function') profilBeitraegeLaden(pid);
 }
 
 function switchProviderTab(btn, tab) {
