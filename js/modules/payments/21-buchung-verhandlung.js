@@ -34,7 +34,10 @@ function bookListing() {
       var bookingText = JSON.stringify({ kind: 'inquiry', source: 'listing', listing: listing.title || '', date: date, eventType: eventType, guests: guests || '', price: listing.priceLabel || '', message: message || '', image: listing.image || '' });
       return _bookingApiPost('conversations/' + convo.id + '/messages', { content: bookingText, type: 'message' }).then(function() { return convo; });
     }).then(function(convo) {
-      showToast('Anfrage gespeichert. Der Anbieter bestätigt Termin und Gesamtpreis im Chat.', 'event_available');
+      // Die Anfrage auch als Buchung festhalten — vorher stand sie nur im
+      // Chat, und „Meine Buchungen" (board/47) blieb leer.
+      ebAnfrageAlsBuchung(listing, convo && convo.id, date, guests);
+      showToast('Anfrage gesendet. Du findest sie unter „Meine Buchungen".', 'event_available');
       navigateTo('messages');
       setTimeout(function() { openChat(convo.id); }, 200);
     }).catch(function(error) { showToast(error.message || 'Anfrage konnte nicht gesendet werden', 'error'); });

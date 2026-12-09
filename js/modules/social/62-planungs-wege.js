@@ -402,6 +402,7 @@ function renderOwnProfileHub(pid) {
     ['insights','Einnahmen','Umsätze und Zahlungen','business'],
     ['storefront','Meine Angebote','Leistungen verwalten','my-listings'],
   ] : [
+    ['event_available','Meine Buchungen','Anfragen, Termine und Zahlungen','buchungen'],
     ['dashboard','Meine Planung','Ideen, Budget und Aufgaben','board'],
     ['favorite_border','Merkliste','Gespeicherte Leistungen','favorites'],
   ];

@@ -71,6 +71,9 @@ function ebTerminTag(datum) {
 /** Das Datum eines Auftrags, normalisiert — oder '' wenn keins da ist. */
 function ebAuftragDatum(job) {
   if (!job || !job.project) return '';
+  // Eine Anfrage nennt ihren eigenen Tag (board/47, `card.eventDate`);
+  // der gilt vor dem Projektdatum. Ohne ihn wie bisher das Projekt.
+  if (job.card && /^\d{4}-\d{2}-\d{2}$/.test(String(job.card.eventDate || ''))) return job.card.eventDate;
   return (typeof _toIsoDate === 'function' ? _toIsoDate(job.project.date) : '') || '';
 }
 
