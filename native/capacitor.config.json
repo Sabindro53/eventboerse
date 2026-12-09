@@ -28,6 +28,9 @@
     },
     "Keyboard": {
       "resize": "native"
+    },
+    "SystemBars": {
+      "style": "DARK"
     }
   }
 }
