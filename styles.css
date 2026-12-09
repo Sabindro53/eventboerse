@@ -17728,7 +17728,9 @@ body.dark-mode .eb-stripe-vw-reiter[aria-selected="true"] { background: #3a3a3c;
   padding: 0 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--primary);
+  /* Dunkleres Rot: Weiß auf --primary erreicht nur 3,6:1 (WCAG AA
+     verlangt 4,5:1 bei dieser Schriftgröße; barrierefreiheit.spec). */
+  background: #C8104F;
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -17738,7 +17740,6 @@ body.dark-mode .eb-stripe-vw-reiter[aria-selected="true"] { background: #3a3a3c;
 }
 .nav-anmelden:focus-visible { outline: 3px solid var(--primary-text); outline-offset: 2px; }
 body:not(.eb-angemeldet) .nav-anmelden { display: inline-flex; }
-body:not(.eb-angemeldet) .journey-friends-nav,
 body:not(.eb-angemeldet) .nav-icon-btn[aria-label="Benachrichtigungen"],
 body:not(.eb-angemeldet) .nav-icon-btn[aria-label="Nachrichten"] { display: none; }
 body:not(.eb-angemeldet) .nav-avatar img { visibility: hidden; }

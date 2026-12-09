@@ -50,11 +50,11 @@ test.describe('Bewertungen: keine „0" für neue Anbieter', () => {
 test.describe('Kopfleiste für Gäste', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('Gast: Knopf „Anmelden", kein „U", keine Konto-Symbole', async ({ page }) => {
+  test('Gast: Knopf „Anmelden", kein „U", keine Glocke', async ({ page }) => {
     await openApp(page);
     await expect(page.locator('#navAnmelden')).toBeVisible();
     await expect(page.locator('#avatarBtn img')).toBeHidden();
-    await expect(page.locator('.journey-friends-nav')).toBeHidden();
+    await expect(page.locator('.nav-icon-btn[aria-label="Benachrichtigungen"]')).toBeHidden();
     await page.locator('#navAnmelden').click();
     await expect(page.locator('#loginModal')).toBeVisible();
   });
