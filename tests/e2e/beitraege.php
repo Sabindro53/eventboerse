@@ -290,5 +290,18 @@ ruf( 'eb_folgen_umschalten', array(), array( 'id' => 99 ) );
 eb_beitraege_konto_loeschen( 99 );
 $aus['folgenNachLoeschen'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM wp_eb_follows WHERE follower_id = 99 OR followed_id = 99" );
 
+// „Folge ich": nur Gefolgte und ich selbst; Gäste bekommen 401.
+als( 0 );
+$aus['folgeGast'] = ruf( 'eb_beitraege_liste', array(), array( 'folge' => 1 ) );
+als( 3 );
+$von3 = ruf( 'eb_beitrag_anlegen', array( 'typ' => 'met', 'inhalt' => 'von drei' ) );
+als( 2 );
+$aus['folgeLeer'] = ruf( 'eb_beitraege_liste', array(), array( 'folge' => 1 ) );
+ruf( 'eb_folgen_umschalten', array(), array( 'id' => 3 ) );
+$aus['folgeListe'] = ruf( 'eb_beitraege_liste', array(), array( 'folge' => 1 ) );
+als( 3 );
+$aus['folgeEigene'] = ruf( 'eb_beitraege_liste', array(), array( 'folge' => 1 ) );
+$aus['von3'] = $von3['daten']['beitrag']['id'] ?? 0;
+
 $aus['meldungen'] = $GLOBALS['meldungen'];
 echo json_encode( $aus, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );

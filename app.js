@@ -26246,6 +26246,7 @@ function _beitragAusServer(b) {
 function _feedBeitrag(postId) {
   return _serverBeitraege.find(function(p) { return p.id === postId; }) ||
     _profilBeitraege.find(function(p) { return p.id === postId; }) ||
+    _folgeBeitraege.find(function(p) { return p.id === postId; }) ||
     _socialPosts.find(function(p) { return p.id === postId; });
 }
 
@@ -26636,12 +26637,63 @@ function _applyDemoFeed(posts, accounts) {
   if (seite && seite.classList.contains('active')) _rerenderCurrentFeed();
 }
 
+/* „Folge ich": nur Beiträge von Leuten, denen ich folge, und meine eigenen
+ * (GET /beitraege?folge=1). Kommt immer frisch vom Server — wer gerade
+ * jemandem gefolgt ist, soll dessen Beiträge sofort sehen, nicht nach dem
+ * 60-Sekunden-Puffer des allgemeinen Feeds. */
+var _folgeBeitraege = [];
+var _folgeLauf = 0;
+
+function _folgeLeer(icon, titel, text, knopf) {
+  return '<div class="feed-folge-leer">' +
+    '<span class="material-icons-round" aria-hidden="true">' + icon + '</span>' +
+    '<h3>' + titel + '</h3><p>' + text + '</p>' + (knopf || '') + '</div>';
+}
+
+function renderFeedFolge(list) {
+  var lauf = ++_folgeLauf;
+  if (!isLoggedIn || !currentUser) {
+    list.innerHTML = _folgeLeer('person_add', 'Sieh, was deine Leute posten',
+      'Melde dich an, folge Dienstleistern und Planern — ihre Beiträge landen dann hier.',
+      '<button type="button" class="btn btn-primary" onclick="openModal(\'loginModal\')">Anmelden</button>');
+    return;
+  }
+  list.innerHTML = '<div class="feed-folge-laedt" role="status">Lädt …</div>';
+  _beitragRuf('beitraege?folge=1').then(function(d) {
+    if (lauf !== _folgeLauf) return;            // inzwischen anderer Reiter
+    var roh = (d && d.beitraege) || [];
+    _folgeBeitraege = roh.map(_beitragAusServer);
+    _folgeBeitraege.forEach(function(p, i) {
+      if (roh[i].geliked) _likedPosts.add(p.id); else _likedPosts.delete(p.id);
+    });
+    list.innerHTML = _folgeBeitraege.length
+      ? _folgeBeitraege.map(renderSocialPostCard).join('')
+      : _folgeLeer('groups', 'Du folgst noch niemandem',
+          'Öffne ein Profil und tippe auf „Folgen" — dann siehst du hier deren Beiträge.',
+          '<button type="button" class="btn btn-primary" onclick="navigateTo(\'explore\')">Leute entdecken</button>');
+  }).catch(function(e) {
+    if (lauf !== _folgeLauf) return;
+    list.innerHTML = e && e.keineApi
+      ? _folgeLeer('cloud_off', 'Gerade nicht erreichbar', 'Dieser Reiter braucht eine Verbindung zum Server.')
+      : _folgeLeer('error_outline', 'Das hat nicht geklappt', (e && e.message) || 'Bitte versuch es gleich noch einmal.');
+  });
+}
+
 function renderFeed(tab) {
   var list = document.getElementById('feedList');
   if (!list) return;
 
+  _folgeLauf++;                     // eine noch laufende „Folge ich"-Antwort verfällt
   _ebDemoFeedLoad();
   renderSidebarUpcoming();
+
+  // Vor dem allgemeinen Nachladen: dessen Neuzeichnen würde „Folge ich"
+  // sonst gleich ein zweites Mal vom Server holen.
+  if (tab === 'folge') {
+    renderFeedFolge(list);
+    return;
+  }
+
   _serverBeitraegeLaden().then(function(neu) { if (neu) _rerenderCurrentFeed(); });
 
   if (tab === 'radar') {
