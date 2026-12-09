@@ -1079,6 +1079,8 @@ add_action( 'init', function() {
         'cookies', 'widerruf', 'community', 'bewertungen', 'upload',
         'dsa', 'p2b', 'barrierefreiheit', 'vsbg',
         'favorites',
+        // Seit 09.12.2026: Meine Buchungen (board/47).
+        'buchungen',
         // Seit 13.09.2026: hatten kein Gegenstueck und endeten auf 404.php.
         // `home` schreibt die App selbst nie (der Router leitet es auf
         // `browse` um) — aber alte und von Hand getippte Links gibt es,
