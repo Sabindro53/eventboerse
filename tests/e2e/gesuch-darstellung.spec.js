@@ -133,7 +133,8 @@ test.describe('Karten in Suche und Feed', () => {
         preis: c.querySelector('.listing-card-price').textContent.trim(),
       };
     }, ANGEBOT);
-    expect(karte.stern).toContain('4.8');
+    // Deutsche Schreibweise seit ebBewertungZahl (core/00-basis).
+    expect(karte.stern).toContain('4,8');
     expect(karte.art).toBe(false);
     expect(karte.preis).toBe('ab 120€ / Stunde');
   });

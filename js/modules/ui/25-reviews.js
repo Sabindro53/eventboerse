@@ -121,8 +121,7 @@ function loadDetailReviews(dbListingId) {
         if (currentListing) {
           currentListing.reviews = 0;
           currentListing.rating = 0;
-          document.getElementById('detailRating').textContent = '0';
-          document.getElementById('detailReviewCount').textContent = '(0 Bewertungen)';
+          ebDetailBewertungZeigen(0, 0);
         }
       } else {
         container.innerHTML = reviews.map(function(r) {
@@ -151,8 +150,7 @@ function loadDetailReviews(dbListingId) {
           currentListing.reviews = reviews.length;
           var avg = reviews.reduce(function(s, r) { return s + parseInt(r.rating); }, 0) / reviews.length;
           currentListing.rating = Math.round(avg * 10) / 10;
-          document.getElementById('detailRating').textContent = currentListing.rating;
-          document.getElementById('detailReviewCount').textContent = '(' + reviews.length + ' Bewertungen)';
+          ebDetailBewertungZeigen(currentListing.rating, reviews.length);
         }
       }
     })
@@ -244,7 +242,7 @@ function renderDetailReviews(listing) {
       '</div>';
     }).join('');
     // Sync displayed count with actual reviews
-    document.getElementById('detailReviewCount').textContent = '(' + allReviews.length + ' Bewertungen)';
+    ebDetailBewertungZeigen(currentListing ? currentListing.rating : 0, allReviews.length);
   }
 }
 

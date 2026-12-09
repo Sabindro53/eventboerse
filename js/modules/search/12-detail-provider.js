@@ -63,8 +63,7 @@ function loadDetail(listingId) {
   document.getElementById('detailCategory').textContent = listing.categoryLabel;
   document.getElementById('detailTitle').textContent = listing.title;
   // Review count: show stored DB values initially, loadDetailReviews will update with live data
-  document.getElementById('detailRating').textContent = listing.rating || '0';
-  document.getElementById('detailReviewCount').textContent = '(' + (listing.reviews || 0) + ' Bewertungen)';
+  ebDetailBewertungZeigen(listing.rating, listing.reviews);
   document.getElementById('detailLocation').textContent = listing.region;
   var aiDisclosure = document.getElementById('detailAiDisclosure');
   if (aiDisclosure) {

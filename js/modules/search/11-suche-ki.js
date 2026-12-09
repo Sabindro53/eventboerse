@@ -2201,9 +2201,7 @@ function showNoResultsWithAlternatives(search, category, eventType, location) {
           <div class="listing-card-body">
             <div class="listing-card-top">
               <span class="listing-card-title">${_escHtml(l.title)}</span>
-              <span class="listing-card-rating">
-                <span class="material-icons-round">star</span> ${l.rating}
-              </span>
+              ${ebBewertungKurzHtml(l)}
             </div>
             ${_aiDisclosureLabelsHtml(l, 'ai-disclosure-card')}
             <div class="listing-card-category">${_escHtml(l.categoryLabel)}</div>

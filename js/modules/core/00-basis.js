@@ -228,6 +228,48 @@ function ebIstGesuch(l) {
   return /\bgesucht\b/.test(titel) || /\bgesucht\b/.test(kat) || /^\s*suche\s/.test(titel);
 }
 
+/* ── Bewertungen anzeigen ─────────────────────────────────────────────
+ * Ohne Bewertung stand überall „★ 0" bzw. „0 (0 Bewertungen)". Für neue
+ * Anbieter liest sich das wie eine schlechte Note, und die Seite wirkt
+ * tot. Ohne echte Bewertung zeigt die Kurzanzeige darum gar nichts (das
+ * Bild trägt schon die Plakette „Neu"), die Detailseite schreibt es aus.
+ * Eine Stelle für alle Anzeigen, damit keine wieder „0" zeigt. */
+function ebHatBewertung(l) {
+  var r = parseFloat(l && l.rating);
+  return r > 0 && r <= 5;
+}
+/** Bewertung auf eine Stelle, deutsch: 4.85 → „4,9". */
+function ebBewertungZahl(l) {
+  return (Math.round(parseFloat(l.rating) * 10) / 10).toLocaleString('de-DE');
+}
+/** Kurzanzeige als HTML (Stern + Zahl) oder '' ohne Bewertung. */
+function ebBewertungKurzHtml(l, klasse) {
+  if (!ebHatBewertung(l)) return '';
+  return '<span class="' + (klasse || 'listing-card-rating') + '"><span class="material-icons-round" aria-hidden="true">star</span> ' +
+    ebBewertungZahl(l) + '</span>';
+}
+/** Kurzanzeige als Text („★ 4,9") oder '' ohne Bewertung. */
+function ebBewertungKurzText(l) {
+  return ebHatBewertung(l) ? '★ ' + ebBewertungZahl(l) : '';
+}
+/** Anzahl ausgeschrieben: „1 Bewertung", „12 Bewertungen", „Noch keine Bewertungen". */
+function ebBewertungenAnzahl(n) {
+  n = parseInt(n, 10) || 0;
+  return n === 0 ? 'Noch keine Bewertungen' : n === 1 ? '1 Bewertung' : n + ' Bewertungen';
+}
+/** Kopf der Detailseite: Stern und Zahl nur mit Bewertung. */
+function ebDetailBewertungZeigen(rating, anzahl) {
+  var zahl = document.getElementById('detailRating');
+  var text = document.getElementById('detailReviewCount');
+  if (!zahl || !text) return;
+  var stern = zahl.previousElementSibling;
+  var hat = ebHatBewertung({ rating: rating }) && (parseInt(anzahl, 10) || 0) > 0;
+  zahl.hidden = !hat;
+  if (stern) stern.hidden = !hat;
+  zahl.textContent = hat ? ebBewertungZahl({ rating: rating }) : '';
+  text.textContent = hat ? '(' + ebBewertungenAnzahl(anzahl) + ')' : ebBewertungenAnzahl(0);
+}
+
 /** Preiszeile eines Gesuchs: ein Budget, kein „ab … € / Event".
  *  Ein schon als Budget gespeicherter Text bleibt; alte Zeilen tragen den
  *  Anbieter-Text der Maske von damals und bekommen ihn aus dem Betrag. */

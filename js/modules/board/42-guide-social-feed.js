@@ -2831,14 +2831,13 @@ function _renderNavAiBody(query) {
       html += '<div class="nav-ai-results">';
       results.forEach(function(l) {
         var img = (l.images && l.images[0]) ? l.images[0] : '';
-        var stars = '★'.repeat(Math.round(l.rating)) + '☆'.repeat(5 - Math.round(l.rating));
         html += '<button class="nav-ai-result-card" type="button" aria-label="Profil ansehen" onclick="closeNavAiSearch();(typeof showToast===\'function\')&&showToast(\'Profil wird geladen…\',\'sync\');navigateTo(\'provider\', ' + (l.providerId || l.id) + ')">' +
           '<img class="nav-ai-result-img" src="' + img + '" alt="" onerror="this.style.display=\'none\'" />' +
           '<div class="nav-ai-result-info">' +
             '<div class="nav-ai-result-name">' + l.title + '</div>' +
             '<div class="nav-ai-result-meta">' +
-              '<span class="nav-ai-result-rating">' + stars.substring(0,5) + ' ' + l.rating + '</span>' +
-              '<span>·</span><span>' + l.location + '</span>' +
+              (ebHatBewertung(l) ? '<span class="nav-ai-result-rating">' + ebBewertungKurzText(l) + '</span><span>·</span>' : '') +
+              '<span>' + l.location + '</span>' +
             '</div>' +
           '</div>' +
           '<span class="nav-ai-result-price">ab ' + l.price + '€</span>' +

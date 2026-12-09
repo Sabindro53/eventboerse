@@ -8,7 +8,7 @@ function renderListingCard(listing) {
   var gesuch = ebIstGesuch(listing);
   var kopfRechts = gesuch
     ? '<span class="listing-card-art">Gesuch</span>'
-    : '<span class="listing-card-rating"><span class="material-icons-round">star</span> ' + (listing.rating || 0) + '</span>';
+    : ebBewertungKurzHtml(listing);
   var preisText = gesuch ? ebGesuchBudgetText(listing) : listing.priceLabel;
   return `
     <div class="listing-card${gesuch ? ' is-gesuch' : ''}" data-listing-id="${listing.id}"${_aiDisclosureAttrs(listing)}>
@@ -88,7 +88,7 @@ function renderHeroMarquees() {
         '<h4>' + _escHtml(l.title) + '</h4>' +
         '<span>' + (ebIstGesuch(l)
           ? 'Gesuch · ' + _escHtml(ebGesuchBudgetText(l))
-          : _escHtml(l.priceLabel) + ' · ★ ' + (l.rating || 0)) + '</span>' +
+          : _escHtml(l.priceLabel) + (ebHatBewertung(l) ? ' · ' + ebBewertungKurzText(l) : '')) + '</span>' +
         _aiDisclosureLabelsHtml(l, 'ai-disclosure-marquee') +
       '</div></a>';
   }

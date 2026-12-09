@@ -8,8 +8,8 @@ function _meinInseratKennzahlen(l) {
     return '<div class="my-listing-stats"><span><span class="material-icons-round" aria-hidden="true">campaign</span> Gesuch</span></div>';
   }
   return '<div class="my-listing-stats">' +
-    '<span><span class="material-icons-round">star</span> ' + (parseFloat(l.rating) || 0).toFixed(1) + '/5</span>' +
-    '<span><span class="material-icons-round">rate_review</span> ' + (parseInt(l.reviewCount, 10) || 0) + ' Bewertungen</span>' +
+    (ebHatBewertung(l) ? '<span><span class="material-icons-round">star</span> ' + ebBewertungZahl(l) + '/5</span>' : '') +
+    '<span><span class="material-icons-round">rate_review</span> ' + ebBewertungenAnzahl(l.reviewCount) + '</span>' +
   '</div>';
 }
 
