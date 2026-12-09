@@ -488,4 +488,14 @@ test.describe('Capacitor-Einrichtung', () => {
     });
     expect(versionen[0]).toBe(versionen[1]);
   });
+  test('dunkle Systemleisten: helle Symbole, dunkler Fensterhintergrund in beiden Apps', () => {
+    const cfg = JSON.parse(lies('native', 'capacitor.config.json'));
+    // DARK heißt bei Capacitor: Leiste für dunklen Hintergrund, also helle Symbole.
+    expect(cfg.plugins.SystemBars.style).toBe('DARK');
+    const skript = lies('native', 'android-einrichten.sh');
+    // Gesetzt UND nachgelesen — sonst behauptet das Skript nur.
+    const treffer = skript.match(/android:windowBackground">#121212/g) || [];
+    expect(treffer.length).toBeGreaterThanOrEqual(2);
+    expect(skript).toMatch(/dunkler Fensterhintergrund fehlt/);
+  });
 });

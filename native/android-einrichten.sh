@@ -84,12 +84,37 @@ else
   gruen "eingetragen"
 fi
 
+# ── 3b. Dunkler Fensterhintergrund ────────────────────────────────────────
+# Wo Capacitor die Systemleisten als Polsterung um die WebView legt (ältere
+# WebView), scheint der Fensterhintergrund durch. Ohne diese Zeile sind
+# Status- und Navigationsleiste weiß über einer dunklen Seite. Gleiche Farbe
+# wie ios.backgroundColor in native/capacitor.config.json.
+STYLES="android/app/src/main/res/values/styles.xml"
+blau "Dunklen Fensterhintergrund setzen"
+if grep -q 'android:windowBackground">#121212' "$STYLES"; then
+  gruen "schon gesetzt"
+else
+  node -e '
+    const fs = require("fs");
+    const datei = process.argv[1];
+    let s = fs.readFileSync(datei, "utf8");
+    const marke = "<style name=\"AppTheme.NoActionBar\"";
+    const i = s.indexOf(marke);
+    if (i < 0) { console.error("AppTheme.NoActionBar nicht gefunden"); process.exit(1); }
+    const ende = s.indexOf(">", i) + 1;
+    s = s.slice(0, ende) + "\n        <item name=\"android:windowBackground\">#121212</item>" + s.slice(ende);
+    fs.writeFileSync(datei, s);
+  ' "$STYLES"
+  gruen "gesetzt"
+fi
+
 # ── 4. Nachlesen, nicht behaupten ─────────────────────────────────────────
 blau "Nachlesen, was wirklich im AndroidManifest.xml steht"
 FEHLT=0
 grep -q 'android:autoVerify="true"' "$MANIFEST" || { rot "autoVerify fehlt"; FEHLT=$((FEHLT+1)); }
 grep -q "android:host=\"$HOST\"" "$MANIFEST"     || { rot "Host $HOST fehlt"; FEHLT=$((FEHLT+1)); }
 grep -q 'android.permission.INTERNET' "$MANIFEST" || { rot "INTERNET-Berechtigung fehlt"; FEHLT=$((FEHLT+1)); }
+grep -q 'android:windowBackground">#121212' "$STYLES" || { rot "dunkler Fensterhintergrund fehlt"; FEHLT=$((FEHLT+1)); }
 # Gegenprobe wie bei iOS: eine erbetene, nie genutzte Berechtigung steht im
 # Play-Store-Eintrag und im Datensicherheits-Formular — sie ist nicht neutral.
 for p in RECORD_AUDIO ACCESS_BACKGROUND_LOCATION READ_CONTACTS READ_CALL_LOG; do
