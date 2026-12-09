@@ -684,7 +684,7 @@ function _aiAnswerCategory(catKey) {
         ? '<span class="bai-lcard-img" style="background-image:url(\'' + _escHtml(img) + '\')"></span>'
         : '<span class="bai-lcard-img bai-lcard-noimg">' + cat.emoji + '</span>') +
       '<span class="bai-lcard-body"><b>' + _escHtml(l.providerName || l.title || '') + '</b>' +
-        '<em>★ ' + (l.rating || '–') + (price ? ' · ' + _escHtml(price) : '') + '</em></span>' +
+        '<em>' + [ebBewertungKurzText(l), price ? _escHtml(price) : ''].filter(Boolean).join(' · ') + '</em></span>' +
       '<span class="bai-lcard-acts">' +
         '<button type="button" class="bai-act" onclick="navigateTo(\'detail\',' + l.id + ')">Ansehen</button>' +
         '<button type="button" class="bai-act primary" onclick="_aiAddListing(' + l.id + ')">+ Board</button>' +

@@ -17714,3 +17714,80 @@ body.dark-mode .eb-stripe-vw-reiter[aria-selected="true"] { background: #3a3a3c;
   #page-aktuelles .feed-tab,
   #page-explore .feed-tab { flex: 0 0 auto; white-space: nowrap; }
 }
+
+
+/* ── Kopfleiste für Gäste (core/30-auth: body.eb-angemeldet) ──────────
+   Vorher sah ein Gast ein rotes „U" als Profilbild, dazu Freunde und
+   Glocke, die alle nur zur Anmeldung führen. Jetzt: ein klarer Knopf
+   „Anmelden"; das Menü (Dunkelmodus, Für Dienstleister) bleibt über ein
+   neutrales Personensymbol erreichbar. */
+.nav-anmelden {
+  display: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  /* Dunkleres Rot: Weiß auf --primary erreicht nur 3,6:1 (WCAG AA
+     verlangt 4,5:1 bei dieser Schriftgröße; barrierefreiheit.spec). */
+  background: #C8104F;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nav-anmelden:focus-visible { outline: 3px solid var(--primary-text); outline-offset: 2px; }
+body:not(.eb-angemeldet) .nav-anmelden { display: inline-flex; }
+body:not(.eb-angemeldet) .nav-icon-btn[aria-label="Benachrichtigungen"],
+body:not(.eb-angemeldet) .nav-icon-btn[aria-label="Nachrichten"] { display: none; }
+body:not(.eb-angemeldet) .nav-avatar img { visibility: hidden; }
+body:not(.eb-angemeldet) .nav-avatar {
+  position: relative;
+  background: transparent;
+}
+body:not(.eb-angemeldet) .nav-avatar::after {
+  content: 'person';
+  font-family: 'Material Icons Round';
+  font-size: 26px;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+}
+
+
+/* ── Erster Bildschirm auf dem Handy ─────────────────────────────────
+   Vorher füllten Beta-Hinweis (6 Zeilen), Plakette, zwei Zeilen
+   Überschrift und Unterzeile den ganzen Bildschirm; kein einziger
+   Anbieter war ohne Scrollen zu sehen. Jetzt: der Hinweis zeigt seine
+   erste Zeile und klappt mit „Mehr" auf (Wortlaut unverändert), die
+   Kopfzeile wiederholt das Logo nicht, Suche und Vorschläge bleiben. */
+.beta-banner-mehr { display: none; }
+@media (max-width: 640px) {
+  .beta-banner-mehr {
+    display: inline;
+    margin-left: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .beta-banner:not(.is-offen) .beta-banner-rest { display: none; }
+  .ai-hero .ai-badge,
+  .ai-hero .ai-hero-sub,
+  .ai-hero .ai-hero-brand,
+  .ai-hero .ai-hero-comma,
+  .ai-hero .ai-hero-h1 br { display: none; }
+  .ai-hero .ai-hero-h1 { font-size: 1.75rem; line-height: 1.15; margin-bottom: 14px; }
+  .ai-hero { padding-top: 20px; padding-bottom: 12px; }
+}

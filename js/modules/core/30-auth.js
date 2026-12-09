@@ -1319,6 +1319,8 @@ function _applyRoleNav() {
 }
 
 function applyLogin(context) {
+  // Kopfleiste: Gäste sehen „Anmelden", Angemeldete ihr Bild (styles.css, eb-angemeldet).
+  document.body.classList.add('eb-angemeldet');
   isLoggedIn = true;
   document.getElementById('loggedOutMenu').style.display = 'none';
   document.getElementById('loggedInMenu').style.display = 'block';
@@ -1387,6 +1389,7 @@ function applyLogin(context) {
 }
 
 function applyLogout() {
+  document.body.classList.remove('eb-angemeldet');
   isLoggedIn = false;
   currentUser = null;
   if (typeof sozialZuruecksetzen === 'function') sozialZuruecksetzen();

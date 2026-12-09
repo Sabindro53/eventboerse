@@ -224,6 +224,9 @@
           <span class="material-icons-round">notifications_none</span>
           <span class="badge" id="notificationBadge" style="display:none"></span>
         </button>
+        <!-- Gäste: ein klarer Knopf statt eines roten „U". Freunde und Glocke
+             brauchen ein Konto und sind für Gäste ausgeblendet (styles.css). -->
+        <button type="button" class="nav-anmelden" id="navAnmelden" onclick="openModal('loginModal')">Anmelden</button>
         <button class="nav-avatar" id="avatarBtn" onclick="toggleUserMenu()" aria-label="Menü" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">
           <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2250%22%20fill%3D%22%23FF385C%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2250%22%20dominant-baseline%3D%22central%22%20text-anchor%3D%22middle%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20font-family%3D%22sans-serif%22%3EU%3C%2Ftext%3E%3C%2Fsvg%3E" alt="User" loading="lazy" decoding="async" />
           <span class="nav-admin-label" id="navAdminLabel">Admin</span>
@@ -398,9 +401,12 @@
   <div class="beta-banner" id="betaBanner" role="region" aria-label="Beta-Hinweis">
     <div class="beta-banner-inner">
       <span class="material-icons-round beta-banner-icon" aria-hidden="true">science</span>
+      <!-- Wortlaut unverändert. Auf dem Handy steht nur die erste Zeile,
+           „Mehr" klappt den Rest an Ort und Stelle auf (styles.css). -->
       <p>
         <strong>Beta- und Vorgründungsphase.</strong>
-        Diese Plattform wird derzeit von <em>Sandro Salvaggio</em> als Betreiber betrieben; die <strong>Eventbörse UG (haftungsbeschränkt)</strong> befindet sich in Eintragung. Verbindliche Buchungen und Live-Zahlungen sind erst nach Eintragung möglich. Stripe läuft im Testmodus.
+        <span class="beta-banner-rest" id="betaBannerRest">Diese Plattform wird derzeit von <em>Sandro Salvaggio</em> als Betreiber betrieben; die <strong>Eventbörse UG (haftungsbeschränkt)</strong> befindet sich in Eintragung. Verbindliche Buchungen und Live-Zahlungen sind erst nach Eintragung möglich. Stripe läuft im Testmodus.</span>
+        <button type="button" class="beta-banner-mehr" aria-expanded="false" aria-controls="betaBannerRest" onclick="var b=document.getElementById('betaBanner');var o=b.classList.toggle('is-offen');this.setAttribute('aria-expanded',o?'true':'false');this.textContent=o?'Weniger':'Mehr';">Mehr</button>
       </p>
       <button type="button" class="beta-banner-close" aria-label="Hinweis schließen" onclick="(function(b){b.hidden=true;try{localStorage.setItem('eb_beta_banner_dismissed','1');}catch(e){}})(document.getElementById('betaBanner'))">
         <span class="material-icons-round" aria-hidden="true">close</span>

@@ -477,7 +477,7 @@ function addListingMarkers(listings) {
           ${_escHtml(listing.stadtteil ? listing.location + ' · ' + listing.stadtteil : listing.location)} · ${_escHtml(listing.categoryLabel)}
         </div>
         ${genau ? '' : '<div class="popup-meta popup-ungenau">Nur die Stadt bekannt — der Punkt zeigt die Stadtmitte.</div>'}
-        <div class="popup-meta">★ ${_escHtml(listing.rating)} (${_escHtml(listing.reviews)} Bewertungen)</div>
+        <div class="popup-meta">${ebHatBewertung(listing) ? _escHtml(ebBewertungKurzText(listing)) + ' (' + _escHtml(ebBewertungenAnzahl(listing.reviews)) + ')' : 'Noch keine Bewertungen'}</div>
         <div class="popup-price">${_escHtml(listing.priceLabel)}</div>
         <button class="popup-btn" onclick="closeMapOverlay(); navigateTo('detail', ${listing.id});">
           Details ansehen

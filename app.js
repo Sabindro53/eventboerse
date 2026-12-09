@@ -228,6 +228,48 @@ function ebIstGesuch(l) {
   return /\bgesucht\b/.test(titel) || /\bgesucht\b/.test(kat) || /^\s*suche\s/.test(titel);
 }
 
+/* ── Bewertungen anzeigen ─────────────────────────────────────────────
+ * Ohne Bewertung stand überall „★ 0" bzw. „0 (0 Bewertungen)". Für neue
+ * Anbieter liest sich das wie eine schlechte Note, und die Seite wirkt
+ * tot. Ohne echte Bewertung zeigt die Kurzanzeige darum gar nichts (das
+ * Bild trägt schon die Plakette „Neu"), die Detailseite schreibt es aus.
+ * Eine Stelle für alle Anzeigen, damit keine wieder „0" zeigt. */
+function ebHatBewertung(l) {
+  var r = parseFloat(l && l.rating);
+  return r > 0 && r <= 5;
+}
+/** Bewertung auf eine Stelle, deutsch: 4.85 → „4,9". */
+function ebBewertungZahl(l) {
+  return (Math.round(parseFloat(l.rating) * 10) / 10).toLocaleString('de-DE');
+}
+/** Kurzanzeige als HTML (Stern + Zahl) oder '' ohne Bewertung. */
+function ebBewertungKurzHtml(l, klasse) {
+  if (!ebHatBewertung(l)) return '';
+  return '<span class="' + (klasse || 'listing-card-rating') + '"><span class="material-icons-round" aria-hidden="true">star</span> ' +
+    ebBewertungZahl(l) + '</span>';
+}
+/** Kurzanzeige als Text („★ 4,9") oder '' ohne Bewertung. */
+function ebBewertungKurzText(l) {
+  return ebHatBewertung(l) ? '★ ' + ebBewertungZahl(l) : '';
+}
+/** Anzahl ausgeschrieben: „1 Bewertung", „12 Bewertungen", „Noch keine Bewertungen". */
+function ebBewertungenAnzahl(n) {
+  n = parseInt(n, 10) || 0;
+  return n === 0 ? 'Noch keine Bewertungen' : n === 1 ? '1 Bewertung' : n + ' Bewertungen';
+}
+/** Kopf der Detailseite: Stern und Zahl nur mit Bewertung. */
+function ebDetailBewertungZeigen(rating, anzahl) {
+  var zahl = document.getElementById('detailRating');
+  var text = document.getElementById('detailReviewCount');
+  if (!zahl || !text) return;
+  var stern = zahl.previousElementSibling;
+  var hat = ebHatBewertung({ rating: rating }) && (parseInt(anzahl, 10) || 0) > 0;
+  zahl.hidden = !hat;
+  if (stern) stern.hidden = !hat;
+  zahl.textContent = hat ? ebBewertungZahl({ rating: rating }) : '';
+  text.textContent = hat ? '(' + ebBewertungenAnzahl(anzahl) + ')' : ebBewertungenAnzahl(0);
+}
+
 /** Preiszeile eines Gesuchs: ein Budget, kein „ab … € / Event".
  *  Ein schon als Budget gespeicherter Text bleibt; alte Zeilen tragen den
  *  Anbieter-Text der Maske von damals und bekommen ihn aus dem Betrag. */
@@ -2281,7 +2323,7 @@ function renderListingCard(listing) {
   var gesuch = ebIstGesuch(listing);
   var kopfRechts = gesuch
     ? '<span class="listing-card-art">Gesuch</span>'
-    : '<span class="listing-card-rating"><span class="material-icons-round">star</span> ' + (listing.rating || 0) + '</span>';
+    : ebBewertungKurzHtml(listing);
   var preisText = gesuch ? ebGesuchBudgetText(listing) : listing.priceLabel;
   return `
     <div class="listing-card${gesuch ? ' is-gesuch' : ''}" data-listing-id="${listing.id}"${_aiDisclosureAttrs(listing)}>
@@ -2361,7 +2403,7 @@ function renderHeroMarquees() {
         '<h4>' + _escHtml(l.title) + '</h4>' +
         '<span>' + (ebIstGesuch(l)
           ? 'Gesuch · ' + _escHtml(ebGesuchBudgetText(l))
-          : _escHtml(l.priceLabel) + ' · ★ ' + (l.rating || 0)) + '</span>' +
+          : _escHtml(l.priceLabel) + (ebHatBewertung(l) ? ' · ' + ebBewertungKurzText(l) : '')) + '</span>' +
         _aiDisclosureLabelsHtml(l, 'ai-disclosure-marquee') +
       '</div></a>';
   }
@@ -5271,9 +5313,7 @@ function showNoResultsWithAlternatives(search, category, eventType, location) {
           <div class="listing-card-body">
             <div class="listing-card-top">
               <span class="listing-card-title">${_escHtml(l.title)}</span>
-              <span class="listing-card-rating">
-                <span class="material-icons-round">star</span> ${l.rating}
-              </span>
+              ${ebBewertungKurzHtml(l)}
             </div>
             ${_aiDisclosureLabelsHtml(l, 'ai-disclosure-card')}
             <div class="listing-card-category">${_escHtml(l.categoryLabel)}</div>
@@ -5396,8 +5436,7 @@ function loadDetail(listingId) {
   document.getElementById('detailCategory').textContent = listing.categoryLabel;
   document.getElementById('detailTitle').textContent = listing.title;
   // Review count: show stored DB values initially, loadDetailReviews will update with live data
-  document.getElementById('detailRating').textContent = listing.rating || '0';
-  document.getElementById('detailReviewCount').textContent = '(' + (listing.reviews || 0) + ' Bewertungen)';
+  ebDetailBewertungZeigen(listing.rating, listing.reviews);
   document.getElementById('detailLocation').textContent = listing.region;
   var aiDisclosure = document.getElementById('detailAiDisclosure');
   if (aiDisclosure) {
@@ -13134,8 +13173,8 @@ function _meinInseratKennzahlen(l) {
     return '<div class="my-listing-stats"><span><span class="material-icons-round" aria-hidden="true">campaign</span> Gesuch</span></div>';
   }
   return '<div class="my-listing-stats">' +
-    '<span><span class="material-icons-round">star</span> ' + (parseFloat(l.rating) || 0).toFixed(1) + '/5</span>' +
-    '<span><span class="material-icons-round">rate_review</span> ' + (parseInt(l.reviewCount, 10) || 0) + ' Bewertungen</span>' +
+    (ebHatBewertung(l) ? '<span><span class="material-icons-round">star</span> ' + ebBewertungZahl(l) + '/5</span>' : '') +
+    '<span><span class="material-icons-round">rate_review</span> ' + ebBewertungenAnzahl(l.reviewCount) + '</span>' +
   '</div>';
 }
 
@@ -14183,8 +14222,7 @@ function loadDetailReviews(dbListingId) {
         if (currentListing) {
           currentListing.reviews = 0;
           currentListing.rating = 0;
-          document.getElementById('detailRating').textContent = '0';
-          document.getElementById('detailReviewCount').textContent = '(0 Bewertungen)';
+          ebDetailBewertungZeigen(0, 0);
         }
       } else {
         container.innerHTML = reviews.map(function(r) {
@@ -14213,8 +14251,7 @@ function loadDetailReviews(dbListingId) {
           currentListing.reviews = reviews.length;
           var avg = reviews.reduce(function(s, r) { return s + parseInt(r.rating); }, 0) / reviews.length;
           currentListing.rating = Math.round(avg * 10) / 10;
-          document.getElementById('detailRating').textContent = currentListing.rating;
-          document.getElementById('detailReviewCount').textContent = '(' + reviews.length + ' Bewertungen)';
+          ebDetailBewertungZeigen(currentListing.rating, reviews.length);
         }
       }
     })
@@ -14306,7 +14343,7 @@ function renderDetailReviews(listing) {
       '</div>';
     }).join('');
     // Sync displayed count with actual reviews
-    document.getElementById('detailReviewCount').textContent = '(' + allReviews.length + ' Bewertungen)';
+    ebDetailBewertungZeigen(currentListing ? currentListing.rating : 0, allReviews.length);
   }
 }
 
@@ -15631,6 +15668,8 @@ function _applyRoleNav() {
 }
 
 function applyLogin(context) {
+  // Kopfleiste: Gäste sehen „Anmelden", Angemeldete ihr Bild (styles.css, eb-angemeldet).
+  document.body.classList.add('eb-angemeldet');
   isLoggedIn = true;
   document.getElementById('loggedOutMenu').style.display = 'none';
   document.getElementById('loggedInMenu').style.display = 'block';
@@ -15699,6 +15738,7 @@ function applyLogin(context) {
 }
 
 function applyLogout() {
+  document.body.classList.remove('eb-angemeldet');
   isLoggedIn = false;
   currentUser = null;
   if (typeof sozialZuruecksetzen === 'function') sozialZuruecksetzen();
@@ -17993,7 +18033,7 @@ function addListingMarkers(listings) {
           ${_escHtml(listing.stadtteil ? listing.location + ' · ' + listing.stadtteil : listing.location)} · ${_escHtml(listing.categoryLabel)}
         </div>
         ${genau ? '' : '<div class="popup-meta popup-ungenau">Nur die Stadt bekannt — der Punkt zeigt die Stadtmitte.</div>'}
-        <div class="popup-meta">★ ${_escHtml(listing.rating)} (${_escHtml(listing.reviews)} Bewertungen)</div>
+        <div class="popup-meta">${ebHatBewertung(listing) ? _escHtml(ebBewertungKurzText(listing)) + ' (' + _escHtml(ebBewertungenAnzahl(listing.reviews)) + ')' : 'Noch keine Bewertungen'}</div>
         <div class="popup-price">${_escHtml(listing.priceLabel)}</div>
         <button class="popup-btn" onclick="closeMapOverlay(); navigateTo('detail', ${listing.id});">
           Details ansehen
@@ -28085,14 +28125,13 @@ function _renderNavAiBody(query) {
       html += '<div class="nav-ai-results">';
       results.forEach(function(l) {
         var img = (l.images && l.images[0]) ? l.images[0] : '';
-        var stars = '★'.repeat(Math.round(l.rating)) + '☆'.repeat(5 - Math.round(l.rating));
         html += '<button class="nav-ai-result-card" type="button" aria-label="Profil ansehen" onclick="closeNavAiSearch();(typeof showToast===\'function\')&&showToast(\'Profil wird geladen…\',\'sync\');navigateTo(\'provider\', ' + (l.providerId || l.id) + ')">' +
           '<img class="nav-ai-result-img" src="' + img + '" alt="" onerror="this.style.display=\'none\'" />' +
           '<div class="nav-ai-result-info">' +
             '<div class="nav-ai-result-name">' + l.title + '</div>' +
             '<div class="nav-ai-result-meta">' +
-              '<span class="nav-ai-result-rating">' + stars.substring(0,5) + ' ' + l.rating + '</span>' +
-              '<span>·</span><span>' + l.location + '</span>' +
+              (ebHatBewertung(l) ? '<span class="nav-ai-result-rating">' + ebBewertungKurzText(l) + '</span><span>·</span>' : '') +
+              '<span>' + l.location + '</span>' +
             '</div>' +
           '</div>' +
           '<span class="nav-ai-result-price">ab ' + l.price + '€</span>' +
@@ -30779,7 +30818,7 @@ function _aiAnswerCategory(catKey) {
         ? '<span class="bai-lcard-img" style="background-image:url(\'' + _escHtml(img) + '\')"></span>'
         : '<span class="bai-lcard-img bai-lcard-noimg">' + cat.emoji + '</span>') +
       '<span class="bai-lcard-body"><b>' + _escHtml(l.providerName || l.title || '') + '</b>' +
-        '<em>★ ' + (l.rating || '–') + (price ? ' · ' + _escHtml(price) : '') + '</em></span>' +
+        '<em>' + [ebBewertungKurzText(l), price ? _escHtml(price) : ''].filter(Boolean).join(' · ') + '</em></span>' +
       '<span class="bai-lcard-acts">' +
         '<button type="button" class="bai-act" onclick="navigateTo(\'detail\',' + l.id + ')">Ansehen</button>' +
         '<button type="button" class="bai-act primary" onclick="_aiAddListing(' + l.id + ')">+ Board</button>' +
