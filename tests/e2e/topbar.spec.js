@@ -18,7 +18,7 @@
 // oberen Rand steht, die Navigationsleiste muss darüber liegen, und der
 // Inhalt darf weder überdeckt werden noch eine Lücke lassen.
 const { test, expect } = require('@playwright/test');
-const { warteAufAppBereit } = require('./helpers');
+const { warteAufAppBereit, openApp } = require('./helpers');
 
 const BREITEN = [
   { name: 'Mobil', w: 393, h: 852 },
@@ -180,3 +180,21 @@ for (const { name, w, h } of BREITEN) {
     });
   });
 }
+
+test.describe('Sichere Zone oben (App und Web-App vom Home-Bildschirm)', () => {
+  test('die Kopfleiste rechnet die Statusleiste ein, im Browser bleibt alles wie vorher', async ({ page }) => {
+    const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'styles.css'), 'utf8');
+    // Ohne diese Zeilen rutschte in der iOS-App das Logo unter Uhr und Dynamic Island.
+    expect(css).toMatch(/--eb-safe-top:\s*env\(safe-area-inset-top,\s*0px\)/);
+    expect(css).toMatch(/--nav-height:\s*calc\(80px \+ var\(--eb-safe-top\)\)/);
+    expect(css).toMatch(/--nav-height:\s*calc\(104px \+ var\(--eb-safe-top\)\)/);
+    expect(css).toMatch(/#navbar \{[^}]*padding-top:\s*var\(--eb-safe-top\)/);
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openApp(page);
+    expect(await page.evaluate(() => document.getElementById('navbar').getBoundingClientRect().height)).toBe(80);
+    // Im Browser ist die sichere Zone 0 — die neue Polsterung darf nichts verschieben.
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => getComputedStyle(document.getElementById('navbar')).paddingTop)).toBe('0px');
+  });
+});

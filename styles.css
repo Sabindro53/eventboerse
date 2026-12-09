@@ -171,7 +171,12 @@ html.dark-early body {
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-full: 50%;
-  --nav-height: 80px;
+  /* Sichere Zone oben (Notch, Dynamic Island): im Browser 0, in der App
+     und als Web-App vom Home-Bildschirm die Höhe der Statusleiste. Sie
+     steckt in --nav-height, damit jeder Abstand unter der Kopfleiste
+     (padding-top: var(--nav-height) usw.) sie automatisch mitnimmt. */
+  --eb-safe-top: env(safe-area-inset-top, 0px);
+  --nav-height: calc(80px + var(--eb-safe-top));
   --mobile-nav-height: 64px;
   --transition: 0.2s ease;
   --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -339,6 +344,9 @@ img { display: block; max-width: 100%; height: auto; -webkit-object-fit: cover; 
   left: 0;
   right: 0;
   height: var(--nav-height);
+  /* Die Leiste reicht bis an den oberen Rand (Hintergrund unter der
+     Statusleiste), ihr Inhalt beginnt erst unter der sicheren Zone. */
+  padding-top: var(--eb-safe-top);
   background: var(--bg);
   border-bottom: 1px solid var(--border-light);
   z-index: 1000;
@@ -7827,7 +7835,7 @@ body.dark-mode .stripe-onboarding-steps > div {
 
 @media (max-width: 768px) {
   :root {
-    --nav-height: 104px;
+    --nav-height: calc(104px + var(--eb-safe-top));
   }
 
   #page-browse.page {
