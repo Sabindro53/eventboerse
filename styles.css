@@ -17791,3 +17791,37 @@ body:not(.eb-angemeldet) .nav-avatar::after {
   .ai-hero .ai-hero-h1 { font-size: 1.75rem; line-height: 1.15; margin-bottom: 14px; }
   .ai-hero { padding-top: 20px; padding-bottom: 12px; }
 }
+/* ── Meine Buchungen (board/47) ───────────────────────────────────── */
+.eb-buchungen { max-width: 760px; padding-top: 24px; padding-bottom: 48px; }
+.eb-buchungen-kopf h1 { font-size: clamp(1.75rem, 4vw, 2.4rem); margin: 0 0 4px; }
+.eb-buchungen-zahl { color: var(--text-light); margin: 0 0 20px; min-height: 1.2em; }
+.eb-buchungen-gruppe { margin-bottom: 28px; }
+.eb-buchungen-gruppe.is-vergangen { opacity: .82; }
+.eb-buchungen-tag { font-size: .95rem; font-weight: 700; letter-spacing: .02em; color: var(--text-light); margin: 0 0 10px; }
+.eb-buchung {
+  display: grid; grid-template-columns: 72px 1fr; gap: 14px;
+  padding: 14px; margin-bottom: 12px;
+  border: 1px solid var(--border); border-radius: 18px;
+  background: var(--bg-soft);
+}
+.eb-buchung-bild { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; }
+.eb-buchung-bild-leer { display: flex; align-items: center; justify-content: center; font-size: 32px; background: var(--primary-light, rgba(255,56,92,.12)); color: var(--primary); }
+.eb-buchung h3 { font-size: 1.05rem; margin: 6px 0 2px; }
+.eb-buchung-meta { margin: 0; font-size: .9rem; color: var(--text-light); }
+.eb-buchung-preis { margin: 6px 0 0; font-weight: 700; }
+.eb-buchung-status {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  background: rgba(127,127,127,.14);
+}
+.eb-buchung-status .material-icons-round { font-size: 16px; }
+.eb-buchung-status.is-angebot { background: rgba(0,150,255,.14); color: #2b8fe0; }
+.eb-buchung-status.is-erfuellt,
+.eb-buchung-status.is-bezahlt { background: rgba(0,166,153,.16); color: #00a699; }
+.eb-buchung-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.eb-buchung-knoepfe .btn-outline { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: .9rem; }
+.eb-buchung-knoepfe .material-icons-round { font-size: 18px; }
+.eb-buchungen-leer { text-align: center; padding: 48px 16px; }
+.eb-buchungen-leer > .material-icons-round { font-size: 48px; color: var(--primary); }
+.eb-buchungen-leer h2 { margin: 12px 0 6px; }
+.eb-buchungen-leer p { color: var(--text-light); max-width: 420px; margin: 0 auto 18px; }

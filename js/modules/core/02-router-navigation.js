@@ -48,6 +48,7 @@ function _setPageMeta(page, data) {
       }
       break;
     case 'board':    title = 'Eventboard – ' + base; break;
+    case 'buchungen': title = 'Meine Buchungen – ' + base; break;
     case 'freunde':  title = 'Freunde & Gruppen – ' + base; break;
     case 'chat':     title = 'Nachrichten – ' + base; break;
     case 'messages': title = 'Nachrichten – ' + base; break;
@@ -354,7 +355,7 @@ function navigateTo(page, data, skipHistory) {
   }
 
   // Pages that require login — redirect to login modal immediately
-  var loginRequired = ['create-listing', 'messages', 'profile', 'edit-profile', 'settings', 'admin', 'business', 'notifications'];
+  var loginRequired = ['create-listing', 'buchungen', 'messages', 'profile', 'edit-profile', 'settings', 'admin', 'business', 'notifications'];
   if (!isLoggedIn && loginRequired.indexOf(page) !== -1) {
     openModal('loginModal');
     showToast('Bitte melde dich an, um diese Funktion zu nutzen.', 'info');
@@ -528,6 +529,9 @@ function navigateTo(page, data, skipHistory) {
       break;
     case 'favorites':
       renderFavorites();
+      break;
+    case 'buchungen':
+      ebMeineBuchungenOeffnen();
       break;
     case 'edit-profile':
       renderDashboard();
