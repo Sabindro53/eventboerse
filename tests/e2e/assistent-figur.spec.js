@@ -320,3 +320,24 @@ test.describe('Recht', () => {
     expect(liste).toMatch(new RegExp('\\| `' + SCHLUESSEL + '` \\| funktional'));
   });
 });
+
+test.describe('Memoji-Rahmen', () => {
+  test('der Kopf sitzt im Farbkreis, und das Öffnen nickt einmal', async ({ page }) => {
+    await openApp(page);
+    const stil = await page.evaluate(() => {
+      const huelle = document.querySelector('#qaLauncher .eb-qa-launcher-icon');
+      const kreis = getComputedStyle(huelle, '::before');
+      const s = getComputedStyle(huelle);
+      return { maske: s.maskImage || s.webkitMaskImage, rund: kreis.borderRadius, inhalt: kreis.content };
+    });
+    expect(stil.maske, 'Kreis-Maske').toContain('radial-gradient');
+    expect(stil.rund).toBe('50%');
+    expect(stil.inhalt).toBe('""');
+
+    await page.locator('#qaLauncher').click();
+    await expect(page.locator('#qaLauncher')).toHaveClass(/is-nicken/);
+    const anim = await page.evaluate(() => getComputedStyle(document.querySelector('#qaLauncher .eb-qa-figur')).animationIterationCount);
+    expect(anim, 'nie in Schleife').toBe('1');
+    await expect(page.locator('#qaLauncher')).not.toHaveClass(/is-nicken/, { timeout: 2000 });
+  });
+});
