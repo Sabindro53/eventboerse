@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-02T03:37:48.281Z",
+  "stand": "2026-12-09T03:35:52.026Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -71,91 +71,11 @@
     }
   ],
   "anzahl": {
-    "gesamt": 915,
-    "sport": 115,
+    "gesamt": 910,
+    "sport": 110,
     "orte": 800
   },
   "eintraege": [
-    {
-      "id": "openligadb:83255",
-      "art": "sport",
-      "titel": "FC Bayern München – SC Paderborn 07",
-      "beginn": "2026-12-04T19:30:00.000Z",
-      "gebiet": "München",
-      "ort": {
-        "name": "Allianz Arena",
-        "stadt": "München",
-        "lat": 48.1372,
-        "lon": 11.5755,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83261",
-      "art": "sport",
-      "titel": "1. FC Union Berlin – Hamburger SV",
-      "beginn": "2026-12-05T14:30:00.000Z",
-      "gebiet": "Berlin",
-      "ort": {
-        "name": "Alte Försterei",
-        "stadt": "Berlin",
-        "lat": 52.52,
-        "lon": 13.405,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83259",
-      "art": "sport",
-      "titel": "Eintracht Frankfurt – SV Werder Bremen",
-      "beginn": "2026-12-05T17:30:00.000Z",
-      "gebiet": "Frankfurt",
-      "ort": {
-        "name": "Deutsche Bank Park",
-        "stadt": "Frankfurt",
-        "lat": 50.1109,
-        "lon": 8.6821,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83262",
-      "art": "sport",
-      "titel": "FC Schalke 04 – Borussia Dortmund",
-      "beginn": "2026-12-06T14:30:00.000Z",
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Veltins Arena",
-        "stadt": "Gelsenkirchen",
-        "lat": 51.5136,
-        "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
     {
       "id": "openligadb:83269",
       "art": "sport",
@@ -1927,26 +1847,6 @@
         "stadt": "Dortmund",
         "lat": 51.5136,
         "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83729",
-      "art": "sport",
-      "titel": "FC St. Pauli – 1. FC Heidenheim 1846",
-      "beginn": "2026-12-06T12:30:00.000Z",
-      "gebiet": "Hamburg",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Hamburg",
-        "lat": 53.5511,
-        "lon": 9.9937,
         "ungefaehr": true
       },
       "quelle": {
@@ -14682,6 +14582,28 @@
       "partner": false
     },
     {
+      "id": "osm:node/14447369248",
+      "art": "ort",
+      "titel": "Staatliche Antikensammlung",
+      "kategorie": "Museum",
+      "beginn": null,
+      "gebiet": "München",
+      "ort": {
+        "name": "Staatliche Antikensammlung",
+        "stadt": "München",
+        "lat": 48.14523,
+        "lon": 11.56492
+      },
+      "entfernungKm": 1.2,
+      "webseite": "https://www.antike-am-koenigsplatz.mwn.de/",
+      "quelle": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/14447369248",
+        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
+      },
+      "partner": false
+    },
+    {
       "id": "osm:node/305581866",
       "art": "ort",
       "titel": "Bayerisches Nationalmuseum",
@@ -15402,28 +15324,6 @@
       "quelle": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/370745201",
-        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
-      },
-      "partner": false
-    },
-    {
-      "id": "osm:node/315953391",
-      "art": "ort",
-      "titel": "Blutenburg-Theater",
-      "kategorie": "Theater",
-      "beginn": null,
-      "gebiet": "München",
-      "ort": {
-        "name": "Blutenburg-Theater",
-        "stadt": "",
-        "lat": 48.14941,
-        "lon": 11.54201
-      },
-      "entfernungKm": 2.8,
-      "webseite": "https://www.blutenburg-theater.de/willkommen.html",
-      "quelle": {
-        "name": "OpenStreetMap",
-        "url": "https://www.openstreetmap.org/node/315953391",
         "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
       },
       "partner": false
