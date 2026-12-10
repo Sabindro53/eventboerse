@@ -1,7 +1,7 @@
 {
   "schema": "eb-self-audit/v1",
-  "generatedAt": "2026-12-09T03:35:52Z",
-  "commit": "da6b216",
+  "generatedAt": "2026-12-10T03:37:39Z",
+  "commit": "a790acc",
   "counts": {
     "total": 5,
     "error": 0,
@@ -22,40 +22,40 @@
     },
     {
       "id": "size-app.js",
-      "title": "app.js ist mit 33240 Zeilen sehr gross",
+      "title": "app.js ist mit 33575 Zeilen sehr gross",
       "area": "maintainability",
       "severity": "warn",
       "status": "open",
       "detail": "Monolith — Splitting in Module würde Lesbarkeit und Hot-Reload deutlich verbessern.",
       "suggestion": "Inkrementell Module rausziehen (z. B. router, api, board, chat). Nicht in einem Schritt.",
       "evidence": {
-        "lines": 33240,
+        "lines": 33575,
         "threshold": 30000
       }
     },
     {
       "id": "size-functions.php",
-      "title": "functions.php ist mit 12114 Zeilen sehr gross",
+      "title": "functions.php ist mit 12116 Zeilen sehr gross",
       "area": "maintainability",
       "severity": "warn",
       "status": "open",
       "detail": "Monolith — Splitting in Module würde Lesbarkeit und Hot-Reload deutlich verbessern.",
       "suggestion": "Inkrementell Module rausziehen (z. B. router, api, board, chat). Nicht in einem Schritt.",
       "evidence": {
-        "lines": 12114,
+        "lines": 12116,
         "threshold": 10000
       }
     },
     {
       "id": "size-styles.css-watch",
-      "title": "styles.css wächst (17640 Zeilen)",
+      "title": "styles.css wächst (17828 Zeilen)",
       "area": "maintainability",
       "severity": "info",
       "status": "open",
       "detail": "Wachsendes Monolith-Risiko, noch nicht kritisch.",
       "suggestion": "Beim nächsten Feature prüfen, ob ein Teil als Modul ausgelagert werden kann.",
       "evidence": {
-        "lines": 17640,
+        "lines": 17828,
         "threshold": 12000
       }
     },
