@@ -26,7 +26,10 @@ test('Maus bewegt nur die Figur; Launcher, Scroll-Ausblendung und Panel bleiben 
   const links = await transform(page);
   expect(links).toContain('translate(');
   expect(links).toContain('rotate3d(');
-  await bewegen(page, 1250, 850);
+  // Unten rechts, aber NEBEN dem Knopf: liegt der Zeiger auf ihm, vergrößert
+  // :hover ihn um 5 % — das ist gewollt und keine Bewegung durch die Maus.
+  // (Bis 10.12.2026 lag hier die untere Leiste über dem Knopf.)
+  await bewegen(page, 1150, 880);
   expect(await knopf.boundingBox()).toEqual(position);
   expect(await page.locator('#qaPanel').evaluate((el) => el.hidden)).toBe(true);
 

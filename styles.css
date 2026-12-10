@@ -17835,3 +17835,35 @@ body:not(.eb-angemeldet) .nav-avatar::after {
   .board-page-header > * { max-width: 100%; min-width: 0; }
   .board-page-header-actions { flex-wrap: wrap; flex-shrink: 1; }
 }
+
+/* ── Startseite ruhig (10.12.2026) ──────────────────────────────────────
+   Eine Suche pro Bildschirm, Inserate früher sichtbar, keine Handy-Leiste
+   auf dem Desktop. */
+#navSearchBar { transition: opacity var(--transition), visibility var(--transition); }
+@media (min-width: 769px) {
+  body.eb-hero-sichtbar #navSearchBar { opacity: 0; visibility: hidden; }
+}
+@media (max-width: 768px) {
+  /* Die Kopfzeile trägt hier schon Suche · Event · Wo?; das zweite Feld
+     im Hero schob die Inserate unter den Bildschirmrand. */
+  #page-browse .ai-searchbar-outer { display: none; }
+  .ai-hero-wege { flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 16px -16px 0; padding: 0 16px; }
+  .ai-hero-wege::-webkit-scrollbar { display: none; }
+  .ai-weg { flex: 0 0 auto; border-radius: 999px; }
+  .ai-weg small { display: none; }
+}
+/* Desktop: die fünf Ziele als schmale Leiste am linken Rand, wie bei
+   Instagram am Rechner — die Kopfzeile bietet Feed, Planen und Chat
+   nicht an, ausblenden allein hätte sie unerreichbar gemacht. */
+@media (min-width: 1024px) {
+  :root { --mobile-nav-height: 0px; }
+  .mobile-nav {
+    top: var(--nav-height); bottom: 0; right: auto; width: 88px; height: auto;
+    flex-direction: column; justify-content: flex-start; align-items: stretch;
+    gap: 4px; padding: 16px 8px;
+    border-top: none; border-right: 1px solid var(--border-light);
+  }
+  .mobile-nav button { flex: 0 0 auto; max-width: none; padding: 10px 0; }
+  .mobile-nav button.active::after { bottom: auto; top: 50%; left: 0; transform: translateY(-50%); width: 3px; height: 20px; }
+  .page { padding-left: 88px; }
+}

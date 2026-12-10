@@ -1077,6 +1077,37 @@ function ebSpeicherAufraeumen() {
   } catch (e) { /* privater Modus o. Ä. — dann liegt ohnehin nichts */ }
   return weg;
 }
+
+/* ── Abzeichen nur aus echten Daten (10.12.2026) ─────────────────────────
+   Bis hierher trug jede Karte ein Abzeichen: Superhost, Top-Pick, Empfohlen,
+   Premium, Verifiziert. Keines davon kam aus einer Prüfung oder einer Zahl,
+   sie standen fest in den Demo-Daten — und ein Anbieter konnte über
+   PUT /listings/{id} jedes beliebige in sein eigenes Inserat schreiben.
+   Angezeigt wird nur noch, was die Plattform selbst vergibt:
+   „Neu" (beim Anlegen) und „Lücken-Deal" (freier Termin mit Rabatt). */
+var EB_ECHTE_ABZEICHEN = ['Neu', 'Lücken-Deal'];
+function ebEchtesAbzeichen(l) {
+  var b = l && typeof l.badge === 'string' ? l.badge.trim() : '';
+  return EB_ECHTE_ABZEICHEN.indexOf(b) !== -1 ? b : '';
+}
+
+/* ── Eine Suche pro Bildschirm (10.12.2026) ─────────────────────────────
+   Auf der Startseite standen zwei Suchfelder übereinander: die Leiste in
+   der Kopfzeile und die große im Hero. Solange der Hero zu sehen ist,
+   trägt der body `eb-hero-sichtbar`; das Stylesheet blendet auf dem
+   Desktop dann die Kopfzeilen-Suche aus. Verlässt man die Seite, wird der
+   Hero display:none und der Beobachter meldet „nicht sichtbar". */
+(function () {
+  function start() {
+    var hero = document.querySelector('#page-browse .ai-hero');
+    if (!hero || typeof IntersectionObserver !== 'function') return;
+    new IntersectionObserver(function (e) {
+      document.body.classList.toggle('eb-hero-sichtbar', !!(e[0] && e[0].isIntersecting && e[0].intersectionRatio > 0.35));
+    }, { threshold: [0, 0.35, 1] }).observe(hero);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
 // ========== DEMO DATA ==========
 const LISTINGS = [
   {
@@ -2339,7 +2370,7 @@ function renderListingCard(listing) {
         <button class="listing-fav ${isFav ? 'liked' : ''}" aria-label="Zu Favoriten hinzufügen" aria-pressed="${isFav ? 'true' : 'false'}" onclick="event.stopPropagation(); toggleFavorite(${listing.id}, this)">
           <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
         </button>
-        ${listing.badge ? '<span class="listing-badge">' + _escHtml(listing.badge) + '</span>' : ''}
+        ${ebEchtesAbzeichen(listing) ? '<span class="listing-badge">' + _escHtml(ebEchtesAbzeichen(listing)) + '</span>' : ''}
         ${_boardStatusBadgeHtml(listing.id, 'bsb-on-card')}
       </div>
       <div class="listing-card-body">
@@ -5312,7 +5343,7 @@ function showNoResultsWithAlternatives(search, category, eventType, location) {
             <button class="listing-fav" aria-label="Zu Favoriten hinzufügen" aria-pressed="false" onclick="event.stopPropagation(); toggleFavorite(${l.id}, this)">
               <span class="material-icons-round">favorite_border</span>
             </button>
-            ${l.badge ? `<span class="listing-badge">${_escHtml(l.badge)}</span>` : ''}
+            ${ebEchtesAbzeichen(l) ? `<span class="listing-badge">${_escHtml(ebEchtesAbzeichen(l))}</span>` : ''}
           </div>
           <div class="listing-card-body">
             <div class="listing-card-top">
@@ -5455,7 +5486,7 @@ function loadDetail(listingId) {
   }
   document.getElementById('detailProviderImg').src = _resolveAvatar(listing.providerImg, listing.providerName);
   document.getElementById('detailProviderName').textContent = listing.providerName;
-  document.getElementById('detailProviderTag').textContent = `Superhost · Seit ${listing.providerSince} auf Eventbörse`;
+  document.getElementById('detailProviderTag').textContent = listing.providerSince ? `Seit ${listing.providerSince} auf Eventbörse` : '';
 
   // Show edit button only for own listings
   var editBtn = document.getElementById('detailEditBtn');
@@ -6048,9 +6079,8 @@ function loadProvider(providerId) {
   if (mainListing.categoryLabel === 'Admin') {
     badgesHtml += '<span class="ppc-badge admin-badge"><span class="material-icons-round">shield</span> Admin</span>';
   }
-  if (mainListing.badge === 'Superhost') {
-    badgesHtml += '<span class="ppc-badge ppc-badge-super"><span class="material-icons-round">workspace_premium</span> Superhost</span>';
-  }
+  // „Superhost" stand hier für jedes Demo-Inserat mit diesem Text im Feld —
+  // ohne Kriterium dahinter. Entfernt am 10.12.2026 (ebEchtesAbzeichen).
   if (!isDemoAccountProfile) {
     badgesHtml += `<span class="ppc-badge"><span class="material-icons-round">schedule</span> Mitglied seit ${_escHtml(mainListing.providerSince)}</span>`;
   }

@@ -1077,3 +1077,34 @@ function ebSpeicherAufraeumen() {
   } catch (e) { /* privater Modus o. Ä. — dann liegt ohnehin nichts */ }
   return weg;
 }
+
+/* ── Abzeichen nur aus echten Daten (10.12.2026) ─────────────────────────
+   Bis hierher trug jede Karte ein Abzeichen: Superhost, Top-Pick, Empfohlen,
+   Premium, Verifiziert. Keines davon kam aus einer Prüfung oder einer Zahl,
+   sie standen fest in den Demo-Daten — und ein Anbieter konnte über
+   PUT /listings/{id} jedes beliebige in sein eigenes Inserat schreiben.
+   Angezeigt wird nur noch, was die Plattform selbst vergibt:
+   „Neu" (beim Anlegen) und „Lücken-Deal" (freier Termin mit Rabatt). */
+var EB_ECHTE_ABZEICHEN = ['Neu', 'Lücken-Deal'];
+function ebEchtesAbzeichen(l) {
+  var b = l && typeof l.badge === 'string' ? l.badge.trim() : '';
+  return EB_ECHTE_ABZEICHEN.indexOf(b) !== -1 ? b : '';
+}
+
+/* ── Eine Suche pro Bildschirm (10.12.2026) ─────────────────────────────
+   Auf der Startseite standen zwei Suchfelder übereinander: die Leiste in
+   der Kopfzeile und die große im Hero. Solange der Hero zu sehen ist,
+   trägt der body `eb-hero-sichtbar`; das Stylesheet blendet auf dem
+   Desktop dann die Kopfzeilen-Suche aus. Verlässt man die Seite, wird der
+   Hero display:none und der Beobachter meldet „nicht sichtbar". */
+(function () {
+  function start() {
+    var hero = document.querySelector('#page-browse .ai-hero');
+    if (!hero || typeof IntersectionObserver !== 'function') return;
+    new IntersectionObserver(function (e) {
+      document.body.classList.toggle('eb-hero-sichtbar', !!(e[0] && e[0].isIntersecting && e[0].intersectionRatio > 0.35));
+    }, { threshold: [0, 0.35, 1] }).observe(hero);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

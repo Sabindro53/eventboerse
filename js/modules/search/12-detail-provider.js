@@ -78,7 +78,7 @@ function loadDetail(listingId) {
   }
   document.getElementById('detailProviderImg').src = _resolveAvatar(listing.providerImg, listing.providerName);
   document.getElementById('detailProviderName').textContent = listing.providerName;
-  document.getElementById('detailProviderTag').textContent = `Superhost · Seit ${listing.providerSince} auf Eventbörse`;
+  document.getElementById('detailProviderTag').textContent = listing.providerSince ? `Seit ${listing.providerSince} auf Eventbörse` : '';
 
   // Show edit button only for own listings
   var editBtn = document.getElementById('detailEditBtn');
@@ -671,9 +671,8 @@ function loadProvider(providerId) {
   if (mainListing.categoryLabel === 'Admin') {
     badgesHtml += '<span class="ppc-badge admin-badge"><span class="material-icons-round">shield</span> Admin</span>';
   }
-  if (mainListing.badge === 'Superhost') {
-    badgesHtml += '<span class="ppc-badge ppc-badge-super"><span class="material-icons-round">workspace_premium</span> Superhost</span>';
-  }
+  // „Superhost" stand hier für jedes Demo-Inserat mit diesem Text im Feld —
+  // ohne Kriterium dahinter. Entfernt am 10.12.2026 (ebEchtesAbzeichen).
   if (!isDemoAccountProfile) {
     badgesHtml += `<span class="ppc-badge"><span class="material-icons-round">schedule</span> Mitglied seit ${_escHtml(mainListing.providerSince)}</span>`;
   }
