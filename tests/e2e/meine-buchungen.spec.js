@@ -30,7 +30,15 @@ async function angemeldet(page) {
 test.describe('Meine Buchungen', () => {
   test('eine Anfrage wird eine Buchung mit Datum und Chat — und steht auf der Seite', async ({ page }) => {
     const posts = await angemeldet(page);
-    const id = await page.evaluate(() => getHeroListings().find((l) => !ebIstGesuch(l) && l.providerId && l.providerId !== 4242).id);
+    // Ein echtes Inserat: Beispiele sind seit 10.12.2026 nicht buchbar
+    // (beispiele.spec.js). Lokal gibt es nur Beispiele, also eine Kopie
+    // als Datensatz aus der Datenbank.
+    const id = await page.evaluate(() => {
+      const vorlage = getHeroListings().find((l) => !ebIstGesuch(l) && l.providerId && l.providerId !== 4242);
+      const echt = Object.assign({}, vorlage, { id: 20001, _fromDb: true, isDemo: false, providerId: 777 });
+      LISTINGS.push(echt);
+      return echt.id;
+    });
     await page.evaluate((id) => navigateTo('detail', id), id);
     await page.evaluate(() => {
       document.getElementById('bookingDate').value = '2027-06-12';

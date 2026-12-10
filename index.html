@@ -823,6 +823,16 @@
         <div class="browse-results-bar">
           <h2 id="browseResultCount">24 Services gefunden</h2>
         </div>
+        <!-- Ehrlicher Start (10.12.2026): solange Beispiele mitlaufen, sagt die
+             Suche das und lädt die ersten echten Anbieter ein. -->
+        <div class="browse-start-hinweis" id="browseStartHinweis" hidden>
+          <span class="material-icons-round" aria-hidden="true">rocket_launch</span>
+          <div>
+            <strong>Eventbörse startet gerade.</strong>
+            <span>Mit „Beispiel" markierte Inserate zeigen, wie ein Angebot aussieht. Du bietest selbst Events an? Sei unter den ersten.</span>
+          </div>
+          <button type="button" class="btn-primary" onclick="navigateTo('create-listing', 'angebot')">Inserat erstellen</button>
+        </div>
         <div class="listing-grid" id="browseGrid">
           <!-- Populated by JS -->
         </div>
@@ -946,6 +956,10 @@
         <div class="detail-header">
           <div class="detail-badge" id="detailCategory">DJ & Musik</div>
           <h1 id="detailTitle">DJ SoundMaster Berlin</h1>
+          <p class="detail-beispiel" id="detailBeispiel" hidden>
+            <span class="material-icons-round" aria-hidden="true">info</span>
+            Beispiel-Inserat: So sieht ein Angebot auf Eventbörse aus. Buchen oder anfragen kannst du es nicht.
+          </p>
           <div class="detail-meta">
             <span class="detail-rating" style="cursor:pointer" onclick="setTimeout(function(){var el=document.getElementById('reviewsSection');if(el){var rect=el.getBoundingClientRect();window.scrollBy({top:rect.top-80,behavior:'smooth'})}},50)">
               <span class="material-icons-round">star</span>

@@ -6,6 +6,7 @@ function _bookingApiPost(path, payload) {
 
 // ========== BOOKING ==========
 function bookListing() {
+  if (ebBeispielGesperrt(currentListing)) return;
   if (!isLoggedIn) {
     showToast('Bitte melde dich an, um eine Anfrage zu senden.', 'warning');
     openModal('loginModal');

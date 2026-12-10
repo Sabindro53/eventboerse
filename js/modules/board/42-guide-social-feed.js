@@ -1608,7 +1608,7 @@ function renderSocialPostCard(post) {
       '</button>' +
       '<div class="feed-post-author">' +
         '<button type="button" class="feed-post-author-link" onclick="navigateTo(\'provider\',' + authorAccountId + ')" aria-label="Profil von ' + _escHtml(post.author) + ' öffnen"><strong>' + _escHtml(post.author) + '</strong></button>' +
-        '<div class="feed-post-meta">' + typeBadge + ' <span title="' + _escHtml(_absTime(post.time)) + '">' + timeAgo(post.time) + '</span></div>' +
+        '<div class="feed-post-meta">' + typeBadge + (post._isDemo ? ' <span class="listing-beispiel is-inline">Beispiel</span>' : '') + ' <span title="' + _escHtml(_absTime(post.time)) + '">' + timeAgo(post.time) + '</span></div>' +
       '</div>' +
       '<button class="feed-more-btn" onclick="openPostMenu(event,\'' + post.id + '\',\'' + (post.author || '').replace(/'/g, '') + '\')" aria-label="Optionen"><span class="material-icons-round">more_horiz</span></button>' +
     '</div>' +
@@ -1621,7 +1621,8 @@ function renderSocialPostCard(post) {
       '<div class="feed-actions">' +
         '<button class="feed-action-btn' + (isLiked ? ' liked' : '') + '" onclick="togglePostLike(this,\'' + post.id + '\')">' +
           '<span class="material-icons-round">' + (isLiked ? 'favorite' : 'favorite_border') + '</span> ' +
-          '<span class="like-count">' + (post.likes || 0) + '</span>' +
+          // Beispiel-Beiträge tragen keine erfundenen Likes (10.12.2026).
+          '<span class="like-count">' + (post._isDemo ? (isLiked ? 1 : 0) : (post.likes || 0)) + '</span>' +
         '</button>' +
         '<button class="feed-action-btn" onclick="openPostComments(\'' + post.id + '\')">' +
           '<span class="material-icons-round">chat_bubble_outline</span> <span class="comment-count" data-cc="' + _escHtml(post.id) + '">' + (post._server ? (post.comments || 0) : _postCommentCount(post.id)) + '</span>' +
@@ -1643,7 +1644,7 @@ function renderListingFeedCard(l) {
       '<img class="feed-post-avatar" src="' + _escHtml(avatar) + '" alt="' + _escHtml(l.providerName) + '" onerror="this.onerror=null;this.src=ebAvatar(this.alt||\'user\',this.alt)" onclick="navigateTo(\'provider\',' + (l.providerId || l.id) + ')" />' +
       '<div class="feed-post-author">' +
         '<strong onclick="navigateTo(\'provider\',' + (l.providerId || l.id) + ')">' + _escHtml(l.providerName) + '</strong>' +
-        '<div class="feed-post-meta"><span class="service-badge"><span class="material-icons-round">storefront</span>' + _escHtml(l.categoryLabel || 'Service') + '</span> <span title="' + _escHtml(_absTime(l.createdAt)) + '">' + timeAgo(l.createdAt) + '</span></div>' +
+        '<div class="feed-post-meta"><span class="service-badge"><span class="material-icons-round">storefront</span>' + _escHtml(l.categoryLabel || 'Service') + '</span>' + (ebIstBeispiel(l) ? ' <span class="listing-beispiel is-inline">Beispiel</span>' : '') + ' <span title="' + _escHtml(_absTime(l.createdAt)) + '">' + timeAgo(l.createdAt) + '</span></div>' +
       '</div>' +
       '<button class="feed-more-btn" onclick="openPostMenu(event,\'listing-' + l.id + '\',\'' + (l.providerName || '').replace(/'/g, '') + '\')" aria-label="Optionen"><span class="material-icons-round">more_horiz</span></button>' +
     '</div>' +

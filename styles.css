@@ -17947,3 +17947,56 @@ html.eb-aus-figur .eb-qa-launcher:focus-visible { border-radius: 50%; }
   .auftraege-kennzahlen .business-kpis { grid-template-columns: 1fr; }
 }
 .auftraege-kennzahlen-mehr { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ── Beispiel-Inserate (10.12.2026, ebIstBeispiel in core/00-basis.js) ── */
+.listing-beispiel {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--dark);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.hero-marquee-card { position: relative; }
+.hero-marquee-card .listing-beispiel { top: 10px; bottom: auto; left: 10px; }
+.listing-beispiel.is-inline { position: static; display: inline-block; padding: 2px 8px; font-size: 11px; vertical-align: middle; }
+.detail-beispiel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--warn-soft);
+  color: var(--text);
+  font-size: 14px;
+}
+.detail-beispiel[hidden], .browse-start-hinweis[hidden] { display: none; }
+.detail-beispiel .material-icons-round { color: var(--warn-text); font-size: 20px; }
+.detail-beispiel-hinweis { padding: 24px 0; color: var(--text-light); }
+.browse-start-hinweis {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-alt);
+}
+.browse-start-hinweis > .material-icons-round { color: var(--primary); font-size: 28px; }
+.browse-start-hinweis > div { flex: 1; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.browse-start-hinweis > div span { color: var(--text-light); }
+/* Handy: eine Zeile, damit das erste Inserat ohne Scrollen sichtbar bleibt
+   (startseite.spec.js). Die Erklärung steht im Label selbst. */
+@media (max-width: 600px) {
+  .browse-start-hinweis { gap: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .browse-start-hinweis > .material-icons-round { font-size: 22px; }
+  .browse-start-hinweis > div span { display: none; }
+  .browse-start-hinweis > .btn-primary { padding: 8px 12px; font-size: 13px; white-space: nowrap; }
+}

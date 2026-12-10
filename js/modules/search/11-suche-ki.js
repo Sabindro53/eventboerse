@@ -1016,6 +1016,8 @@ function _renderBrowseGridPage() {
   var visibleRows = _browseGridPaging.rows.slice(0, _browseGridPaging.visible);
   grid.innerHTML = visibleRows.map(renderListingCard).join('');
   _initGridCards(grid);
+  var startHinweis = document.getElementById('browseStartHinweis');
+  if (startHinweis) startHinweis.hidden = !_browseGridPaging.rows.some(ebIstBeispiel);
   document.getElementById('browseResultCount').textContent = total + ' Services gefunden';
 
   var ui = _ensureBrowseLoadMoreUi();
@@ -2100,6 +2102,7 @@ function showNoResultsWithAlternatives(search, category, eventType, location) {
               <span class="material-icons-round">favorite_border</span>
             </button>
             ${ebEchtesAbzeichen(l) ? `<span class="listing-badge">${_escHtml(ebEchtesAbzeichen(l))}</span>` : ''}
+            ${ebBeispielLabelHtml(l)}
           </div>
           <div class="listing-card-body">
             <div class="listing-card-top">

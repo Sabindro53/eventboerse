@@ -21,6 +21,7 @@ function renderListingCard(listing) {
           <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
         </button>
         ${ebEchtesAbzeichen(listing) ? '<span class="listing-badge">' + _escHtml(ebEchtesAbzeichen(listing)) + '</span>' : ''}
+        ${ebBeispielLabelHtml(listing)}
         ${_boardStatusBadgeHtml(listing.id, 'bsb-on-card')}
       </div>
       <div class="listing-card-body">
@@ -84,6 +85,7 @@ function renderHeroMarquees() {
   function cardHTML(l, priority) {
     return '<a class="hero-marquee-card"' + _aiDisclosureAttrs(l) + ' href="#" onclick="navigateTo(\'detail\',' + l.id + ');return false;">' +
       '<img src="' + _escHtml(l.image) + '" alt="' + _escHtml(l.title) + '"' + (priority ? window.EB_IMG_EAGER_ATTR : window.EB_IMG_LAZY_ATTR) + window.EB_IMG_ERR_ATTR + ' />' +
+      ebBeispielLabelHtml(l) +
       '<div class="hero-marquee-card-info">' +
         '<h4>' + _escHtml(l.title) + '</h4>' +
         '<span>' + (ebIstGesuch(l)

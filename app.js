@@ -235,6 +235,9 @@ function ebIstGesuch(l) {
  * Bild trägt schon die Plakette „Neu"), die Detailseite schreibt es aus.
  * Eine Stelle für alle Anzeigen, damit keine wieder „0" zeigt. */
 function ebHatBewertung(l) {
+  // Ein Beispiel hat nie eine Bewertung — auch wenn ein Server-Datensatz
+  // eine Zahl mitbringt (10.12.2026).
+  if (ebIstBeispiel(l)) return false;
   var r = parseFloat(l && l.rating);
   return r > 0 && r <= 5;
 }
@@ -447,6 +450,24 @@ function isDemoListing(l) {
   var pid = l.providerId != null ? l.providerId : (l.provider && l.provider.id);
   return pid != null && window.EB_DEMO_PROVIDER_IDS.indexOf(+pid) !== -1;
 }
+/** Beispiel-Inserat: Demo-Daten, sichtbar gekennzeichnet, nicht buchbar. */
+function ebIstBeispiel(l) {
+  return typeof isDemoListing === 'function' && typeof window.EB_DEMO_PROVIDER_IDS !== 'undefined' && isDemoListing(l);
+}
+/** Label für Karten. */
+function ebBeispielLabelHtml(l) {
+  return ebIstBeispiel(l) ? '<span class="listing-beispiel" title="Beispiel-Inserat, nicht buchbar">Beispiel</span>' : '';
+}
+/**
+ * Sperre für Buchen, Anfragen, Bewerten, aufs Board legen. Gibt true zurück,
+ * wenn die Handlung NICHT stattfinden darf (und sagt warum).
+ */
+function ebBeispielGesperrt(l) {
+  if (!ebIstBeispiel(l)) return false;
+  showToast('Das ist ein Beispiel-Inserat. Es zeigt, wie ein Angebot aussieht – buchen oder anfragen kannst du es nicht.', 'info');
+  return true;
+}
+
 function isDemoUserId(uid) {
   return uid != null && window.EB_DEMO_PROVIDER_IDS.indexOf(+uid) !== -1;
 }
@@ -1123,7 +1144,11 @@ function ebFunktionEinschalten(name) {
   document.documentElement.classList.remove('eb-aus-' + name);
 }
 EB_AUSGEBLENDET.forEach(function(n) { document.documentElement.classList.add('eb-aus-' + n); });
-// ========== DEMO DATA ==========
+// ========== BEISPIEL-INSERATE ==========
+// Entscheidung des Inhabers vom 10.12.2026: Beispiele bleiben möglich, aber
+// ehrlich. Keine Sterne, keine Bewertungszahlen, keine Abzeichen; jede
+// Fläche kennzeichnet sie als „Beispiel" (ebIstBeispiel, core/00-basis.js),
+// buchen, anfragen und bewerten lässt sich keins.
 const LISTINGS = [
   {
     id: 1, providerId: 90001,
@@ -1131,7 +1156,7 @@ const LISTINGS = [
     category: 'dj', categoryLabel: 'DJ & Musik',
     location: 'Berlin', stadtteil: 'Kreuzberg', koordinaten: [52.4987, 13.418], region: 'Berlin & Brandenburg',
     price: 450, priceLabel: 'ab 450€ / Event',
-    rating: 4.9, reviews: 127,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/2111015/pexels-photo-2111015.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/2111015/pexels-photo-2111015.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1148,7 +1173,6 @@ const LISTINGS = [
     <p>Ich mixe alle Genres – von Charts über House bis hin zu 80er Classics. Dazu bringe ich meine eigene Premium-Soundanlage und ein atmosphärisches Lichtsetup mit. Jede Playlist wird individuell auf euer Event abgestimmt.</p>`,
     features: ['Premium Pioneer-Equipment', 'LED-Lichtanlage inklusive', 'Individuelle Playlist-Abstimmung', 'Auf- und Abbau', 'Nebelmaschine auf Wunsch', 'Moderation möglich'],
     tags: ['Hochzeit', 'Party', 'Club'],
-    badge: 'Superhost',
     negotiable: true
   },
   {
@@ -1157,7 +1181,7 @@ const LISTINGS = [
     category: 'catering', categoryLabel: 'Catering',
     location: 'Hamburg', stadtteil: 'St. Pauli', koordinaten: [53.557, 9.964], region: 'Hamburg & Norddeutschland',
     price: 35, priceLabel: 'ab 35€ / Person',
-    rating: 4.8, reviews: 89,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/587741/pexels-photo-587741.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/587741/pexels-photo-587741.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1174,7 +1198,6 @@ const LISTINGS = [
     <p>Jedes Menü wird individuell auf Ihre Wünsche und das Event abgestimmt. Wir bieten auch vegane, vegetarische und allergiegerechte Optionen an.</p>`,
     features: ['Individuelle Menüplanung', 'Regionale Bio-Zutaten', 'Vegane Optionen', 'Service-Personal inklusive', 'Geschirr & Besteck', 'Kostenlose Verkostung'],
     tags: ['Hochzeit', 'Firmen-Event', 'Gala'],
-    badge: 'Top-Bewertet',
     negotiable: true
   },
   // --- Düsseldorf Dummy Inserat ---
@@ -1184,7 +1207,7 @@ const LISTINGS = [
     category: 'catering', categoryLabel: 'Catering',
     location: 'Düsseldorf', stadtteil: 'Altstadt', koordinaten: [51.226, 6.7724], region: 'NRW',
     price: 42, priceLabel: 'ab 42€ / Person',
-    rating: 4.9, reviews: 61,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/461382/pexels-photo-461382.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/461382/pexels-photo-461382.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1201,7 +1224,6 @@ const LISTINGS = [
     <p>Fingerfood, Buffets, Live-Cooking und individuelle Menüwünsche. Nachhaltig, regional und immer frisch zubereitet.</p>`,
     features: ['Live-Cooking-Station', 'Vegane & vegetarische Optionen', 'Servicepersonal', 'Buffet & Fingerfood', 'Getränkepauschale möglich', 'Lieferung in ganz NRW'],
     tags: ['Business', 'Hochzeit', 'Party'],
-    badge: 'Empfohlen',
     negotiable: true
   },
   {
@@ -1210,7 +1232,7 @@ const LISTINGS = [
     category: 'florist', categoryLabel: 'Floristik',
     location: 'München', stadtteil: 'Schwabing', koordinaten: [48.165, 11.586], region: 'München & Oberbayern',
     price: 800, priceLabel: 'ab 800€ / Event',
-    rating: 5.0, reviews: 64,
+    rating: 0, reviews: 0,
     image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&h=400&q=80',
     images: [
       'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&h=500&q=80',
@@ -1227,7 +1249,6 @@ const LISTINGS = [
     <p>Von der Brautstraußgestaltung über Tischdekorationen bis hin zu großflächigen Blumeninstallationen – wir machen Ihr Event unvergesslich.</p>`,
     features: ['Brautsträuße', 'Tischdekorationen', 'Blumenbögen', 'Raumdekoration', 'Ansteckblumen', 'Kostenlose Beratung'],
     tags: ['Hochzeit', 'Gala', 'Jubiläum'],
-    badge: '★ Top-Pick',
     negotiable: true
   },
   {
@@ -1236,7 +1257,7 @@ const LISTINGS = [
     category: 'licht', categoryLabel: 'Licht & Technik',
     location: 'Frankfurt', stadtteil: 'Sachsenhausen', koordinaten: [50.1, 8.685], region: 'Rhein-Main',
     price: 1200, priceLabel: 'ab 1.200€ / Event',
-    rating: 4.7, reviews: 53,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/1763075/pexels-photo-1763075.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/1763075/pexels-photo-1763075.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1251,7 +1272,6 @@ const LISTINGS = [
     description: `<p>Professionelle Licht- und Tontechnik für Events jeder Größe. Wir schaffen Atmosphäre mit modernster LED-Technik, Moving Heads und intelligenter Steuerung.</p>`,
     features: ['LED-Beleuchtung', 'Moving Heads', 'Nebelmaschinen', 'Soundsystem', 'DMX-Steuerung', 'Techniker vor Ort'],
     tags: ['Party', 'Firmen-Event', 'Konzert'],
-    badge: 'Verifiziert',
     negotiable: true
   },
   {
@@ -1260,7 +1280,7 @@ const LISTINGS = [
     category: 'pyro', categoryLabel: 'Pyrotechnik',
     location: 'Düsseldorf', stadtteil: 'Oberkassel', koordinaten: [51.233, 6.753], region: 'NRW',
     price: 2500, priceLabel: 'ab 2.500€ / Show',
-    rating: 4.9, reviews: 41,
+    rating: 0, reviews: 0,
     image: 'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=600&h=400&q=80',
     images: [
       'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=800&h=500&q=80',
@@ -1275,7 +1295,6 @@ const LISTINGS = [
     description: `<p>Spektakuläre Feuerwerke und Pyrotechnik-Shows für unvergessliche Momente. Von Hochzeitsfeuerwerken bis zu Großveranstaltungen – wir setzen Ihr Event in Szene.</p>`,
     features: ['Höhenfeuerwerk', 'Bühnen-Pyro', 'Kalte Funken', 'Indoor-Pyro', 'Flammeneffekte', 'Choreografie'],
     tags: ['Hochzeit', 'Silvester', 'Firmen-Event'],
-    badge: 'Premium',
     negotiable: true
   },
   {
@@ -1284,7 +1303,7 @@ const LISTINGS = [
     category: 'foto', categoryLabel: 'Fotografie',
     location: 'Berlin', stadtteil: 'Prenzlauer Berg', koordinaten: [52.5389, 13.4244], region: 'Berlin & Brandenburg',
     price: 950, priceLabel: 'ab 950€ / Event',
-    rating: 4.8, reviews: 92,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/1983037/pexels-photo-1983037.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/1983037/pexels-photo-1983037.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1299,7 +1318,6 @@ const LISTINGS = [
     description: `<p>Emotionale und authentische Event-Fotografie. Ich halte die besonderen Momente eures Events in einzigartigen Bildern fest – natürlich und ungestellt.</p>`,
     features: ['Reportage-Stil', 'Paar-Shooting', 'Fotobox-Option', 'Online-Galerie', 'Alle Bilder bearbeitet', 'Print-Optionen'],
     tags: ['Hochzeit', 'Geburtstag', 'Business'],
-    badge: 'Superhost',
     negotiable: true
   },
   {
@@ -1308,7 +1326,7 @@ const LISTINGS = [
     category: 'location', categoryLabel: 'Location',
     location: 'Starnberg', stadtteil: 'Zentrum', koordinaten: [47.9983, 11.3408], region: 'München & Oberbayern',
     price: 3500, priceLabel: 'ab 3.500€ / Event',
-    rating: 4.9, reviews: 38,
+    rating: 0, reviews: 0,
     image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=600&h=400&q=80',
     images: [
       'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&h=500&q=80',
@@ -1323,7 +1341,6 @@ const LISTINGS = [
     description: `<p>Feiern Sie Ihr Event in einem traumhaften Schloss direkt am See. Unsere Location bietet den perfekten Rahmen für Hochzeiten, Galas und exklusive Veranstaltungen.</p>`,
     features: ['Bis 200 Gäste', 'Außenbereich mit Seeblick', 'Brautsuite', 'Eigene Küche', 'Parkplätze', 'Barrierefreiheit'],
     tags: ['Hochzeit', 'Gala', 'Exklusiv'],
-    badge: 'Premium',
     negotiable: true
   },
   {
@@ -1332,7 +1349,7 @@ const LISTINGS = [
     category: 'deko', categoryLabel: 'Dekoration',
     location: 'Köln', stadtteil: 'Ehrenfeld', koordinaten: [50.952, 6.918], region: 'NRW',
     price: 600, priceLabel: 'ab 600€ / Event',
-    rating: 4.6, reviews: 47,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/1729797/pexels-photo-1729797.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/1729797/pexels-photo-1729797.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1347,7 +1364,6 @@ const LISTINGS = [
     description: `<p>Kreative Event-Dekoration die begeistert. Von Ballongirlanden über Tischdeko bis hin zu kompletten Raumkonzepten – wir machen euer Event unvergesslich schön.</p>`,
     features: ['Balloon-Installationen', 'Tischdekorationen', 'Backdrop-Design', 'Candy-Bar', 'Licht-Elemente', 'Auf- und Abbau'],
     tags: ['Geburtstag', 'Hochzeit', 'Babyshower'],
-    badge: 'Neu',
     negotiable: true
   },
   {
@@ -1356,7 +1372,7 @@ const LISTINGS = [
     category: 'planung', categoryLabel: 'Eventplanung',
     location: 'Stuttgart', stadtteil: 'Bad Cannstatt', koordinaten: [48.806, 9.217], region: 'Baden-Württemberg',
     price: 1500, priceLabel: 'ab 1.500€ / Event',
-    rating: 4.8, reviews: 73,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1371,7 +1387,6 @@ const LISTINGS = [
     description: `<p>Full-Service Eventplanung für Ihr perfektes Event. Wir kümmern uns um alles – von der Konzeption über die Koordination bis zur Durchführung.</p>`,
     features: ['Konzeptentwicklung', 'Vendor-Management', 'Budget-Planung', 'Tag-Koordination', 'Timeline-Erstellung', 'Notfall-Management'],
     tags: ['Firmen-Event', 'Hochzeit', 'Konferenz'],
-    badge: 'Verifiziert',
     negotiable: true
   },
   {
@@ -1380,7 +1395,7 @@ const LISTINGS = [
     category: 'moderation', categoryLabel: 'Moderation',
     location: 'München', stadtteil: 'Haidhausen', koordinaten: [48.13, 11.596], region: 'Bayern',
     price: 700, priceLabel: 'ab 700€ / Event',
-    rating: 4.7, reviews: 56,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/29708277/pexels-photo-29708277.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/29708277/pexels-photo-29708277.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1395,7 +1410,6 @@ const LISTINGS = [
     description: `<p>Charmante und professionelle Moderation für jedes Event. Ob Hochzeit, Firmenfeier oder Gala – ich führe souverän durch den Abend.</p>`,
     features: ['Hochzeitsmoderation', 'Firmen-Moderation', 'Gala-Moderation', 'Zweisprachig DE/EN', 'Spielemoderation', 'Musikwünsche'],
     tags: ['Hochzeit', 'Firmen-Event', 'Gala'],
-    badge: 'Superhost',
     negotiable: true
   },
   {
@@ -1404,7 +1418,7 @@ const LISTINGS = [
     category: 'wellness', categoryLabel: 'Wellness & Spa',
     location: 'Düsseldorf', stadtteil: 'Flingern', koordinaten: [51.229, 6.806], region: 'Nordrhein-Westfalen',
     price: 189, priceLabel: 'ab 189€ / Paar',
-    rating: 4.9, reviews: 74,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/3757942/pexels-photo-3757942.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/3757942/pexels-photo-3757942.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1421,7 +1435,6 @@ const LISTINGS = [
     <p>Wir kommen direkt zu euch nach Hause oder arrangieren den perfekten Abend in einer unserer Partner-Locations. Jedes Paket wird individuell auf eure Wünsche abgestimmt – ob romantischer Jahrestag, Verlobungsfeier oder einfach Quality Time zu zweit.</p>`,
     features: ['Paarmassage (60 Min.)', 'Aromabad mit Rosenblüten', 'Sekt & Snack-Platte', 'Kerzen & Deko inklusive', 'Mobile Spa – wir kommen zu euch', 'Individuelle Duftauswahl'],
     tags: ['Jahrestag', 'Valentinstag', 'Geburtstag'],
-    badge: '★ Top-Pick',
     negotiable: true
   },
   {
@@ -1430,7 +1443,7 @@ const LISTINGS = [
     category: 'dj', categoryLabel: 'DJ & Musik',
     location: 'Köln', stadtteil: 'Südstadt', koordinaten: [50.923, 6.954], region: 'NRW',
     price: 1800, priceLabel: 'ab 1.800€ / Event',
-    rating: 4.9, reviews: 45,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/7803632/pexels-photo-7803632.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/7803632/pexels-photo-7803632.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1447,7 +1460,6 @@ const LISTINGS = [
     <p>Von akustischen Sets für die Trauung bis zur fetten Party-Show am Abend – wir passen unser Repertoire individuell an euer Event an. Professionelles Equipment bringen wir selbst mit.</p>`,
     features: ['5-köpfige Live-Band', 'Akustik-Set für Trauung', 'Party-Set mit Hits', 'Eigene PA-Anlage', 'LED-Bühnenbeleuchtung', 'Bis zu 4 Stunden live'],
     tags: ['Hochzeit', 'Firmen-Event', 'Gala'],
-    badge: 'Premium',
     negotiable: true
   },
   {
@@ -1456,7 +1468,7 @@ const LISTINGS = [
     category: 'foto', categoryLabel: 'Fotografie',
     location: 'Frankfurt', stadtteil: 'Bockenheim', koordinaten: [50.123, 8.642], region: 'Rhein-Main',
     price: 1200, priceLabel: 'ab 1.200€ / Event',
-    rating: 4.8, reviews: 38,
+    rating: 0, reviews: 0,
     image: 'https://images.pexels.com/photos/2883160/pexels-photo-2883160.jpeg?auto=compress&cs=tinysrgb&w=600&h=400&dpr=1',
     images: [
       'https://images.pexels.com/photos/2883160/pexels-photo-2883160.jpeg?auto=compress&cs=tinysrgb&w=800&h=500&dpr=1',
@@ -1473,7 +1485,6 @@ const LISTINGS = [
     <p>Professionelle Videoproduktion mit modernster Kamera- und Drohnentechnik. Jedes Video wird individuell geschnitten, farbkorrigiert und mit passender Musik unterlegt.</p>`,
     features: ['Cinematic Highlight-Film', 'Drohnenaufnahmen', '4K-Qualität', 'Farbkorrektur & Grading', 'Lizenzfreie Musik', 'Express-Lieferung möglich'],
     tags: ['Hochzeit', 'Firmen-Event', 'Geburtstag'],
-    badge: 'Neu',
     negotiable: true
   },
   {
@@ -1482,7 +1493,7 @@ const LISTINGS = [
     category: 'location', categoryLabel: 'Location',
     location: 'Leipzig', stadtteil: 'Plagwitz', koordinaten: [51.328, 12.33], region: 'Sachsen',
     price: 2200, priceLabel: 'ab 2.200€ / Event',
-    rating: 4.7, reviews: 29,
+    rating: 0, reviews: 0,
     image: 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=600&h=400&fit=crop&auto=format',
     images: [
       'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800&h=500&fit=crop&auto=format',
@@ -1499,7 +1510,6 @@ const LISTINGS = [
     <p>Weitläufiger Garten mit altem Baumbestand, elegante Pavillon-Terrasse und ein stimmungsvoller Innenbereich als Regen-Alternative. Platz für bis zu 150 Gäste.</p>`,
     features: ['Bis 150 Gäste', 'Außenbereich mit Pavillon', 'Regen-Alternative innen', 'Eigene Bar & Küche', 'Freie Trauung möglich', 'Parkplätze vorhanden'],
     tags: ['Hochzeit', 'Sommerfest', 'Firmen-Event'],
-    badge: 'Empfohlen',
     negotiable: true
   }
 ];
@@ -1563,70 +1573,10 @@ LISTINGS.forEach(function(listing) {
   try { if (Array.isArray(LISTINGS)) _applyImageBlocklist(LISTINGS); } catch(e) {}
 })();
 
-const DEMO_REVIEWS = [
-  { name: 'Sarah L.', avatar: 'sarah2', rating: 5, date: 'Februar 2026', text: 'Absolut fantastisch! Max hat unsere Hochzeitsfeier unvergesslich gemacht. Die Musikauswahl war perfekt!' },
-  { name: 'Markus W.', avatar: 'markus', rating: 5, date: 'Januar 2026', text: 'Professionell, zuverlässig und eine geniale Stimmung. Jederzeit wieder!' },
-  { name: 'Julia K.', avatar: 'julia2', rating: 4, date: 'Dezember 2025', text: 'Tolle Musik und super Lichtshow. Das Equipment war top. Kleine Abzüge für die Anfahrtskosten.' },
-  { name: 'Tim B.', avatar: 'tim', rating: 5, date: 'November 2025', text: 'Der beste DJ den wir je hatten. Unsere Firmenfeier war ein voller Erfolg!' },
-];
+// DEMO_REVIEWS: entfernt am 10.12.2026. Erfundene Bewertungstexte unter
+// echten oder Beispiel-Inseraten sind keine Starthilfe, sondern Täuschung.
 
-const DEMO_CHATS = [
-  {
-    id: 1,
-    name: 'Max Beats',
-    avatar: ebAvatar('dj1', 'DJ SoundMaster'),
-    lastMsg: 'Klar, ich kann den Preis auf 420€ reduzieren!',
-    time: '14:32',
-    unread: 2,
-    online: true,
-    negotiation: { active: true, yourOffer: 380, counterOffer: 420, status: 'counter' },
-    messages: [
-      { type: 'system', text: 'Gespräch gestartet über "DJ SoundMaster Berlin"' },
-      { type: 'sent', text: 'Hallo Max! Ich plane meine Hochzeit am 15. Juni und suche einen DJ. Dein Profil sieht super aus!', time: '10:15' },
-      { type: 'received', text: 'Hey! Vielen Dank für die Anfrage! Ich würde mich freuen, bei eurer Hochzeit aufzulegen. Was für Musikgeschmack habt ihr so? 🎵', time: '10:22' },
-      { type: 'sent', text: 'Wir mögen eine Mischung aus Charts, 80er und etwas House. Insgesamt werden es ca. 120 Gäste.', time: '10:30' },
-      { type: 'received', text: 'Perfekte Combo! Damit kann ich definitiv was machen. Ich bringe auch meine LED-Lichtanlage mit, die passt super zu Hochzeiten.', time: '10:35' },
-      { type: 'offer', label: 'Dein Angebot', amount: '380€', status: 'pending', statusLabel: 'Angebot gesendet' },
-      { type: 'received', text: 'Danke für das Angebot! 380€ ist leider etwas unter meinem Mindestpreis. Wie wäre es mit 420€? Da ist die Lichtanlage dann inklusive.', time: '14:30' },
-      { type: 'offer', label: 'Gegenangebot von Max', amount: '420€', status: 'pending', statusLabel: 'Wartet auf deine Antwort' },
-      { type: 'received', text: 'Klar, ich kann den Preis auf 420€ reduzieren!', time: '14:32' },
-    ]
-  },
-  {
-    id: 2,
-    name: 'Elena Schmitt',
-    avatar: ebAvatar('elena', 'Elena'),
-    lastMsg: 'Das Menü können wir gerne besprechen!',
-    time: '12:15',
-    unread: 1,
-    online: false,
-    negotiation: null,
-    messages: [
-      { type: 'system', text: 'Gespräch gestartet über "Gourmet Catering Hamburg"' },
-      { type: 'sent', text: 'Hallo Elena! Wir planen eine Geburtstagsfeier für 50 Personen. Habt ihr noch Kapazität im April?', time: '11:00' },
-      { type: 'received', text: 'Hallo! Ja, im April haben wir noch Termine frei. Was für eine Art Menü schwebt Ihnen vor?', time: '11:30' },
-      { type: 'received', text: 'Das Menü können wir gerne besprechen!', time: '12:15' },
-    ]
-  },
-  {
-    id: 3,
-    name: 'Lisa Blumen',
-    avatar: ebAvatar('lisa', 'Lisa'),
-    lastMsg: 'Die Brautsträuße werden wunderschön!',
-    time: 'Gestern',
-    unread: 0,
-    online: true,
-    negotiation: { active: true, yourOffer: 750, counterOffer: null, status: 'sent' },
-    messages: [
-      { type: 'system', text: 'Gespräch gestartet über "Blumenträume München"' },
-      { type: 'sent', text: 'Hallo Lisa! Eure Blumenarrangements sind wirklich bezaubernd. Wir heiraten im September.', time: '15:00' },
-      { type: 'received', text: 'Oh wie schön, herzlichen Glückwunsch! September ist eine wunderbare Zeit für Blumen. Was schwebt euch vor?', time: '15:20' },
-      { type: 'sent', text: 'Brautstrauß, 10 Tischdekorationen und einen Blumenbogen.', time: '15:25' },
-      { type: 'offer', label: 'Dein Angebot', amount: '750€', status: 'pending', statusLabel: 'Wartet auf Antwort' },
-      { type: 'received', text: 'Die Brautsträuße werden wunderschön!', time: '16:00' },
-    ]
-  }
-];
+// DEMO_CHATS: entfernt am 10.12.2026 (erfundene Gespräche).
 
 // ========== DEMO EVENTS (for Event-Planer role) ==========
 const DEMO_EVENTS = [
@@ -2387,6 +2337,7 @@ function renderListingCard(listing) {
           <span class="material-icons-round">${isFav ? 'favorite' : 'favorite_border'}</span>
         </button>
         ${ebEchtesAbzeichen(listing) ? '<span class="listing-badge">' + _escHtml(ebEchtesAbzeichen(listing)) + '</span>' : ''}
+        ${ebBeispielLabelHtml(listing)}
         ${_boardStatusBadgeHtml(listing.id, 'bsb-on-card')}
       </div>
       <div class="listing-card-body">
@@ -2450,6 +2401,7 @@ function renderHeroMarquees() {
   function cardHTML(l, priority) {
     return '<a class="hero-marquee-card"' + _aiDisclosureAttrs(l) + ' href="#" onclick="navigateTo(\'detail\',' + l.id + ');return false;">' +
       '<img src="' + _escHtml(l.image) + '" alt="' + _escHtml(l.title) + '"' + (priority ? window.EB_IMG_EAGER_ATTR : window.EB_IMG_LAZY_ATTR) + window.EB_IMG_ERR_ATTR + ' />' +
+      ebBeispielLabelHtml(l) +
       '<div class="hero-marquee-card-info">' +
         '<h4>' + _escHtml(l.title) + '</h4>' +
         '<span>' + (ebIstGesuch(l)
@@ -4130,6 +4082,8 @@ function _renderBrowseGridPage() {
   var visibleRows = _browseGridPaging.rows.slice(0, _browseGridPaging.visible);
   grid.innerHTML = visibleRows.map(renderListingCard).join('');
   _initGridCards(grid);
+  var startHinweis = document.getElementById('browseStartHinweis');
+  if (startHinweis) startHinweis.hidden = !_browseGridPaging.rows.some(ebIstBeispiel);
   document.getElementById('browseResultCount').textContent = total + ' Services gefunden';
 
   var ui = _ensureBrowseLoadMoreUi();
@@ -5214,6 +5168,7 @@ function showNoResultsWithAlternatives(search, category, eventType, location) {
               <span class="material-icons-round">favorite_border</span>
             </button>
             ${ebEchtesAbzeichen(l) ? `<span class="listing-badge">${_escHtml(ebEchtesAbzeichen(l))}</span>` : ''}
+            ${ebBeispielLabelHtml(l)}
           </div>
           <div class="listing-card-body">
             <div class="listing-card-top">
@@ -5340,6 +5295,8 @@ function loadDetail(listingId) {
   // Info
   document.getElementById('detailCategory').textContent = listing.categoryLabel;
   document.getElementById('detailTitle').textContent = listing.title;
+  var beispiel = document.getElementById('detailBeispiel');
+  if (beispiel) beispiel.hidden = !ebIstBeispiel(listing);
   // Review count: show stored DB values initially, loadDetailReviews will update with live data
   ebDetailBewertungZeigen(listing.rating, listing.reviews);
   document.getElementById('detailLocation').textContent = listing.region;
@@ -9342,24 +9299,9 @@ function proposeAlternativeDate(currentIsoDate) {
 function renderChatList() {
   const list = document.getElementById('chatList');
   if (!isLoggedIn) {
-    if (!demoVisible()) {
-      list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-light);">Melde dich an, um Chats zu sehen.</div>';
-      return;
-    }
-    // Show demo chats for non-logged-in users
-    list.innerHTML = DEMO_CHATS.map(function(c) {
-      return '<div class="chat-item" onclick="openDemoChat(' + c.id + ')">' +
-        '<img src="' + _escHtml(c.avatar) + '" alt="' + _escHtml(c.name) + '" />' +
-        '<div class="chat-item-info">' +
-          '<strong>' + _escHtml(c.name) + '</strong>' +
-          '<p>' + _escHtml(c.lastMsg) + '</p>' +
-        '</div>' +
-        '<div class="chat-item-meta">' +
-          '<span>' + _escHtml(c.time) + '</span>' +
-          (c.unread > 0 ? '<span class="chat-item-unread">' + c.unread + '</span>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
+    // Erfundene Gespräche zeigen wir nicht mehr, auch nicht als Vorschau
+    // (10.12.2026): sie sahen aus wie echte Chats.
+    list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-light);">Melde dich an, um Chats zu sehen.</div>';
     return;
   }
   fetch(_apiUrl('conversations'), { credentials: 'same-origin', headers: _apiHeaders() })
@@ -9760,62 +9702,6 @@ function hideMessageForMe(messageId) {
     });
 }
 
-function openDemoChat(chatId) {
-  var chat = DEMO_CHATS.find(function(c) { return c.id === chatId; });
-  if (!chat) return;
-
-  // On mobile: hide sidebar, show chat
-  if (window.innerWidth <= 768) {
-    document.getElementById('chatSidebar').classList.add('hidden');
-    document.getElementById('chatMain').classList.remove('hidden');
-  }
-
-  document.getElementById('chatEmpty').style.display = 'none';
-  document.getElementById('chatActive').style.display = 'flex';
-
-  document.getElementById('chatAvatar').src = chat.avatar;
-  document.getElementById('chatName').textContent = chat.name;
-  document.getElementById('chatStatus').textContent = chat.online ? 'Online' : 'Offline';
-  document.getElementById('chatStatus').className = chat.online ? 'chat-status online' : 'chat-status offline';
-
-  // Negotiation banner
-  var negBanner = document.getElementById('negotiationBanner');
-  if (chat.negotiation && chat.negotiation.active) {
-    negBanner.style.display = 'flex';
-    var details = 'Dein Angebot: ' + chat.negotiation.yourOffer + '€';
-    if (chat.negotiation.counterOffer) details += ' · Gegenangebot: ' + chat.negotiation.counterOffer + '€';
-    document.getElementById('negDetails').textContent = details;
-  } else {
-    negBanner.style.display = 'none';
-  }
-
-  // Render messages
-  var msgContainer = document.getElementById('chatMessages');
-  window._cbcCancelled = _collectCancelledProjectNames(chat.messages);
-  msgContainer.innerHTML = chat.messages.map(function(msg) {
-    if (msg.type === 'system') {
-      return '<div class="msg msg-system">' + _escHtml(msg.text) + '</div>';
-    } else if (msg.type === 'offer') {
-      return _renderOfferMsg(msg);
-    } else if (msg.type === 'booking' || _isBookingContent(msg.text || msg.content)) {
-      return _renderBookingCard(msg);
-    } else if (_isStatusMessage(msg.text)) {
-      return '<div class="msg msg-system">' + _escHtml(msg.text) + '</div>';
-    } else {
-      var cls = msg.type === 'sent' ? 'msg-sent' : 'msg-received';
-      return '<div class="msg ' + cls + '">' + _escHtml(msg.text) + '<span class="msg-time">' + _escHtml(msg.time) + '</span></div>';
-    }
-  }).join('');
-  msgContainer.scrollTop = msgContainer.scrollHeight;
-
-  // Mark active in list
-  document.querySelectorAll('#chatList .chat-item').forEach(function(el) { el.classList.remove('active'); });
-  var items = document.querySelectorAll('#chatList .chat-item');
-  items.forEach(function(el) {
-    if (el.getAttribute('onclick') === 'openDemoChat(' + chatId + ')') el.classList.add('active');
-  });
-}
-
 function goToChatProfile() {
   if (currentChat && currentChat.otherId) {
     navigateTo('provider', currentChat.otherId);
@@ -10072,6 +9958,7 @@ function openChatItemMenu(ev, convId) {
 }
 
 function startChat() {
+  if (typeof currentListing !== 'undefined' && ebBeispielGesperrt(currentListing)) return;
   if (!isLoggedIn) {
     showToast('Bitte melde dich an, um eine Nachricht zu senden.', 'warning');
     openModal('loginModal');
@@ -10131,6 +10018,7 @@ function _bookingApiPost(path, payload) {
 
 // ========== BOOKING ==========
 function bookListing() {
+  if (ebBeispielGesperrt(currentListing)) return;
   if (!isLoggedIn) {
     showToast('Bitte melde dich an, um eine Anfrage zu senden.', 'warning');
     openModal('loginModal');
@@ -14018,6 +13906,7 @@ var RATING_LABELS = {
 };
 
 function openReviewModal() {
+  if (typeof currentListing !== 'undefined' && ebBeispielGesperrt(currentListing)) return;
   if (!isLoggedIn) {
     showToast('Bitte melde dich an, um eine Bewertung zu schreiben.', 'warning');
     openModal('loginModal');
@@ -14207,7 +14096,8 @@ function _showConfirmDialog(title, message, confirmText, onConfirm) {
 }
 
 function getAllReviewsForListing(listingId) {
-  var reviews = DEMO_REVIEWS.slice();
+  // Nur echte Bewertungen; DEMO_REVIEWS gibt es seit 10.12.2026 nicht mehr.
+  var reviews = [];
   if (userReviews[listingId]) {
     reviews = userReviews[listingId].concat(reviews);
   }
@@ -14223,7 +14113,10 @@ function renderDetailReviews(listing) {
   }
   // Fallback for demo listings
   var container = document.getElementById('detailReviews');
-  if (listing.reviews === 0) {
+  if (ebIstBeispiel(listing)) {
+    container.innerHTML =
+      '<p class="detail-beispiel-hinweis">Beispiel-Inserat: hier stünden die Bewertungen echter Kundinnen und Kunden nach einer Buchung.</p>';
+  } else if (listing.reviews === 0) {
     container.innerHTML =
       '<div style="text-align:center; padding: 40px 20px; color: var(--text-light);">' +
         '<span class="material-icons-round" style="font-size: 48px; margin-bottom: 12px; opacity: 0.4;">rate_review</span>' +
@@ -24700,6 +24593,7 @@ function addCurrentListingToBoard(listingId) {
   if (!currentUser) { openModal('loginModal'); return; }
 
   var listing = (LISTINGS || []).find(function(l){ return l.id === lid; }) || { id: lid };
+  if (ebBeispielGesperrt(listing)) return;
 
   // 0 Projekte → direkt Board erstellen; 1 Projekt → direkt hinzufügen; sonst → Auswahl
   if (_boardProjects.length === 0) {
@@ -26808,7 +26702,7 @@ function renderSocialPostCard(post) {
       '</button>' +
       '<div class="feed-post-author">' +
         '<button type="button" class="feed-post-author-link" onclick="navigateTo(\'provider\',' + authorAccountId + ')" aria-label="Profil von ' + _escHtml(post.author) + ' öffnen"><strong>' + _escHtml(post.author) + '</strong></button>' +
-        '<div class="feed-post-meta">' + typeBadge + ' <span title="' + _escHtml(_absTime(post.time)) + '">' + timeAgo(post.time) + '</span></div>' +
+        '<div class="feed-post-meta">' + typeBadge + (post._isDemo ? ' <span class="listing-beispiel is-inline">Beispiel</span>' : '') + ' <span title="' + _escHtml(_absTime(post.time)) + '">' + timeAgo(post.time) + '</span></div>' +
       '</div>' +
       '<button class="feed-more-btn" onclick="openPostMenu(event,\'' + post.id + '\',\'' + (post.author || '').replace(/'/g, '') + '\')" aria-label="Optionen"><span class="material-icons-round">more_horiz</span></button>' +
     '</div>' +
@@ -26821,7 +26715,8 @@ function renderSocialPostCard(post) {
       '<div class="feed-actions">' +
         '<button class="feed-action-btn' + (isLiked ? ' liked' : '') + '" onclick="togglePostLike(this,\'' + post.id + '\')">' +
           '<span class="material-icons-round">' + (isLiked ? 'favorite' : 'favorite_border') + '</span> ' +
-          '<span class="like-count">' + (post.likes || 0) + '</span>' +
+          // Beispiel-Beiträge tragen keine erfundenen Likes (10.12.2026).
+          '<span class="like-count">' + (post._isDemo ? (isLiked ? 1 : 0) : (post.likes || 0)) + '</span>' +
         '</button>' +
         '<button class="feed-action-btn" onclick="openPostComments(\'' + post.id + '\')">' +
           '<span class="material-icons-round">chat_bubble_outline</span> <span class="comment-count" data-cc="' + _escHtml(post.id) + '">' + (post._server ? (post.comments || 0) : _postCommentCount(post.id)) + '</span>' +
@@ -26843,7 +26738,7 @@ function renderListingFeedCard(l) {
       '<img class="feed-post-avatar" src="' + _escHtml(avatar) + '" alt="' + _escHtml(l.providerName) + '" onerror="this.onerror=null;this.src=ebAvatar(this.alt||\'user\',this.alt)" onclick="navigateTo(\'provider\',' + (l.providerId || l.id) + ')" />' +
       '<div class="feed-post-author">' +
         '<strong onclick="navigateTo(\'provider\',' + (l.providerId || l.id) + ')">' + _escHtml(l.providerName) + '</strong>' +
-        '<div class="feed-post-meta"><span class="service-badge"><span class="material-icons-round">storefront</span>' + _escHtml(l.categoryLabel || 'Service') + '</span> <span title="' + _escHtml(_absTime(l.createdAt)) + '">' + timeAgo(l.createdAt) + '</span></div>' +
+        '<div class="feed-post-meta"><span class="service-badge"><span class="material-icons-round">storefront</span>' + _escHtml(l.categoryLabel || 'Service') + '</span>' + (ebIstBeispiel(l) ? ' <span class="listing-beispiel is-inline">Beispiel</span>' : '') + ' <span title="' + _escHtml(_absTime(l.createdAt)) + '">' + timeAgo(l.createdAt) + '</span></div>' +
       '</div>' +
       '<button class="feed-more-btn" onclick="openPostMenu(event,\'listing-' + l.id + '\',\'' + (l.providerName || '').replace(/'/g, '') + '\')" aria-label="Optionen"><span class="material-icons-round">more_horiz</span></button>' +
     '</div>' +

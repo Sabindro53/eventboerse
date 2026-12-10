@@ -14,6 +14,7 @@ var RATING_LABELS = {
 };
 
 function openReviewModal() {
+  if (typeof currentListing !== 'undefined' && ebBeispielGesperrt(currentListing)) return;
   if (!isLoggedIn) {
     showToast('Bitte melde dich an, um eine Bewertung zu schreiben.', 'warning');
     openModal('loginModal');
@@ -203,7 +204,8 @@ function _showConfirmDialog(title, message, confirmText, onConfirm) {
 }
 
 function getAllReviewsForListing(listingId) {
-  var reviews = DEMO_REVIEWS.slice();
+  // Nur echte Bewertungen; DEMO_REVIEWS gibt es seit 10.12.2026 nicht mehr.
+  var reviews = [];
   if (userReviews[listingId]) {
     reviews = userReviews[listingId].concat(reviews);
   }
@@ -219,7 +221,10 @@ function renderDetailReviews(listing) {
   }
   // Fallback for demo listings
   var container = document.getElementById('detailReviews');
-  if (listing.reviews === 0) {
+  if (ebIstBeispiel(listing)) {
+    container.innerHTML =
+      '<p class="detail-beispiel-hinweis">Beispiel-Inserat: hier stünden die Bewertungen echter Kundinnen und Kunden nach einer Buchung.</p>';
+  } else if (listing.reviews === 0) {
     container.innerHTML =
       '<div style="text-align:center; padding: 40px 20px; color: var(--text-light);">' +
         '<span class="material-icons-round" style="font-size: 48px; margin-bottom: 12px; opacity: 0.4;">rate_review</span>' +
