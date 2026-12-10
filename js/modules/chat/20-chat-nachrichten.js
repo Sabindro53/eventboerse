@@ -615,24 +615,9 @@ function proposeAlternativeDate(currentIsoDate) {
 function renderChatList() {
   const list = document.getElementById('chatList');
   if (!isLoggedIn) {
-    if (!demoVisible()) {
-      list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-light);">Melde dich an, um Chats zu sehen.</div>';
-      return;
-    }
-    // Show demo chats for non-logged-in users
-    list.innerHTML = DEMO_CHATS.map(function(c) {
-      return '<div class="chat-item" onclick="openDemoChat(' + c.id + ')">' +
-        '<img src="' + _escHtml(c.avatar) + '" alt="' + _escHtml(c.name) + '" />' +
-        '<div class="chat-item-info">' +
-          '<strong>' + _escHtml(c.name) + '</strong>' +
-          '<p>' + _escHtml(c.lastMsg) + '</p>' +
-        '</div>' +
-        '<div class="chat-item-meta">' +
-          '<span>' + _escHtml(c.time) + '</span>' +
-          (c.unread > 0 ? '<span class="chat-item-unread">' + c.unread + '</span>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
+    // Erfundene Gespräche zeigen wir nicht mehr, auch nicht als Vorschau
+    // (10.12.2026): sie sahen aus wie echte Chats.
+    list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-light);">Melde dich an, um Chats zu sehen.</div>';
     return;
   }
   fetch(_apiUrl('conversations'), { credentials: 'same-origin', headers: _apiHeaders() })
@@ -1033,62 +1018,6 @@ function hideMessageForMe(messageId) {
     });
 }
 
-function openDemoChat(chatId) {
-  var chat = DEMO_CHATS.find(function(c) { return c.id === chatId; });
-  if (!chat) return;
-
-  // On mobile: hide sidebar, show chat
-  if (window.innerWidth <= 768) {
-    document.getElementById('chatSidebar').classList.add('hidden');
-    document.getElementById('chatMain').classList.remove('hidden');
-  }
-
-  document.getElementById('chatEmpty').style.display = 'none';
-  document.getElementById('chatActive').style.display = 'flex';
-
-  document.getElementById('chatAvatar').src = chat.avatar;
-  document.getElementById('chatName').textContent = chat.name;
-  document.getElementById('chatStatus').textContent = chat.online ? 'Online' : 'Offline';
-  document.getElementById('chatStatus').className = chat.online ? 'chat-status online' : 'chat-status offline';
-
-  // Negotiation banner
-  var negBanner = document.getElementById('negotiationBanner');
-  if (chat.negotiation && chat.negotiation.active) {
-    negBanner.style.display = 'flex';
-    var details = 'Dein Angebot: ' + chat.negotiation.yourOffer + '€';
-    if (chat.negotiation.counterOffer) details += ' · Gegenangebot: ' + chat.negotiation.counterOffer + '€';
-    document.getElementById('negDetails').textContent = details;
-  } else {
-    negBanner.style.display = 'none';
-  }
-
-  // Render messages
-  var msgContainer = document.getElementById('chatMessages');
-  window._cbcCancelled = _collectCancelledProjectNames(chat.messages);
-  msgContainer.innerHTML = chat.messages.map(function(msg) {
-    if (msg.type === 'system') {
-      return '<div class="msg msg-system">' + _escHtml(msg.text) + '</div>';
-    } else if (msg.type === 'offer') {
-      return _renderOfferMsg(msg);
-    } else if (msg.type === 'booking' || _isBookingContent(msg.text || msg.content)) {
-      return _renderBookingCard(msg);
-    } else if (_isStatusMessage(msg.text)) {
-      return '<div class="msg msg-system">' + _escHtml(msg.text) + '</div>';
-    } else {
-      var cls = msg.type === 'sent' ? 'msg-sent' : 'msg-received';
-      return '<div class="msg ' + cls + '">' + _escHtml(msg.text) + '<span class="msg-time">' + _escHtml(msg.time) + '</span></div>';
-    }
-  }).join('');
-  msgContainer.scrollTop = msgContainer.scrollHeight;
-
-  // Mark active in list
-  document.querySelectorAll('#chatList .chat-item').forEach(function(el) { el.classList.remove('active'); });
-  var items = document.querySelectorAll('#chatList .chat-item');
-  items.forEach(function(el) {
-    if (el.getAttribute('onclick') === 'openDemoChat(' + chatId + ')') el.classList.add('active');
-  });
-}
-
 function goToChatProfile() {
   if (currentChat && currentChat.otherId) {
     navigateTo('provider', currentChat.otherId);
@@ -1345,6 +1274,7 @@ function openChatItemMenu(ev, convId) {
 }
 
 function startChat() {
+  if (typeof currentListing !== 'undefined' && ebBeispielGesperrt(currentListing)) return;
   if (!isLoggedIn) {
     showToast('Bitte melde dich an, um eine Nachricht zu senden.', 'warning');
     openModal('loginModal');

@@ -3248,6 +3248,7 @@ function addCurrentListingToBoard(listingId) {
   if (!currentUser) { openModal('loginModal'); return; }
 
   var listing = (LISTINGS || []).find(function(l){ return l.id === lid; }) || { id: lid };
+  if (ebBeispielGesperrt(listing)) return;
 
   // 0 Projekte → direkt Board erstellen; 1 Projekt → direkt hinzufügen; sonst → Auswahl
   if (_boardProjects.length === 0) {

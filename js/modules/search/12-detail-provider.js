@@ -62,6 +62,8 @@ function loadDetail(listingId) {
   // Info
   document.getElementById('detailCategory').textContent = listing.categoryLabel;
   document.getElementById('detailTitle').textContent = listing.title;
+  var beispiel = document.getElementById('detailBeispiel');
+  if (beispiel) beispiel.hidden = !ebIstBeispiel(listing);
   // Review count: show stored DB values initially, loadDetailReviews will update with live data
   ebDetailBewertungZeigen(listing.rating, listing.reviews);
   document.getElementById('detailLocation').textContent = listing.region;

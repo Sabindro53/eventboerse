@@ -235,6 +235,9 @@ function ebIstGesuch(l) {
  * Bild trägt schon die Plakette „Neu"), die Detailseite schreibt es aus.
  * Eine Stelle für alle Anzeigen, damit keine wieder „0" zeigt. */
 function ebHatBewertung(l) {
+  // Ein Beispiel hat nie eine Bewertung — auch wenn ein Server-Datensatz
+  // eine Zahl mitbringt (10.12.2026).
+  if (ebIstBeispiel(l)) return false;
   var r = parseFloat(l && l.rating);
   return r > 0 && r <= 5;
 }
@@ -447,6 +450,24 @@ function isDemoListing(l) {
   var pid = l.providerId != null ? l.providerId : (l.provider && l.provider.id);
   return pid != null && window.EB_DEMO_PROVIDER_IDS.indexOf(+pid) !== -1;
 }
+/** Beispiel-Inserat: Demo-Daten, sichtbar gekennzeichnet, nicht buchbar. */
+function ebIstBeispiel(l) {
+  return typeof isDemoListing === 'function' && typeof window.EB_DEMO_PROVIDER_IDS !== 'undefined' && isDemoListing(l);
+}
+/** Label für Karten. */
+function ebBeispielLabelHtml(l) {
+  return ebIstBeispiel(l) ? '<span class="listing-beispiel" title="Beispiel-Inserat, nicht buchbar">Beispiel</span>' : '';
+}
+/**
+ * Sperre für Buchen, Anfragen, Bewerten, aufs Board legen. Gibt true zurück,
+ * wenn die Handlung NICHT stattfinden darf (und sagt warum).
+ */
+function ebBeispielGesperrt(l) {
+  if (!ebIstBeispiel(l)) return false;
+  showToast('Das ist ein Beispiel-Inserat. Es zeigt, wie ein Angebot aussieht – buchen oder anfragen kannst du es nicht.', 'info');
+  return true;
+}
+
 function isDemoUserId(uid) {
   return uid != null && window.EB_DEMO_PROVIDER_IDS.indexOf(+uid) !== -1;
 }
