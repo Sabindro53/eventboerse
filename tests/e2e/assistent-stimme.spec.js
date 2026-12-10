@@ -19,7 +19,11 @@ const { test, expect } = require('@playwright/test');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { openApp, warteAufAppBereit } = require('./helpers');
+const { openApp, warteAufAppBereit, funktionenAn } = require('./helpers');
+
+// Bereich ist seit 10.12.2026 ausgeblendet (EB_AUSGEBLENDET); geprüft wird
+// er weiter, eingeschaltet.
+test.beforeEach(async ({ page }) => { await funktionenAn(page, ['stimme']); });
 const { ohneJsKommentare } = require('./lib/js-code');
 const { phpOhneKommentare } = require('./lib/php-code');
 

@@ -765,6 +765,9 @@ function _renderAuftraegeJobs(container, jobs, isProvider) {
     return;
   }
 
+  // Kennzahlen aus dem früheren Business-Cockpit (ui/52-release-vision.js).
+  if (typeof ebAuftraegeKennzahlenHtml === 'function') html += ebAuftraegeKennzahlenHtml(jobs);
+
   if (!jobs.length) {
     html += '<div style="text-align:center;padding:50px 20px;background:var(--bg-alt);border-radius:14px;border:1px dashed var(--border)">' +
       '<span class="material-icons-round" style="font-size:56px;opacity:0.3;color:var(--text-light)">inbox</span>' +

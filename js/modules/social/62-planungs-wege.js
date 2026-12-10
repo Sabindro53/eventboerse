@@ -398,15 +398,15 @@ function renderOwnProfileHub(pid) {
   if (!bar) return;
   var provider = typeof isDienstleister === 'function' && isDienstleister();
   var actions = provider ? [
-    ['assignment','Aufträge','Anfragen und Termine','auftraege'],
-    ['insights','Einnahmen','Umsätze und Zahlungen','business'],
+    ['assignment','Aufträge','Termine, Umsatz und Zahlungen','auftraege'],
     ['storefront','Meine Angebote','Leistungen verwalten','my-listings'],
   ] : [
     ['event_available','Meine Buchungen','Anfragen, Termine und Zahlungen','buchungen'],
     ['dashboard','Meine Planung','Ideen, Budget und Aufgaben','board'],
     ['favorite_border','Merkliste','Gespeicherte Leistungen','favorites'],
   ];
-  actions.push(['groups','Freunde & Gruppen','Zusammen etwas erleben','freunde'],['chat_bubble_outline','Nachrichten','Absprechen und Angebote klären','messages']);
+  if (ebFunktionAn('gruppen')) actions.push(['groups','Freunde & Gruppen','Zusammen etwas erleben','freunde']);
+  actions.push(['chat_bubble_outline','Nachrichten','Absprechen und Angebote klären','messages']);
   var hub = document.createElement('section');
   hub.id = 'ownProfileHub';
   hub.className = 'journey-profile-hub';

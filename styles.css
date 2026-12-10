@@ -17918,3 +17918,32 @@ body.dark-mode .negotiation-banner { background: var(--warn-soft); }
 .feed-unterwahl-knopf:hover { border-color: var(--text-light); }
 .feed-unterwahl-knopf.active { background: var(--dark); border-color: var(--dark); color: var(--bg); font-weight: 600; }
 .feed-unterwahl-knopf:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Ausgeblendete Bereiche (EB_AUSGEBLENDET in core/00-basis.js). Die
+   Spezifität (0,2,1) schlägt die Anzeige-Regeln der Einstiege ohne
+   !important; ein Einstieg mit eigener id-Regel braucht hier eine Zeile. */
+html.eb-aus-gruppen [data-funktion~="gruppen"],
+html.eb-aus-figur [data-funktion~="figur"],
+html.eb-aus-stimme [data-funktion~="stimme"] { display: none; }
+/* Ohne Figur: der Assistent öffnet über einen schlichten runden Knopf. */
+.eb-qa-launcher-symbol { display: none; }
+html.eb-aus-figur .eb-qa-launcher { width: 56px; min-width: 56px; height: 56px; filter: drop-shadow(0 6px 12px rgba(34,34,34,0.18)); }
+html.eb-aus-figur .eb-qa-launcher-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-danger);
+}
+html.eb-aus-figur .eb-qa-launcher:focus-visible { border-radius: 50%; }
+
+/* Kennzahlen oben auf „Aufträge" (ebAuftraegeKennzahlenHtml, ui/52). */
+.auftraege-kennzahlen { margin: 0 0 20px; }
+.auftraege-kennzahlen .business-kpis { margin: 0 0 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+  .auftraege-kennzahlen .business-kpis { grid-template-columns: 1fr; }
+}
+.auftraege-kennzahlen-mehr { display: inline-flex; align-items: center; gap: 6px; }

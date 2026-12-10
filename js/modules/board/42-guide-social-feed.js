@@ -106,6 +106,9 @@ function _guideSteps(project) {
 }
 
 function _renderBoardGuide(project) {
+  // Ausgeblendet seit 10.12.2026 (EB_AUSGEBLENDET, core/00-basis.js); die
+  // freie Checkliste darunter bleibt.
+  if (!ebFunktionAn('guide')) return '';
   var steps = _guideSteps(project);
   if (!steps.length) return '';
   var doneCount = steps.filter(function(s) { return s.done; }).length;

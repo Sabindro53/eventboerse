@@ -81,11 +81,11 @@ function _aiBoardLayoutHtml(isProvider) {
         // der unaufgefordert zu sprechen anfängt, ist in der Bahn ein
         // Übergriff. `aria-pressed` statt nur einer Klasse: der Zustand muss
         // auch für einen Screenreader lesbar sein.
-        '<button type="button" class="bai-voice" id="baiVoiceToggle" aria-pressed="false" ' +
+        '<button type="button" class="bai-voice" id="baiVoiceToggle" data-funktion="stimme" aria-pressed="false" ' +
           'onclick="ebStimmeUmschalten()" title="Sprachausgabe an" aria-label="Sprachausgabe einschalten">' +
           '<span class="material-icons-round" aria-hidden="true">volume_off</span></button>' +
         '<input type="text" id="baiInput" placeholder="Beschreib dein Event oder stell eine Frage…" autocomplete="off" maxlength="300" oninput="_aiInputSuggest(this)" />' +
-        '<button type="button" class="bai-mic" id="baiMic" aria-pressed="false" ' +
+        '<button type="button" class="bai-mic" id="baiMic" data-funktion="stimme" aria-pressed="false" ' +
           'onclick="ebAssistentMikro()" title="Per Sprache fragen" aria-label="Per Sprache fragen">' +
           '<span class="material-icons-round" aria-hidden="true">mic</span></button>' +
         '<button type="submit" class="bai-send" aria-label="Senden"><span class="material-icons-round" aria-hidden="true">arrow_upward</span></button>' +

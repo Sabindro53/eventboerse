@@ -1101,6 +1101,28 @@ function ebEchtesAbzeichen(l) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+// ── AUSGEBLENDETE BEREICHE (Funktionsliste, Entscheidung 10.12.2026) ──
+//
+// Bereiche, die nicht zum Kern „finden und gefunden werden" gehören, sind
+// ausgeblendet, nicht gelöscht: ihre Einstiege tragen data-funktion="…",
+// die Klasse eb-aus-… am <html> blendet sie aus (styles.css). Ein Name
+// weniger in dieser Liste holt den Bereich vollständig zurück. Routen und
+// Code bleiben, alte Links funktionieren weiter.
+var EB_AUSGEBLENDET = ['gruppen', 'figur', 'stimme', 'guide'].filter(function(n) {
+  // Vor dem Laden gesetztes window.EB_FUNKTIONEN_AN holt Bereiche zurück —
+  // für die Tests, die diese Bereiche weiter prüfen (helpers.funktionenAn).
+  var an = window.EB_FUNKTIONEN_AN;
+  return !(Array.isArray(an) && an.indexOf(n) !== -1);
+});
+function ebFunktionAn(name) { return EB_AUSGEBLENDET.indexOf(name) === -1; }
+/** Holt einen Bereich zur Laufzeit zurück (Tests, Betreiber-Konsole). */
+function ebFunktionEinschalten(name) {
+  var i = EB_AUSGEBLENDET.indexOf(name);
+  if (i !== -1) EB_AUSGEBLENDET.splice(i, 1);
+  document.documentElement.classList.remove('eb-aus-' + name);
+}
+EB_AUSGEBLENDET.forEach(function(n) { document.documentElement.classList.add('eb-aus-' + n); });
 // ========== DEMO DATA ==========
 const LISTINGS = [
   {
@@ -16690,12 +16712,12 @@ var QA_TOPICS = [
     icon: 'insights',
     triggers: ['business', 'cockpit', 'umsatz', 'einnahmen', 'statistik', 'steuer', 'steuern', 'pdf', 'rechnung', 'rechnungen', 'auftrag'],
     replies: [
-      'Im Business-Cockpit siehst du Auftragsvolumen, Auszahlungen, offene Aufträge und Rechnungs-PDFs. Dort pflegst du auch Kleinunternehmerstatus, Steuersatz und Rechnungspräfix.',
+      'Oben auf der Seite „Aufträge" siehst du Auftragsvolumen, Auszahlungen, offene Aufträge und Rechnungs-PDFs. Dort pflegst du auch Kleinunternehmerstatus, Steuersatz und Rechnungspräfix.',
       'Deine Plattformbuchungen werden im Business-Cockpit zu Umsatz, Pipeline und PDF-Abrechnungen zusammengeführt. Steuerangaben kannst du direkt dort speichern.'
     ],
     actions: [
-      { label: 'Business-Cockpit', icon: 'insights', kind: 'page', target: 'business' },
       { label: 'Aufträge', icon: 'assignment', kind: 'page', target: 'auftraege' },
+      { label: 'Steuern & Rechnungen', icon: 'insights', kind: 'page', target: 'business' },
       { label: 'Auszahlungen', icon: 'account_balance', kind: 'page', target: 'settings' }
     ]
   },
@@ -18129,6 +18151,8 @@ function ebAssistentFigurWahlSchliessen(spaeter) {
 
 /** Von openQaBot() gerufen: beim ersten Öffnen ohne Wahl die Auswahl zeigen. */
 function ebAssistentFigurBeimOeffnen() {
+  // Figur ausgeblendet (EB_AUSGEBLENDET, core/00-basis.js): nicht fragen.
+  if (!ebFunktionAn('figur')) return;
   ebAssistentFigur();
   if (!_ebFigurGefragt) ebAssistentFigurWahlOeffnen();
 }
@@ -19009,6 +19033,9 @@ function _renderAuftraegeJobs(container, jobs, isProvider) {
     container.innerHTML = html;
     return;
   }
+
+  // Kennzahlen aus dem früheren Business-Cockpit (ui/52-release-vision.js).
+  if (typeof ebAuftraegeKennzahlenHtml === 'function') html += ebAuftraegeKennzahlenHtml(jobs);
 
   if (!jobs.length) {
     html += '<div style="text-align:center;padding:50px 20px;background:var(--bg-alt);border-radius:14px;border:1px dashed var(--border)">' +
@@ -25279,6 +25306,9 @@ function _guideSteps(project) {
 }
 
 function _renderBoardGuide(project) {
+  // Ausgeblendet seit 10.12.2026 (EB_AUSGEBLENDET, core/00-basis.js); die
+  // freie Checkliste darunter bleibt.
+  if (!ebFunktionAn('guide')) return '';
   var steps = _guideSteps(project);
   if (!steps.length) return '';
   var doneCount = steps.filter(function(s) { return s.done; }).length;
@@ -28709,7 +28739,7 @@ function renderPlanningHome(container, isProvider) {
     '</section><div class="planning-section-title"><h2>Deine Projekte</h2><button type="button" class="btn-outline" data-planning-action="assistant"><span class="material-icons-round">auto_awesome</span> Assistent</button></div>' +
     (cards ? '<div class="planning-project-grid">' + cards + '</div>' : '<div class="planning-empty"><h3>Hier beginnt dein nächstes Event</h3><p>' +
       (currentUser ? 'Starte oben mit einer Idee. Leistungen, Aufgaben und Kosten bleiben in deinem Projekt zusammen.' : 'Melde dich an, um deine Planung zu speichern und gemeinsam weiterzuplanen.') + '</p></div>') +
-    '<div class="planning-connections"><button type="button" class="btn-outline" data-planning-action="groups">Freunde & gemeinsame Pläne</button>' +
+    '<div class="planning-connections"><button type="button" class="btn-outline" data-funktion="gruppen" data-planning-action="groups">Freunde & gemeinsame Pläne</button>' +
     '<button type="button" class="btn-outline" data-planning-action="discover">Inspiration in der Nähe</button></div></div>' +
     (isProvider ? _renderAuftragsboardSectionHtml({ state: 'loading', jobs: [] }) : '');
   if (isProvider) _loadBoardAuftragsboard();
@@ -30352,11 +30382,11 @@ function _aiBoardLayoutHtml(isProvider) {
         // der unaufgefordert zu sprechen anfängt, ist in der Bahn ein
         // Übergriff. `aria-pressed` statt nur einer Klasse: der Zustand muss
         // auch für einen Screenreader lesbar sein.
-        '<button type="button" class="bai-voice" id="baiVoiceToggle" aria-pressed="false" ' +
+        '<button type="button" class="bai-voice" id="baiVoiceToggle" data-funktion="stimme" aria-pressed="false" ' +
           'onclick="ebStimmeUmschalten()" title="Sprachausgabe an" aria-label="Sprachausgabe einschalten">' +
           '<span class="material-icons-round" aria-hidden="true">volume_off</span></button>' +
         '<input type="text" id="baiInput" placeholder="Beschreib dein Event oder stell eine Frage…" autocomplete="off" maxlength="300" oninput="_aiInputSuggest(this)" />' +
-        '<button type="button" class="bai-mic" id="baiMic" aria-pressed="false" ' +
+        '<button type="button" class="bai-mic" id="baiMic" data-funktion="stimme" aria-pressed="false" ' +
           'onclick="ebAssistentMikro()" title="Per Sprache fragen" aria-label="Per Sprache fragen">' +
           '<span class="material-icons-round" aria-hidden="true">mic</span></button>' +
         '<button type="submit" class="bai-send" aria-label="Senden"><span class="material-icons-round" aria-hidden="true">arrow_upward</span></button>' +
@@ -31695,6 +31725,10 @@ function _rvPrice(job) {
   if (typeof raw === 'number') return isFinite(raw) ? raw : 0;
   var cleaned = String(raw).replace(/[^0-9,.-]/g, '');
   if (cleaned.indexOf(',') !== -1) cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+  // „1.200 €" ist im Deutschen 1200, nicht 1,2 — bis zum 10.12.2026 zählte
+  // das Cockpit so einen Preis als 1,20 €. Punkte in Dreiergruppen ohne
+  // Komma sind Tausendertrenner.
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(cleaned)) cleaned = cleaned.replace(/\./g, '');
   return Number(cleaned) || 0;
 }
 function _rvStatus(job) {
@@ -31732,13 +31766,8 @@ function _renderBusinessCockpitData(jobs, offline) {
   var root = document.getElementById('businessCockpit');
   if (!root) return;
   _businessJobs = jobs || [];
-  var booked = _businessJobs.reduce(function(sum,j){ return sum + _rvPrice(j); }, 0);
-  var paid = _businessJobs.reduce(function(sum,j){
-    return sum + (_cardHasConfirmedPayment(j && j.card) ? _rvPrice(j) : 0);
-  }, 0);
-  var open = _businessJobs.filter(function(j){ return _rvStatus(j) !== 'abgeschlossen'; }).length;
-  var fee = paid * EB_PLATFORM_FEE_RATE;
-  var paidOut = Math.max(0, paid - fee);
+  var z = _rvKennzahlen(_businessJobs);
+  var booked = z.booked, open = z.open, fee = z.fee, paidOut = z.paidOut;
 
   var header = '<div class="release-hero"><div><span class="release-kicker">DIENSTLEISTER-ZENTRALE</span><h1>Dein Business auf einen Blick</h1><p>Aufträge, Einnahmen, Steuern, Rechnungen und Profilmedien – an einem Ort.</p></div>' +
     '<div class="release-hero-actions"><button class="btn-outline" onclick="navigateTo(\'profile\')"><span class="material-icons-round">visibility</span> Profilvorschau</button><button class="btn-primary" onclick="navigateTo(\'create-listing\')"><span class="material-icons-round">add_circle</span> Inserat erstellen</button></div></div>';
@@ -31753,6 +31782,38 @@ function _renderBusinessCockpitData(jobs, offline) {
     '<section class="release-panel business-invoices"><div class="release-panel-head"><div><span class="release-kicker">DOKUMENTE</span><h2>Rechnungen &amp; Aufträge</h2></div><span class="release-note">PDF-Belege sind eine Abrechnungsübersicht, keine Steuerberatung.</span></div>' + _businessInvoiceTable(_businessJobs) + '</section>' +
     '<section class="release-panel media-studio"><div class="release-panel-head"><div><span class="release-kicker">SMART MEDIA STUDIO · BETA</span><h2>Einzigartige Profil- und Inseratsmotive</h2></div><span class="release-beta">Accountgebunden</span></div>' + _mediaStudioHtml() + '</section>';
   _drawBusinessMediaPreview();
+}
+
+/** Eine Rechnung für Cockpit und Aufträge-Seite — zwei Fassungen würden driften. */
+function _rvKennzahlen(jobs) {
+  jobs = jobs || [];
+  var booked = jobs.reduce(function(sum,j){ return sum + _rvPrice(j); }, 0);
+  var paid = jobs.reduce(function(sum,j){
+    return sum + (_cardHasConfirmedPayment(j && j.card) ? _rvPrice(j) : 0);
+  }, 0);
+  var fee = paid * EB_PLATFORM_FEE_RATE;
+  return {
+    booked: booked, paid: paid, fee: fee, paidOut: Math.max(0, paid - fee),
+    open: jobs.filter(function(j){ return _rvStatus(j) !== 'abgeschlossen'; }).length,
+  };
+}
+
+/**
+ * Kennzahlen oben auf „Aufträge" (Entscheidung 10.12.2026: das
+ * Business-Cockpit hat keinen eigenen Menüeintrag mehr). Die volle Seite
+ * mit Verlauf, Steuerprofil, PDF und Media Studio bleibt, verlinkt von hier.
+ */
+function ebAuftraegeKennzahlenHtml(jobs) {
+  var z = _rvKennzahlen(jobs);
+  return '<section class="auftraege-kennzahlen" aria-label="Kennzahlen">' +
+    '<div class="business-kpis">' +
+      _businessKpi('payments', _rvMoney(z.booked), 'Auftragsvolumen', (jobs || []).length + ' Aufträge') +
+      _businessKpi('account_balance_wallet', _rvMoney(z.paidOut), 'Auszahlung nach Provision', 'vor individuellen Steuern') +
+      _businessKpi('pending_actions', String(z.open), 'Offene Aufträge', 'noch nicht abgeschlossen') +
+    '</div>' +
+    '<button type="button" class="btn-outline auftraege-kennzahlen-mehr" onclick="navigateTo(\'business\')">' +
+      '<span class="material-icons-round" aria-hidden="true">insights</span> Umsatz, Steuern &amp; Rechnungen</button>' +
+  '</section>';
 }
 
 function _businessKpi(icon, value, label, hint) {
@@ -33453,15 +33514,15 @@ function renderOwnProfileHub(pid) {
   if (!bar) return;
   var provider = typeof isDienstleister === 'function' && isDienstleister();
   var actions = provider ? [
-    ['assignment','Aufträge','Anfragen und Termine','auftraege'],
-    ['insights','Einnahmen','Umsätze und Zahlungen','business'],
+    ['assignment','Aufträge','Termine, Umsatz und Zahlungen','auftraege'],
     ['storefront','Meine Angebote','Leistungen verwalten','my-listings'],
   ] : [
     ['event_available','Meine Buchungen','Anfragen, Termine und Zahlungen','buchungen'],
     ['dashboard','Meine Planung','Ideen, Budget und Aufgaben','board'],
     ['favorite_border','Merkliste','Gespeicherte Leistungen','favorites'],
   ];
-  actions.push(['groups','Freunde & Gruppen','Zusammen etwas erleben','freunde'],['chat_bubble_outline','Nachrichten','Absprechen und Angebote klären','messages']);
+  if (ebFunktionAn('gruppen')) actions.push(['groups','Freunde & Gruppen','Zusammen etwas erleben','freunde']);
+  actions.push(['chat_bubble_outline','Nachrichten','Absprechen und Angebote klären','messages']);
   var hub = document.createElement('section');
   hub.id = 'ownProfileHub';
   hub.className = 'journey-profile-hub';

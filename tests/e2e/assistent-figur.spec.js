@@ -23,7 +23,11 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { openApp, warteAufAppBereit } = require('./helpers');
+const { openApp, warteAufAppBereit, funktionenAn } = require('./helpers');
+
+// Bereich ist seit 10.12.2026 ausgeblendet (EB_AUSGEBLENDET); geprüft wird
+// er weiter, eingeschaltet.
+test.beforeEach(async ({ page }) => { await funktionenAn(page, ['figur']); });
 
 const WURZEL = path.join(__dirname, '..', '..');
 const ORDNER = path.join(WURZEL, 'assets', 'avatare');
