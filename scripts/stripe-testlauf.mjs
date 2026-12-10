@@ -268,6 +268,48 @@ async function lauf() {
       return 'client_secret accs_…, Planer ohne Konto 409';
     });
 
+    // Die ganze Reise eines Kunden, nur über die REST-API — so, wie die App
+    // sie geht: Anfrage aus dem Inserat, Angebot im Chat, Annahme, Zahlung,
+    // Webhook. Die übrigen Schritte setzen das Angebot direkt in die DB;
+    // dieser hier prüft, dass der Weg dorthin auch wirklich trägt
+    // (Diagnose 09.12.2026: nie Ende zu Ende ausprobiert).
+    await schritt('Reise: Anfrage → Angebot → Annahme → Zahlung über die REST-API', async () => {
+      const inserat = wpJson(`
+        global $wpdb; $p = $wpdb->prefix; $jetzt = current_time('mysql');
+        $wpdb->insert("{$p}eb_listings", array('user_id' => ${anbieter.id}, 'title' => 'Testlauf: Fotograf',
+          'category' => 'fotografie', 'description' => 'Reise-Testlauf', 'price' => 60, 'negotiable' => 1,
+          'status' => 'active', 'created_at' => $jetzt, 'updated_at' => $jetzt));
+        echo wp_json_encode((int) $wpdb->insert_id);`);
+      pruefe(inserat > 0, 'Inserat wurde nicht angelegt');
+
+      const konv = await rest(planer, 'POST', '/conversations', { other_user_id: anbieter.id, listing_id: inserat });
+      pruefe([200, 201].includes(konv.status) && konv.daten.id, `Unterhaltung: ${konv.status} ${konv.daten.message || ''}`);
+      const anfrage = JSON.stringify({ kind: 'inquiry', source: 'listing', listing: 'Testlauf: Fotograf',
+        date: '2027-06-12', eventType: 'Hochzeit', guests: '80', message: 'Trauung und Feier, bitte mit Preis.' });
+      const a = await rest(planer, 'POST', `/conversations/${konv.daten.id}/messages`, { content: anfrage, type: 'message' });
+      pruefe(a.status === 201, `Anfrage: ${a.status} ${a.daten.message || ''}`);
+
+      const liste = (await rest(anbieter, 'GET', '/conversations')).daten;
+      const eingang = (Array.isArray(liste) ? liste : liste.conversations || []).some((c) => Number(c.id) === Number(konv.daten.id));
+      pruefe(eingang, 'Anbieter sieht die Anfrage nicht in seinen Unterhaltungen');
+      const hinweise = wpJson(`echo wp_json_encode(get_user_meta(${anbieter.id}, 'eb_notifications_v1', true) ?: array());`);
+      pruefe((hinweise || []).some((h) => h && h.type === 'message'), 'Anbieter bekam keine Benachrichtigung zur Anfrage');
+
+      const o = await rest(anbieter, 'POST', `/conversations/${konv.daten.id}/messages`, { type: 'offer', amount: 55, content: 'Angebot: Trauung und Feier' });
+      pruefe(o.status === 201 && o.daten.id, `Angebot: ${o.status} ${o.daten.message || ''}`);
+      const selbst = await rest(anbieter, 'POST', `/messages/${o.daten.id}/offer-status`, { status: 'accepted' });
+      pruefe(selbst.status === 400, `Anbieter nimmt eigenes Angebot an: ${selbst.status} statt 400`);
+      const an = await rest(planer, 'POST', `/messages/${o.daten.id}/offer-status`, { status: 'accepted' });
+      pruefe(an.status === 200, `Annahme: ${an.status} ${an.daten.message || ''}`);
+
+      const reise = await bezahlen(planer, { listing_id: inserat, offer_id: Number(o.daten.id) }, 55, 'pm_card_de');
+      pruefe(reise.pi.amount === 5500, `Betrag ${reise.pi.amount} statt 5500`);
+      const gebucht = await bisWahr(() => option('eb_booking_payment_', reise.pi.id), { sekunden: 60 });
+      pruefe(gebucht && gebucht.offer_id === Number(o.daten.id) && gebucht.provider_id === anbieter.id,
+        'Webhook hat die Zahlung der Reise nicht dem angenommenen Angebot zugeordnet');
+      return `Unterhaltung ${konv.daten.id}, Angebot ${o.daten.id}, ${reise.pi.id}`;
+    });
+
     await schritt('Zahlung 49,00 € mit Ziel und Provision', async () => {
       a1 = angebot(planer, anbieter, 49);
       // Deutsche Karte: so zahlen die echten Kunden. pm_card_visa (4242) ist
