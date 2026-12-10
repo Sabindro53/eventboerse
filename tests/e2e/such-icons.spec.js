@@ -68,10 +68,13 @@ test.describe('Die Kategorie-Auswahl trägt Icons', () => {
   test('jeder Chip hat ein Icon-Element und kein Emoji', async ({ page }) => {
     await appOeffnen(page);
     const r = await page.evaluate(() => {
-      const liste = document.getElementById('aiSuggestionsList');
-      if (!liste || typeof window.renderCategoryPicker !== 'function') return null;
-      window.renderCategoryPicker();
-      const chips = [...liste.querySelectorAll('.ai-cat-chip')];
+      // Bis zum 10.12.2026 prüfte dieser Test die Auswahl der alten
+      // Startseite — Markup, das nie erschien. Gemessen wird jetzt die
+      // Auswahl, die Nutzer sehen: die der Kopfzeilen-Suche.
+      if (typeof window.openNavAiSearch !== 'function') return null;
+      window.openNavAiSearch();
+      const chips = [...document.querySelectorAll('.nav-ai-cat-card')];
+      if (!chips.length) return null;
       return {
         anzahl: chips.length,
         ohneIcon: chips.filter((c) => !c.querySelector('.material-icons-round')).length,

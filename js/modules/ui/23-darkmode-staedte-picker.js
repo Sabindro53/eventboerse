@@ -33,7 +33,6 @@ document.addEventListener('DOMContentLoaded', function() {
   initDarkMode();
   registerEventboerseServiceWorker();
   setupDragDrop();
-  initAiSearch();
   restoreSession();
   updatePasskeyLoginUi();
   initPasswordFields();

@@ -268,6 +268,7 @@
           <button id="boardMenuBtn" onclick="navigateTo('board')"><span class="material-icons-round" aria-hidden="true">view_kanban</span> Planungs-Board</button>
           <button onclick="navigateTo('create-listing', 'suche')"><span class="material-icons-round" aria-hidden="true">campaign</span> Gesuch aufgeben</button>
           <button id="gesucheMenuBtn" onclick="navigateTo('my-listings')"><span class="material-icons-round" aria-hidden="true">format_list_bulleted</span> Meine Gesuche</button>
+          <button id="buchungenMenuBtn" onclick="navigateTo('buchungen')"><span class="material-icons-round" aria-hidden="true">event_available</span> Meine Buchungen</button>
           <button onclick="navigateTo('favorites')"><span class="material-icons-round" aria-hidden="true">favorite</span> Favoriten</button>
           <button onclick="navigateTo('freunde')"><span class="material-icons-round" aria-hidden="true">groups</span> Freunde &amp; Gruppen</button>
         </div>
@@ -421,290 +422,17 @@
 
   <!-- ============ PAGE: HOME ============ -->
   <main>
-    <section id="page-home" class="page">
-      <!-- Hero -->
-      <div class="hero hero-night">
-        <div class="hero-bg"></div>
-        <div class="hero-content">
-          <h1>Plane dein perfektes Event.</h1>
-          <p>Finde die besten Dienstleister – von DJ bis Florist. Verhandle Preise, buche direkt & feiere unvergesslich.</p>
-          <div class="hero-search">
-            <div class="hero-search-glow"></div>
-            <div class="hero-search-row">
-              <div class="hero-field hero-field-ai">
-                <label for="heroSearchInput"><span class="material-icons-round ai-spark" aria-hidden="true">auto_awesome</span> Suche</label>
-                <input type="text" placeholder="Beschreib dein Event…" id="heroSearchInput" autocomplete="off" />
-              </div>
-              <span class="hero-field-divider"></span>
-              <div class="hero-field">
-                <label for="heroEventType">Event-Typ</label>
-                <select id="heroEventType">
-                  <option value="">Alle Events</option>
-                  <option value="hochzeit">Hochzeit</option>
-                  <option value="geburtstag">Geburtstag</option>
-                  <option value="party">Party</option>
-                  <option value="firmen">Firmen-Event</option>
-                  <option value="jubilaeum">Jubiläum</option>
-                  <option value="messe">Messe</option>
-                </select>
-              </div>
-              <span class="hero-field-divider"></span>
-              <div class="hero-field">
-                <label for="heroLocation">Region</label>
-                <select id="heroLocation">
-                  <option value="">Alle Regionen</option>
-                  <optgroup label="Top-Städte">
-                    <option value="berlin">Berlin</option>
-                    <option value="hamburg">Hamburg</option>
-                    <option value="muenchen">München</option>
-                    <option value="koeln">Köln</option>
-                    <option value="frankfurt">Frankfurt am Main</option>
-                    <option value="duesseldorf">Düsseldorf</option>
-                    <option value="stuttgart">Stuttgart</option>
-                  </optgroup>
-                  <optgroup label="Weitere Großstädte">
-                    <option value="dortmund">Dortmund</option>
-                    <option value="essen">Essen</option>
-                    <option value="leipzig">Leipzig</option>
-                    <option value="bremen">Bremen</option>
-                    <option value="dresden">Dresden</option>
-                    <option value="hannover">Hannover</option>
-                    <option value="nuernberg">Nürnberg</option>
-                    <option value="duisburg">Duisburg</option>
-                    <option value="bochum">Bochum</option>
-                    <option value="wuppertal">Wuppertal</option>
-                    <option value="bielefeld">Bielefeld</option>
-                    <option value="bonn">Bonn</option>
-                    <option value="muenster">Münster</option>
-                  </optgroup>
-                  <optgroup label="Mittelstädte">
-                    <option value="karlsruhe">Karlsruhe</option>
-                    <option value="mannheim">Mannheim</option>
-                    <option value="augsburg">Augsburg</option>
-                    <option value="wiesbaden">Wiesbaden</option>
-                    <option value="aachen">Aachen</option>
-                    <option value="braunschweig">Braunschweig</option>
-                    <option value="kiel">Kiel</option>
-                    <option value="chemnitz">Chemnitz</option>
-                    <option value="halle">Halle (Saale)</option>
-                    <option value="magdeburg">Magdeburg</option>
-                    <option value="freiburg">Freiburg</option>
-                    <option value="luebeck">Lübeck</option>
-                    <option value="erfurt">Erfurt</option>
-                    <option value="rostock">Rostock</option>
-                    <option value="mainz">Mainz</option>
-                    <option value="kassel">Kassel</option>
-                    <option value="saarbruecken">Saarbrücken</option>
-                    <option value="potsdam">Potsdam</option>
-                    <option value="oldenburg">Oldenburg</option>
-                    <option value="osnabrueck">Osnabrück</option>
-                    <option value="heidelberg">Heidelberg</option>
-                    <option value="darmstadt">Darmstadt</option>
-                    <option value="regensburg">Regensburg</option>
-                    <option value="wuerzburg">Würzburg</option>
-                    <option value="wolfsburg">Wolfsburg</option>
-                    <option value="ulm">Ulm</option>
-                    <option value="heilbronn">Heilbronn</option>
-                    <option value="goettingen">Göttingen</option>
-                    <option value="reutlingen">Reutlingen</option>
-                    <option value="koblenz">Koblenz</option>
-                    <option value="trier">Trier</option>
-                    <option value="jena">Jena</option>
-                    <option value="schwerin">Schwerin</option>
-                    <option value="cottbus">Cottbus</option>
-                  </optgroup>
-                </select>
-              </div>
-              <button class="hero-search-btn" onclick="performSearch()">
-                <span class="material-icons-round">search</span>
-                <span>Suchen</span>
-              </button>
-            </div>
-            <!-- KI-Kategorien Picker -->
-            <div class="ai-suggestions" id="aiSuggestions">
-              <div class="ai-suggestions-inner">
-                <div class="ai-suggestions-header">
-                  <span class="material-icons-round">auto_awesome</span> Kategorien wählen
-                </div>
-                <div class="ai-cat-grid" id="aiSuggestionsList"></div>
-              </div>
-            </div>
-            <div class="ai-selected-tags" id="aiSelectedTags"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-marquee hero-marquee-above" id="heroMarqueeAbove">
-        <div class="hero-marquee-track"></div>
-      </div>
-      <div class="hero-marquee hero-marquee-below" id="heroMarqueeBelow">
-        <div class="hero-marquee-track"></div>
-      </div>
-
-      <!-- Categories -->
-      <div class="section">
-        <div class="container">
-          <h2 class="section-title">Services entdecken</h2>
-          <div class="category-scroll">
-            <button class="cat-chip active" onclick="filterCategory(this, 'alle')">
-              <span class="material-icons-round">auto_awesome</span> Alle
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'dj')">
-              <span class="material-icons-round">music_note</span> DJ & Musik
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'catering')">
-              <span class="material-icons-round">restaurant</span> Catering
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'foto')">
-              <span class="material-icons-round">camera_alt</span> Fotografie
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'florist')">
-              <span class="material-icons-round">local_florist</span> Floristik
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'location')">
-              <span class="material-icons-round">location_on</span> Locations
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'licht')">
-              <span class="material-icons-round">light_mode</span> Licht & Technik
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'pyro')">
-              <span class="material-icons-round">whatshot</span> Pyrotechnik
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'deko')">
-              <span class="material-icons-round">palette</span> Dekoration
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'planung')">
-              <span class="material-icons-round">event</span> Eventplanung
-            </button>
-            <button class="cat-chip" onclick="filterCategory(this, 'moderation')">
-              <span class="material-icons-round">mic</span> Moderation
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Featured Listings -->
-      <div class="section">
-        <div class="container">
-          <h2 class="section-title">Alle Angebote</h2>
-          <div class="listing-grid" id="featuredGrid">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- How it works -->
-      <div class="section section-alt">
-        <div class="container">
-          <h2 class="section-title center">So funktioniert Eventbörse</h2>
-          <div class="how-it-works">
-            <div class="step-card">
-              <div class="step-icon"><span class="material-icons-round">search</span></div>
-              <h3>1. Entdecken</h3>
-              <p>Durchsuche hunderte Dienstleister – nach Kategorie, Event-Typ oder Region.</p>
-            </div>
-            <div class="step-card">
-              <div class="step-icon"><span class="material-icons-round">gavel</span></div>
-              <h3>2. Verhandeln</h3>
-              <p>Schicke ein Angebot und verhandle den Preis direkt auf unserer Plattform – wie bei eBay.</p>
-            </div>
-            <div class="step-card">
-              <div class="step-icon"><span class="material-icons-round">handshake</span></div>
-              <h3>3. Buchen</h3>
-              <p>Einigt euch auf den Preis und bucht den Service sicher über Eventbörse.</p>
-            </div>
-            <div class="step-card">
-              <div class="step-icon"><span class="material-icons-round">celebration</span></div>
-              <h3>4. Feiern</h3>
-              <p>Lehnt euch zurück und genießt euer perfektes Event!</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Testimonials -->
-      <div class="section">
-        <div class="container">
-          <h2 class="section-title center">Was unsere Nutzer sagen</h2>
-          <div class="testimonials-scroll">
-          <div class="testimonials">
-            <div class="testimonial-card">
-              <div class="testimonial-stars">★★★★★</div>
-              <p>"Wir haben über Eventbörse unseren Hochzeits-DJ und Caterer gefunden. Die Preisverhandlung war super einfach!"</p>
-              <div class="testimonial-author">
-                <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2250%22%20fill%3D%22%237C3AED%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20text-anchor%3D%22middle%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20font-family%3D%22sans-serif%22%3ES%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Sarah" loading="lazy" decoding="async" />
-                <div>
-                  <strong>Sarah & Markus</strong>
-                  <span>Hochzeit in München</span>
-                </div>
-              </div>
-            </div>
-            <div class="testimonial-card">
-              <div class="testimonial-stars">★★★★★</div>
-              <p>"Als Caterer bekomme ich regelmäßig Anfragen. Die Plattform ist genial für mein Business!"</p>
-              <div class="testimonial-author">
-                <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2250%22%20fill%3D%22%230EA5E9%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20text-anchor%3D%22middle%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20font-family%3D%22sans-serif%22%3EM%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Marco" loading="lazy" decoding="async" />
-                <div>
-                  <strong>Marco R.</strong>
-                  <span>Caterer seit 2024</span>
-                </div>
-              </div>
-            </div>
-            <div class="testimonial-card">
-              <div class="testimonial-stars">★★★★★</div>
-              <p>"Unsere Firmenfeier war dank Eventbörse ein voller Erfolg. Alles aus einer Hand!"</p>
-              <div class="testimonial-author">
-                <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2250%22%20fill%3D%22%2310B981%22%2F%3E%3Ctext%20x%3D%2250%22%20y%3D%2258%22%20text-anchor%3D%22middle%22%20font-size%3D%2240%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20font-family%3D%22sans-serif%22%3EJ%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Julia" loading="lazy" decoding="async" />
-                <div>
-                  <strong>Julia K.</strong>
-                  <span>HR Manager, TechCorp</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CTA -->
-      <div class="section section-cta">
-        <div class="container center">
-          <h2>Werde Dienstleister auf Eventbörse</h2>
-          <p>Stell dein Angebot ein. Planer finden es über die Suche und schreiben dich im Chat an.</p>
-          <button class="btn-primary btn-lg" onclick="openModal('registerModal')">
-            Kostenlos registrieren
-          </button>
-        </div>
-      </div>
-
-    </section>
+    <!-- Die alte Startseite (Hero, Kategorien, Top-Angebote) ist seit dem
+         10.12.2026 entfernt: „home" leitet seit Langem auf die Suche um
+         (navigateTo), das Markup erschien nie. Die leere Section bleibt,
+         weil Site-Monitor und Deploy-Prüfung die ausgelieferte App an
+         id="page-home" erkennen (site-monitor.yml, ionos-deploy.yml). -->
+    <section id="page-home" class="page" hidden aria-hidden="true"></section>
 
     <!-- ============ PAGE: EXPLORE (Instagram-Style) ============ -->
-    <section id="page-explore" class="page">
-      <div class="container">
-        <div class="explore-header">
-          <h2>Entdecken</h2>
-          <div class="explore-search">
-            <span class="material-icons-round">search</span>
-            <input type="text" id="exploreSearch" placeholder="Angebote durchsuchen..." oninput="filterExploreGrid()" />
-          </div>
-        </div>
-        <div class="feed-tabs explore-tabs">
-          <button class="feed-tab feed-tab-discover active"><span class="material-icons-round">explore</span>Entdecken<span class="feed-tab-badge">NEU</span></button>
-          <button class="feed-tab feed-tab-jetzt" onclick="navigateTo('aktuelles','jetzt')"><span class="material-icons-round">bolt</span>Jetzt</button>
-          <button class="feed-tab" onclick="navigateTo('aktuelles')">Für dich</button>
-          <button class="feed-tab" onclick="navigateTo('aktuelles','folge')">Folge ich</button>
-          <button class="feed-tab" onclick="navigateTo('aktuelles','gesuche')">Gesuche</button>
-          <button class="feed-tab" onclick="navigateTo('aktuelles','events')">Events</button>
-          <button class="feed-tab" onclick="navigateTo('aktuelles','newest')">Neueste</button>
-          <button class="feed-tab" onclick="navigateTo('aktuelles','popular')">Beliebt</button>
-          <!-- Der Radar fehlte hier: auf „Aktuelles" gibt es ihn, auf
-               „Entdecken" verschwand er. Gemeldet am 31.08.2026. -->
-          <button class="feed-tab feed-tab-radar" onclick="navigateTo('aktuelles','radar')"><span class="material-icons-round">radar</span>Radar</button>
-        </div>
-        <div class="explore-grid" id="exploreGrid"></div>
-      </div>
-    </section>
+    <!-- „Entdecken" war bis zum 10.12.2026 eine eigene Seite mit derselben
+         Reiterleiste wie der Feed. Sie ist im Feed aufgegangen; /explore
+         leitet dorthin um (navigateTo). -->
 
     <!-- ============ PAGE: AKTUELLES (Social Feed) ============ -->
     <section id="page-aktuelles" class="page">
@@ -728,17 +456,16 @@
                 </button>
               </div>
             </div>
-            <div class="feed-tabs">
-              <button class="feed-tab feed-tab-discover" onclick="navigateTo('explore')"><span class="material-icons-round">explore</span>Entdecken<span class="feed-tab-badge">NEU</span></button>
-              <button class="feed-tab feed-tab-jetzt" data-feed="jetzt" onclick="switchFeedTab(this)"><span class="material-icons-round">bolt</span>Jetzt</button>
+            <!-- Vier Reiter statt neun (Funktionsliste, 10.12.2026). Neueste,
+                 Beliebt und Events sind Ansichten von „Für dich", „Jetzt" eine
+                 Ansicht des Radars — die Unterwahl darunter zeigt sie. -->
+            <div class="feed-tabs" role="group" aria-label="Feed">
               <button class="feed-tab active" data-feed="foryou" onclick="switchFeedTab(this)">Für dich</button>
               <button class="feed-tab" data-feed="folge" onclick="switchFeedTab(this)">Folge ich</button>
               <button class="feed-tab" data-feed="gesuche" onclick="switchFeedTab(this)">Gesuche</button>
-              <button class="feed-tab" data-feed="events" onclick="switchFeedTab(this)">Events</button>
-              <button class="feed-tab" data-feed="newest" onclick="switchFeedTab(this)">Neueste</button>
-              <button class="feed-tab" data-feed="popular" onclick="switchFeedTab(this)">Beliebt</button>
-              <button class="feed-tab feed-tab-radar" data-feed="radar" onclick="switchFeedTab(this)"><span class="material-icons-round">radar</span>Radar</button>
+              <button class="feed-tab feed-tab-radar" data-feed="radar" onclick="switchFeedTab(this)"><span class="material-icons-round" aria-hidden="true">radar</span>Radar</button>
             </div>
+            <div class="feed-unterwahl" id="feedUnterwahl" role="group" aria-label="Ansicht" hidden></div>
           </div>
           <!-- Two-column body: posts + sidebar -->
           <div class="feed-body">
@@ -900,7 +627,7 @@
       <!-- ── Category Quick-Access ── -->
       <div class="browse-categories-bar">
         <div class="browse-categories-inner">
-          <button class="cat-icon-btn active" onclick="filterByCategory(this, '')">
+          <button class="cat-icon-btn cat-icon-btn-alle active" onclick="filterByCategory(this, '')">
             <span class="material-icons-round">apps</span>
             <span>Alle</span>
           </button>
@@ -3395,7 +3122,7 @@ Datum: ___________________________________________________
         <div class="footer-col">
           <h4>Community</h4>
           <a href="#" onclick="navigateTo('aktuelles')">Aktuelles</a>
-          <a href="#" onclick="navigateTo('explore')">Entdecken</a>
+          <a href="#" onclick="navigateTo('aktuelles')">Entdecken</a>
           <a href="https://instagram.com/eventboerse" target="_blank" rel="noopener noreferrer">Instagram</a>
           <a href="https://tiktok.com/@eventboerse" target="_blank" rel="noopener noreferrer">TikTok</a>
         </div>

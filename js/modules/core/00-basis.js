@@ -816,13 +816,6 @@ window._fitFeedImg = function(img) {
 
 // Explore-Bild Auto-Fit: gleiche Logik wie Feed. Banner / Hochformat -> contain (volles Bild),
 // normale Fotos behalten "cover". Dahinter liegt das Bild als unscharfer Hintergrund (siehe CSS).
-window._fitExploreImg = function(img) {
-  if (!img || !img.naturalWidth || !img.naturalHeight) return;
-  var ratio = img.naturalWidth / img.naturalHeight;
-  if (ratio > 1.4 || ratio < 0.85) {
-    img.classList.add('explore-item-img-contain');
-  }
-};
 
 /* ============================================================================
  * BILD-UPLOAD — gemeinsames Limit, klare Rückmeldung, Auto-Verkleinerung

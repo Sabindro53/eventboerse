@@ -568,7 +568,6 @@ function adminToggleHideDemo() {
     try { renderHeroMarquees(); } catch(e) {}
     try { renderBrowseGrid(LISTINGS); } catch(e) {}
     try { updateHeroStats(); } catch(e) {}
-    try { renderExploreGrid(); } catch(e) {}
     try { if (document.getElementById('feedList')) renderFeed('foryou'); } catch(e) {}
   }).catch(function() {
     showToast('Umschalten fehlgeschlagen', 'error');
@@ -872,7 +871,6 @@ function adminToggleDemoUser(userId, makeDemo) {
       loadDbListings().then(function() {
         try { renderHeroMarquees(); } catch(e) {}
         try { renderBrowseGrid(LISTINGS); } catch(e) {}
-        try { renderExploreGrid(); } catch(e) {}
         try { if (document.getElementById('feedList')) renderFeed('foryou'); } catch(e) {}
       });
     }

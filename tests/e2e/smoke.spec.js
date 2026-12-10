@@ -11,7 +11,7 @@ const { openApp, spaNavigate, activePageId, expectNoPageErrors } = require('./he
 // werden separat getestet: sie müssen zum Login-Modal umleiten, nicht crashen.
 const PUBLIC_ROUTES = [
   ['browse',            'page-browse'],
-  ['explore',           'page-explore'],
+  ['explore',           'page-aktuelles'], // seit 10.12.2026 Teil des Feeds
   ['aktuelles',         'page-aktuelles'],
   ['board',             'page-board'],
   ['freunde',           'page-freunde'],

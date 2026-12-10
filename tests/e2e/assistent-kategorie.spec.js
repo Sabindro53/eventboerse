@@ -431,14 +431,14 @@ test.describe('Der Weg in die gefilterte Suche', () => {
       await page.evaluate((k) => window.navigateTo('browse', k), key);
       await page.waitForFunction(
         (k) => {
-          const chip = document.querySelector('.ai-cat-chip.selected .ai-cat-label');
+          const chip = document.querySelector('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle) span:last-child');
           return !!chip && document.querySelector('.page.active') &&
             document.querySelector('.page.active').id === 'page-browse';
         },
         key, { timeout: 15000 }
       );
       const r = await page.evaluate(() => ({
-        chips: Array.from(document.querySelectorAll('.ai-cat-chip.selected .ai-cat-label')).map((c) => c.textContent.trim()),
+        chips: Array.from(document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle) span:last-child')).map((c) => c.textContent.trim()),
         karten: document.querySelectorAll('#browseGrid .listing-card, #browseGrid [data-listing-id]').length,
         pfad: location.pathname,
       }));
@@ -458,13 +458,13 @@ test.describe('Der Weg in die gefilterte Suche', () => {
     await openApp(page);
     await warteAufAppBereit(page);
     await page.evaluate(() => window.navigateTo('browse', 'location'));
-    await page.waitForFunction(() => document.querySelectorAll('.ai-cat-chip.selected').length === 1, null, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle)').length === 1, null, { timeout: 15000 });
     const gefiltert = await page.evaluate(() => document.querySelectorAll('#browseGrid .listing-card, #browseGrid [data-listing-id]').length);
 
     await page.evaluate(() => window.navigateTo('browse', 'quatsch'));
     await page.waitForTimeout(1200);
     const r = await page.evaluate(() => ({
-      chips: document.querySelectorAll('.ai-cat-chip.selected').length,
+      chips: document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle)').length,
       karten: document.querySelectorAll('#browseGrid .listing-card, #browseGrid [data-listing-id]').length,
     }));
     // Der GEMESSENE Fund vom 01.10.2026: die Frühabweisung liess den alten
@@ -482,7 +482,7 @@ test.describe('Der Weg in die gefilterte Suche', () => {
     const code = ohneJsKommentare(fs.readFileSync(path.join(MODULE, 'core/02-router-navigation.js'), 'utf8'));
     const i = code.indexOf("case 'browse':");
     expect(i).toBeGreaterThan(-1);
-    const block = code.slice(i, code.indexOf("case 'explore':", i));
+    const block = code.slice(i, code.indexOf("case 'aktuelles':", i));
     const render = block.indexOf('renderBrowseGrid(LISTINGS)');
     const setzen = block.indexOf('ebSucheKategorieSetzen(data)');
     expect(render, 'renderBrowseGrid muss im browse-Zweig stehen').toBeGreaterThan(-1);
@@ -599,7 +599,7 @@ test.describe('Die Trending-Leiste und der Filter, der stehenblieb', () => {
     const r = await page.evaluate(() => ({
       et: document.getElementById('browseEventType').value,
       kat: document.getElementById('browseCategory').value,
-      chips: document.querySelectorAll('.ai-cat-chip.selected').length,
+      chips: document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle)').length,
       chipLabel: (document.getElementById('browseEventType')
         .parentElement.querySelector('.chip-label') || {}).textContent,
     }));
@@ -644,7 +644,7 @@ test.describe('Die Trending-Leiste und der Filter, der stehenblieb', () => {
       et: document.getElementById('browseEventType').value,
       beschriftung: (document.getElementById('browseCategory')
         .parentElement.querySelector('.chip-label') || {}).textContent,
-      chips: Array.from(document.querySelectorAll('.ai-cat-chip.selected .ai-cat-label'))
+      chips: Array.from(document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle) span:last-child'))
         .map((c) => c.textContent.trim()),
       nores: getComputedStyle(document.getElementById('noResultsContainer')).display,
       text: document.getElementById('noResultsContainer').innerText,
@@ -652,7 +652,9 @@ test.describe('Die Trending-Leiste und der Filter, der stehenblieb', () => {
     expect(r.kat, 'der alte Kategoriefilter steht noch').toBe('');
     expect(r.beschriftung, 'der Chip nennt weiter den geräumten Filter')
       .toBe('Kategorie');
-    expect(r.chips, 'die neue Absicht ist nicht markiert').toEqual(['Location']);
+    // Die sichtbare Leiste der Suche schreibt „Locations" (seit 10.12.2026
+    // wird dort markiert, nicht in der nie gezeigten Startseiten-Auswahl).
+    expect(r.chips, 'die neue Absicht ist nicht markiert').toEqual(['Locations']);
     // Der eigentliche Schaden war die BEGRÜNDUNG: „keine Treffer für
     // DJ & Musik" über einem Chip, der Location sagt.
     expect(r.nores, 'die neue Absicht endet in der leeren Liste').toBe('none');
@@ -669,12 +671,12 @@ test.describe('Die Trending-Leiste und der Filter, der stehenblieb', () => {
       null, { timeout: 15000 });
     await page.evaluate(() => window.navigateTo('browse', 'dj'));
     await page.waitForFunction(
-      () => document.querySelectorAll('.ai-cat-chip.selected').length === 1,
+      () => document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle)').length === 1,
       null, { timeout: 15000 });
     const r = await page.evaluate(() => ({
       et: document.getElementById('browseEventType').value,
       kat: document.getElementById('browseCategory').value,
-      chips: Array.from(document.querySelectorAll('.ai-cat-chip.selected .ai-cat-label'))
+      chips: Array.from(document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle) span:last-child'))
         .map((c) => c.textContent.trim()),
     }));
     // „DJ für die Hochzeit" wäre eine andere, legitime Absicht — aber die
@@ -699,7 +701,7 @@ test.describe('Die Trending-Leiste und der Filter, der stehenblieb', () => {
             document.getElementById('browseEventType').value === '',
       null, { timeout: 15000 });
     const r = await page.evaluate(() => ({
-      chips: document.querySelectorAll('.ai-cat-chip.selected').length,
+      chips: document.querySelectorAll('#page-browse .cat-icon-btn.active:not(.cat-icon-btn-alle)').length,
       chipLabels: Array.from(document.querySelectorAll('#page-browse .chip-label'))
         .map((e) => e.textContent.trim()),
     }));

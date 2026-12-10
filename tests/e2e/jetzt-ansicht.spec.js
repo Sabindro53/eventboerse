@@ -387,14 +387,19 @@ test.describe('Jetzt-Ansicht: fremder Text bleibt Text', () => {
 });
 
 test.describe('Jetzt-Ansicht: der Weg dorthin', () => {
-  test('beide Reiterleisten führen zu „Jetzt"', async ({ page }) => {
-    // Genau hier lag der Radar-Fehler vom 31.08.: der Reiter stand nur in
-    // einer der zwei Leisten, und von „Entdecken" aus war er unerreichbar.
-    const shell = fs.readFileSync(path.join(ROOT, 'app-shell.html'), 'utf8');
-    const leisten = shell.split('feed-tabs').length - 1;
-    expect(leisten, 'die Reiterleisten sind nicht mehr auffindbar').toBeGreaterThan(1);
-    expect((shell.match(/feed-tab-jetzt/g) || []).length,
-      '„Jetzt" fehlt in einer der Leisten').toBeGreaterThanOrEqual(2);
+  test('„Jetzt" ist vom Radar-Reiter aus eine Ansicht', async ({ page }) => {
+    // Bis zum 10.12.2026 stand „Jetzt" als Reiter in zwei Leisten (Feed und
+    // „Entdecken"). Seit der Funktionsliste gibt es eine Leiste mit vier
+    // Reitern; „Jetzt" heisst „Heute los" und ist eine Ansicht des Radars.
+    // Geprüft am Weg, nicht an der Schreibweise: Radar öffnen, die Ansicht
+    // muss in der Unterwahl stehen und dorthin führen.
+    await page.goto('/index.html');
+    await page.waitForFunction(() => typeof window.navigateTo === 'function', null, { timeout: 15000 });
+    await page.evaluate(() => navigateTo('aktuelles', 'radar'));
+    const knopf = page.locator('#feedUnterwahl .feed-unterwahl-knopf[data-feed="jetzt"]');
+    await expect(knopf, '„Heute los" fehlt in der Unterwahl des Radars').toHaveCount(1);
+    await knopf.click();
+    await page.waitForFunction(() => location.pathname.includes('jetzt'), null, { timeout: 10000 });
   });
 
   test('/aktuelles/jetzt zeigt auch wirklich die Jetzt-Ansicht', async ({ page }) => {
@@ -409,9 +414,12 @@ test.describe('Jetzt-Ansicht: der Weg dorthin', () => {
     // einen nicht versteht.
     const liste = await jetztOeffnen(page, bestand([ORT_NAH]));
     expect(await page.evaluate(() => location.pathname)).toContain('jetzt');
-    const aktiv = await page.evaluate(
-      () => !!document.querySelector('#page-aktuelles .feed-tab[data-feed="jetzt"].active'));
-    expect(aktiv, 'der Reiter ist nicht markiert').toBe(true);
+    const aktiv = await page.evaluate(() => ({
+      reiter: !!document.querySelector('#page-aktuelles .feed-tab[data-feed="radar"].active'),
+      ansicht: !!document.querySelector('#feedUnterwahl .feed-unterwahl-knopf[data-feed="jetzt"].active'),
+    }));
+    expect(aktiv.reiter, 'der Radar-Reiter ist nicht markiert').toBe(true);
+    expect(aktiv.ansicht, 'die Ansicht „Heute los" ist nicht markiert').toBe(true);
     // Und darunter steht die Ansicht, nicht irgendein anderer Kanal.
     await expect(liste.locator('.akt-karte-huelle'),
       'der Reiter ist markiert, darunter steht ein anderer Kanal').toHaveCount(1);

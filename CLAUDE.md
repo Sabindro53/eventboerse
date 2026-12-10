@@ -200,7 +200,7 @@ Eine Erkenntnis aus der Recherche wird öffentlich, indem man sie unter `10-Prod
 
 ## Tests (Pflicht vor jedem Merge)
 
-1708 Tests in 120 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
+1709 Tests in 120 Suiten. Was jede Suite sichert: `vault/50-Evolution/Lehren/Pruefhygiene-und-Tests.md`
 (Abschnitt „Test-Landkarte"). Die Zahlen unten misst `kontext.mjs` gegen
 `playwright test --list` — wer eine dieser Suiten ändert, zieht die Zahl nach.
 
@@ -260,7 +260,7 @@ npx playwright test tests/e2e/aktivitaet-weiterleiten.spec.js   # 10 Tests, 9 Mu
 npx playwright test tests/e2e/assistent-stimme.spec.js   # 31 Tests, 20 Mutationen
 npx playwright test tests/e2e/assistent-figur.spec.js   # 23 Tests, 23 Mutationen
 npx playwright test tests/e2e/dienstleister-termine.spec.js   # 13 Tests, 11 Mutationen
-npx playwright test tests/e2e/navigation-rollen.spec.js   # 18 Tests, 14 Mutationen
+npx playwright test tests/e2e/navigation-rollen.spec.js   # 19 Tests, 14 Mutationen
 npx playwright test tests/e2e/profil-arten.spec.js   # 14 Tests, 15 Mutationen
 npx playwright test tests/e2e/einladung.spec.js   # 14 Tests, 14 Mutationen
 

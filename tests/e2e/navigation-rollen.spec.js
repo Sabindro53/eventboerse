@@ -215,3 +215,16 @@ test.describe('Screenreader: Symbole sind keine Namen', () => {
     }
   });
 });
+
+test('„Meine Buchungen" steht im Menü — für Planer und Anbieter', async ({ page }) => {
+  // Die Seite (#420) war bis zum 10.12.2026 nur über eine Liste im
+  // Planungsbereich erreichbar, in keinem Menü.
+  for (const rolle of ['planer', 'anbieter']) {
+    await alsRolle(page, ROLLEN[rolle]);
+    const sichtbar = await page.evaluate(() => {
+      const b = document.getElementById('buchungenMenuBtn');
+      return !!b && !b.hidden && !b.closest('[hidden]') && /navigateTo\('buchungen'\)/.test(b.getAttribute('onclick'));
+    });
+    expect(sichtbar, `Eintrag fehlt für ${rolle}`).toBe(true);
+  }
+});

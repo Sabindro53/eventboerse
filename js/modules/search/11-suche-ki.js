@@ -745,15 +745,13 @@ function ebSucheKategorieSetzen(key) {
   // nur mit einer selbstbewussten Falschaussage obendrauf.
   ebSucheAltfilterLeeren();
   if (ebKategorieBekannt(key)) selectedCategories.add(key);
+  ebSucheKategorieZeigen(selectedCategories.size ? key : '');
   // KEIN try/catch. Hier stand eines, „defensiv" begruendet — es haette den
   // einen Fall verschluckt, auf den es ankommt: scheitert `filterListings()`,
   // steht ein markierter Chip ueber der ungefilterten Liste. Das ist die
   // Schadensart „sieht heil aus und tut nichts", und niemand sucht sie.
-  // Die drei Funktionen und ihre Plaetze stehen in derselben Verkettung bzw.
-  // in `app-shell.html`; fehlt einer, ist die Shell kaputt und der
-  // Smoke-Test (0 Page-Errors je Route) meldet es laut.
-  renderCategoryPicker();
-  renderSelectedTags();
+  // Fehlt `filterListings`, ist die Shell kaputt und der Smoke-Test
+  // (0 Page-Errors je Route) meldet es laut.
   filterListings();
   return selectedCategories.size > 0;
 }
@@ -800,6 +798,22 @@ function ebSucheEventTypSetzen(typ) {
  * schliessen sich zwei Filter aus, und die Seite begründet die leere Liste
  * mit dem falschen von beiden.
  */
+/**
+ * Markiert die Kategorie in der SICHTBAREN Leiste der Suche. Bis zum
+ * 10.12.2026 wurde sie nur in der Auswahl der alten Startseite markiert —
+ * Markup, das nie erschien. Ein Link wie /browse/dj filterte also, ohne dass
+ * die Seite sagte, wonach.
+ */
+function ebSucheKategorieZeigen(key) {
+  document.querySelectorAll('#page-browse .cat-icon-btn').forEach(function(b) {
+    var m = (b.getAttribute('onclick') || '').match(/filterByCategory\(this, '([^']*)'\)/);
+    b.classList.toggle('active', !!m && m[1] === (key || ''));
+  });
+  document.querySelectorAll('.mobile-cat-option').forEach(function(o) {
+    o.classList.toggle('active', o.getAttribute('data-cat') === (key || ''));
+  });
+}
+
 function ebSucheAltfilterLeeren() {
   ['browseCategory', 'browseEventType'].forEach(function(id) {
     var sel = document.getElementById(id);
@@ -810,85 +824,6 @@ function ebSucheAltfilterLeeren() {
 }
 
 let aiDebounce = null;
-
-function renderCategoryPicker() {
-  const list = document.getElementById('aiSuggestionsList');
-  list.innerHTML = AI_CATEGORIES.map(c => `
-    <div class="ai-cat-chip${selectedCategories.has(c.key) ? ' selected' : ''}" onclick="toggleCategory('${c.key}')">
-      <span class="ai-cat-ico material-icons-round" aria-hidden="true">${c.icon}</span>
-      <span class="ai-cat-label">${c.label}</span>
-    </div>
-  `).join('');
-}
-
-function toggleCategory(key) {
-  if (selectedCategories.has(key)) {
-    selectedCategories.delete(key);
-  } else {
-    selectedCategories.add(key);
-  }
-  renderCategoryPicker();
-  renderSelectedTags();
-}
-
-function renderSelectedTags() {
-  const container = document.getElementById('aiSelectedTags');
-  if (!selectedCategories.size) {
-    container.innerHTML = '';
-    return;
-  }
-  container.innerHTML = Array.from(selectedCategories).map(key => {
-    const cat = AI_CATEGORIES.find(c => c.key === key);
-    return `<span class="ai-tag" onclick="toggleCategory('${key}')">
-      ${ebIconHtml(cat.icon)} ${cat.label}
-      <span class="material-icons-round">close</span>
-    </span>`;
-  }).join('');
-}
-
-function initAiSearch() {
-  const input = document.getElementById('heroSearchInput');
-  const box = document.getElementById('aiSuggestions');
-  const field = input.closest('.hero-field-ai');
-
-  input.addEventListener('focus', () => {
-    field.classList.add('focused');
-    renderCategoryPicker();
-    box.classList.add('show');
-  });
-
-  input.addEventListener('input', () => {
-    const val = input.value.trim();
-    clearTimeout(aiDebounce);
-
-    if (!val) {
-      renderCategoryPicker();
-      box.classList.add('show');
-      return;
-    }
-
-    // Keep category picker open so user can select manually
-    renderCategoryPicker();
-    box.classList.add('show');
-  });
-
-  // Close on outside click
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.hero-search')) {
-      box.classList.remove('show');
-      field.classList.remove('focused');
-    }
-  });
-
-  // Enter key → search
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      box.classList.remove('show');
-      field.classList.remove('focused');
-      performSearch();
-    }
-  });
-}
 
 // ========== CUSTOM CALENDAR (WANN) ==========
 var calMonth = new Date().getMonth();
@@ -998,37 +933,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-function performSearch() {
-  navigateTo('browse');
-
-  // Transfer hero values → browse filters
-  const searchVal = document.getElementById('heroSearchInput').value;
-  const eventType = document.getElementById('heroEventType').value;
-  const locationVal = document.getElementById('heroLocation').value;
-
-  if (searchVal) document.getElementById('browseSearch').value = searchVal;
-  if (locationVal) document.getElementById('browseLocation').value = locationVal;
-
-  // If categories selected, set the first one in browse filter (multi handled in filterListings)
-  if (selectedCategories.size) {
-    const browseCat = document.getElementById('browseCategory');
-    if (browseCat) browseCat.value = '';
-  }
-
-  // Map hero event type to browse event type
-  const browseET = document.getElementById('browseEventType');
-  if (eventType && browseET) {
-    browseET.value = EVENT_TYPE_MAP[eventType] || '';
-  }
-
-  filterListings();
-
-  try {
-    renderHeroMarquees();
-  } catch (err) {
-    console.error('Fehler renderHeroMarquees in performSearch', err);
-  }
-}
 
 // ========== BROWSE PAGE ==========
 var EB_BROWSE_START = 9;

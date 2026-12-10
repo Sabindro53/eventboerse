@@ -17908,3 +17908,13 @@ body:not(.eb-angemeldet) .nav-avatar::after {
 /* Der Verlauf von .negotiation-banner hatte keine Dunkelvariante: helle
    Schrift auf hellem Gelb. */
 body.dark-mode .negotiation-banner { background: var(--warn-soft); }
+
+/* Unterwahl unter den Feed-Reitern (10.12.2026): die Ansichten eines
+   Reiters als ruhige Segmentleiste, nicht als weitere Reiter. */
+.feed-unterwahl { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; scrollbar-width: none; }
+.feed-unterwahl::-webkit-scrollbar { display: none; }
+.feed-unterwahl[hidden] { display: none; }
+.feed-unterwahl-knopf { flex: 0 0 auto; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: background var(--transition), color var(--transition), border-color var(--transition); }
+.feed-unterwahl-knopf:hover { border-color: var(--text-light); }
+.feed-unterwahl-knopf.active { background: var(--dark); border-color: var(--dark); color: var(--bg); font-weight: 600; }
+.feed-unterwahl-knopf:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

@@ -334,41 +334,7 @@ function renderHeroMarquees() {
   bottomTracks.forEach(function(track) { startMarquee(track, 35); }); // 35px/s → right-to-left
 }
 
-// ========== EXPLORE PAGE (Instagram-Style) ==========
-function renderExploreGrid(filter) {
-  const grid = document.getElementById('exploreGrid');
-  if (!grid) return;
-  const query = filter || (document.getElementById('exploreSearch')?.value || '').trim().toLowerCase();
-  // Collect all images from all listings
-  let items = [];
-  filterDemos(LISTINGS).forEach(l => {
-    // Main image
-    items.push({ image: l.image, listingId: l.id, title: l.title, provider: l.providerName, price: l.priceLabel, aiTextDisclosure: l.aiTextDisclosure, aiMediaDisclosure: l.aiMediaDisclosure });
-    // Additional images
-    if (l.images) {
-      l.images.slice(1).forEach(img => {
-        items.push({ image: img, listingId: l.id, title: l.title, provider: l.providerName, price: l.priceLabel, aiTextDisclosure: l.aiTextDisclosure, aiMediaDisclosure: l.aiMediaDisclosure });
-      });
-    }
-  });
-  if (query) {
-    items = items.filter(it => it.title.toLowerCase().includes(query) || it.provider.toLowerCase().includes(query));
-  }
-  grid.innerHTML = items.map((it, i) => {
-    const sizeClass = (i % 7 === 0) ? 'explore-item-large' : '';
-    return `<a href="#" class="explore-item ${sizeClass}"${_aiDisclosureAttrs(it)} onclick="navigateTo('detail',${it.listingId});return false;" style="background-image:url('${_escHtml(it.image)}')">
-      <img src="${_escHtml(it.image)}" alt="${_escHtml(it.title)}" loading="lazy" onload="_fitExploreImg(this)" onerror="this.onerror=null;this.src=window.EB_IMG_FALLBACK" />
-      <div class="explore-item-overlay">
-        <span class="explore-item-title">${_escHtml(it.title)}</span>
-        <span class="explore-item-price">${_escHtml(it.price)}</span>
-      </div>
-    </a>`;
-  }).join('');
-}
 
-function filterExploreGrid() {
-  renderExploreGrid();
-}
 
 // ========== AKTUELLES FEED ==========
 function timeAgo(dateStr) {
@@ -501,12 +467,6 @@ function _initGridCards(grid) {
   detectWideBannerCards(grid);
 }
 
-function renderFeaturedGrid() {
-  const grid = document.getElementById('featuredGrid');
-  var visible = getHeroListings();
-  grid.innerHTML = visible.map(renderListingCard).join('');
-  _initGridCards(grid);
-}
 // ========== GRID GALLERY CAROUSEL ==========
 var _gridGalleryIdx = {};
 var _gridGalleryDragged = false; // global flag: was the last interaction a drag?
@@ -717,15 +677,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-function filterCategory(btn, category) {
-  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
-  var visible = getHeroListings();
-  const filtered = category === 'alle' ? visible : visible.filter(l => l.category === category);
-  const grid = document.getElementById('featuredGrid');
-  grid.innerHTML = filtered.map(renderListingCard).join('');
-  _initGridCards(grid);
-}
 
 // Event-type to tag mapping (hero select values → listing tag names)
 const EVENT_TYPE_MAP = {

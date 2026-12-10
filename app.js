@@ -816,13 +816,6 @@ window._fitFeedImg = function(img) {
 
 // Explore-Bild Auto-Fit: gleiche Logik wie Feed. Banner / Hochformat -> contain (volles Bild),
 // normale Fotos behalten "cover". Dahinter liegt das Bild als unscharfer Hintergrund (siehe CSS).
-window._fitExploreImg = function(img) {
-  if (!img || !img.naturalWidth || !img.naturalHeight) return;
-  var ratio = img.naturalWidth / img.naturalHeight;
-  if (ratio > 1.4 || ratio < 0.85) {
-    img.classList.add('explore-item-img-contain');
-  }
-};
 
 /* ============================================================================
  * BILD-UPLOAD — gemeinsames Limit, klare Rückmeldung, Auto-Verkleinerung
@@ -2008,6 +2001,10 @@ function navigateTo(page, data, skipHistory) {
   if (page === 'home') {
     page = 'browse';
   }
+  // „Entdecken" ist seit dem 10.12.2026 Teil des Feeds (Funktionsliste).
+  if (page === 'explore') {
+    page = 'aktuelles';
+  }
 
   // ── Rollen-Weiche: Auftragsboard ist Dienstleister-only ─────────
   // Das Planungs-Board ('board') steht ALLEN offen: Event-Planer planen
@@ -2114,9 +2111,6 @@ function navigateTo(page, data, skipHistory) {
         try { renderHeroMarquees(); } catch (err) { console.error('Fehler renderHeroMarquees in navigateTo(browse)', err); }
         _initCategoryScrollHint();
       });
-      break;
-    case 'explore':
-      pageReady = loadDbListings().then(function() { renderExploreGrid(); });
       break;
     case 'aktuelles':
       // `data` traegt den Feed-Kanal ('radar', 'gesuche', …). Gerendert wird
@@ -2684,41 +2678,7 @@ function renderHeroMarquees() {
   bottomTracks.forEach(function(track) { startMarquee(track, 35); }); // 35px/s → right-to-left
 }
 
-// ========== EXPLORE PAGE (Instagram-Style) ==========
-function renderExploreGrid(filter) {
-  const grid = document.getElementById('exploreGrid');
-  if (!grid) return;
-  const query = filter || (document.getElementById('exploreSearch')?.value || '').trim().toLowerCase();
-  // Collect all images from all listings
-  let items = [];
-  filterDemos(LISTINGS).forEach(l => {
-    // Main image
-    items.push({ image: l.image, listingId: l.id, title: l.title, provider: l.providerName, price: l.priceLabel, aiTextDisclosure: l.aiTextDisclosure, aiMediaDisclosure: l.aiMediaDisclosure });
-    // Additional images
-    if (l.images) {
-      l.images.slice(1).forEach(img => {
-        items.push({ image: img, listingId: l.id, title: l.title, provider: l.providerName, price: l.priceLabel, aiTextDisclosure: l.aiTextDisclosure, aiMediaDisclosure: l.aiMediaDisclosure });
-      });
-    }
-  });
-  if (query) {
-    items = items.filter(it => it.title.toLowerCase().includes(query) || it.provider.toLowerCase().includes(query));
-  }
-  grid.innerHTML = items.map((it, i) => {
-    const sizeClass = (i % 7 === 0) ? 'explore-item-large' : '';
-    return `<a href="#" class="explore-item ${sizeClass}"${_aiDisclosureAttrs(it)} onclick="navigateTo('detail',${it.listingId});return false;" style="background-image:url('${_escHtml(it.image)}')">
-      <img src="${_escHtml(it.image)}" alt="${_escHtml(it.title)}" loading="lazy" onload="_fitExploreImg(this)" onerror="this.onerror=null;this.src=window.EB_IMG_FALLBACK" />
-      <div class="explore-item-overlay">
-        <span class="explore-item-title">${_escHtml(it.title)}</span>
-        <span class="explore-item-price">${_escHtml(it.price)}</span>
-      </div>
-    </a>`;
-  }).join('');
-}
 
-function filterExploreGrid() {
-  renderExploreGrid();
-}
 
 // ========== AKTUELLES FEED ==========
 function timeAgo(dateStr) {
@@ -2851,12 +2811,6 @@ function _initGridCards(grid) {
   detectWideBannerCards(grid);
 }
 
-function renderFeaturedGrid() {
-  const grid = document.getElementById('featuredGrid');
-  var visible = getHeroListings();
-  grid.innerHTML = visible.map(renderListingCard).join('');
-  _initGridCards(grid);
-}
 // ========== GRID GALLERY CAROUSEL ==========
 var _gridGalleryIdx = {};
 var _gridGalleryDragged = false; // global flag: was the last interaction a drag?
@@ -3067,15 +3021,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-function filterCategory(btn, category) {
-  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
-  var visible = getHeroListings();
-  const filtered = category === 'alle' ? visible : visible.filter(l => l.category === category);
-  const grid = document.getElementById('featuredGrid');
-  grid.innerHTML = filtered.map(renderListingCard).join('');
-  _initGridCards(grid);
-}
 
 // Event-type to tag mapping (hero select values → listing tag names)
 const EVENT_TYPE_MAP = {
@@ -3892,15 +3837,13 @@ function ebSucheKategorieSetzen(key) {
   // nur mit einer selbstbewussten Falschaussage obendrauf.
   ebSucheAltfilterLeeren();
   if (ebKategorieBekannt(key)) selectedCategories.add(key);
+  ebSucheKategorieZeigen(selectedCategories.size ? key : '');
   // KEIN try/catch. Hier stand eines, „defensiv" begruendet — es haette den
   // einen Fall verschluckt, auf den es ankommt: scheitert `filterListings()`,
   // steht ein markierter Chip ueber der ungefilterten Liste. Das ist die
   // Schadensart „sieht heil aus und tut nichts", und niemand sucht sie.
-  // Die drei Funktionen und ihre Plaetze stehen in derselben Verkettung bzw.
-  // in `app-shell.html`; fehlt einer, ist die Shell kaputt und der
-  // Smoke-Test (0 Page-Errors je Route) meldet es laut.
-  renderCategoryPicker();
-  renderSelectedTags();
+  // Fehlt `filterListings`, ist die Shell kaputt und der Smoke-Test
+  // (0 Page-Errors je Route) meldet es laut.
   filterListings();
   return selectedCategories.size > 0;
 }
@@ -3947,6 +3890,22 @@ function ebSucheEventTypSetzen(typ) {
  * schliessen sich zwei Filter aus, und die Seite begründet die leere Liste
  * mit dem falschen von beiden.
  */
+/**
+ * Markiert die Kategorie in der SICHTBAREN Leiste der Suche. Bis zum
+ * 10.12.2026 wurde sie nur in der Auswahl der alten Startseite markiert —
+ * Markup, das nie erschien. Ein Link wie /browse/dj filterte also, ohne dass
+ * die Seite sagte, wonach.
+ */
+function ebSucheKategorieZeigen(key) {
+  document.querySelectorAll('#page-browse .cat-icon-btn').forEach(function(b) {
+    var m = (b.getAttribute('onclick') || '').match(/filterByCategory\(this, '([^']*)'\)/);
+    b.classList.toggle('active', !!m && m[1] === (key || ''));
+  });
+  document.querySelectorAll('.mobile-cat-option').forEach(function(o) {
+    o.classList.toggle('active', o.getAttribute('data-cat') === (key || ''));
+  });
+}
+
 function ebSucheAltfilterLeeren() {
   ['browseCategory', 'browseEventType'].forEach(function(id) {
     var sel = document.getElementById(id);
@@ -3957,85 +3916,6 @@ function ebSucheAltfilterLeeren() {
 }
 
 let aiDebounce = null;
-
-function renderCategoryPicker() {
-  const list = document.getElementById('aiSuggestionsList');
-  list.innerHTML = AI_CATEGORIES.map(c => `
-    <div class="ai-cat-chip${selectedCategories.has(c.key) ? ' selected' : ''}" onclick="toggleCategory('${c.key}')">
-      <span class="ai-cat-ico material-icons-round" aria-hidden="true">${c.icon}</span>
-      <span class="ai-cat-label">${c.label}</span>
-    </div>
-  `).join('');
-}
-
-function toggleCategory(key) {
-  if (selectedCategories.has(key)) {
-    selectedCategories.delete(key);
-  } else {
-    selectedCategories.add(key);
-  }
-  renderCategoryPicker();
-  renderSelectedTags();
-}
-
-function renderSelectedTags() {
-  const container = document.getElementById('aiSelectedTags');
-  if (!selectedCategories.size) {
-    container.innerHTML = '';
-    return;
-  }
-  container.innerHTML = Array.from(selectedCategories).map(key => {
-    const cat = AI_CATEGORIES.find(c => c.key === key);
-    return `<span class="ai-tag" onclick="toggleCategory('${key}')">
-      ${ebIconHtml(cat.icon)} ${cat.label}
-      <span class="material-icons-round">close</span>
-    </span>`;
-  }).join('');
-}
-
-function initAiSearch() {
-  const input = document.getElementById('heroSearchInput');
-  const box = document.getElementById('aiSuggestions');
-  const field = input.closest('.hero-field-ai');
-
-  input.addEventListener('focus', () => {
-    field.classList.add('focused');
-    renderCategoryPicker();
-    box.classList.add('show');
-  });
-
-  input.addEventListener('input', () => {
-    const val = input.value.trim();
-    clearTimeout(aiDebounce);
-
-    if (!val) {
-      renderCategoryPicker();
-      box.classList.add('show');
-      return;
-    }
-
-    // Keep category picker open so user can select manually
-    renderCategoryPicker();
-    box.classList.add('show');
-  });
-
-  // Close on outside click
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.hero-search')) {
-      box.classList.remove('show');
-      field.classList.remove('focused');
-    }
-  });
-
-  // Enter key → search
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      box.classList.remove('show');
-      field.classList.remove('focused');
-      performSearch();
-    }
-  });
-}
 
 // ========== CUSTOM CALENDAR (WANN) ==========
 var calMonth = new Date().getMonth();
@@ -4145,37 +4025,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-function performSearch() {
-  navigateTo('browse');
-
-  // Transfer hero values → browse filters
-  const searchVal = document.getElementById('heroSearchInput').value;
-  const eventType = document.getElementById('heroEventType').value;
-  const locationVal = document.getElementById('heroLocation').value;
-
-  if (searchVal) document.getElementById('browseSearch').value = searchVal;
-  if (locationVal) document.getElementById('browseLocation').value = locationVal;
-
-  // If categories selected, set the first one in browse filter (multi handled in filterListings)
-  if (selectedCategories.size) {
-    const browseCat = document.getElementById('browseCategory');
-    if (browseCat) browseCat.value = '';
-  }
-
-  // Map hero event type to browse event type
-  const browseET = document.getElementById('browseEventType');
-  if (eventType && browseET) {
-    browseET.value = EVENT_TYPE_MAP[eventType] || '';
-  }
-
-  filterListings();
-
-  try {
-    renderHeroMarquees();
-  } catch (err) {
-    console.error('Fehler renderHeroMarquees in performSearch', err);
-  }
-}
 
 // ========== BROWSE PAGE ==========
 var EB_BROWSE_START = 9;
@@ -8733,8 +8582,7 @@ function renderFeedJetzt(container) {
   if (_aktZustand === 'kalt' || _aktZustand === 'laedt') {
     container.innerHTML = '<section class="akt-karte-huelle"><p class="akt-laedt">Liste wird geladen …</p></section>';
     ebAktivitaetenLaden(function () {
-      var jetztAktiv = document.querySelector('#page-aktuelles .feed-tab[data-feed="jetzt"].active');
-      if (jetztAktiv) renderFeedJetzt(document.getElementById('feedList'));
+      if (ebFeedKanal() === 'jetzt') renderFeedJetzt(document.getElementById('feedList'));
     });
     return;
   }
@@ -12638,7 +12486,6 @@ document.addEventListener('DOMContentLoaded', function() {
   initDarkMode();
   registerEventboerseServiceWorker();
   setupDragDrop();
-  initAiSearch();
   restoreSession();
   updatePasskeyLoginUi();
   initPasswordFields();
@@ -13769,7 +13616,6 @@ function adminToggleHideDemo() {
     try { renderHeroMarquees(); } catch(e) {}
     try { renderBrowseGrid(LISTINGS); } catch(e) {}
     try { updateHeroStats(); } catch(e) {}
-    try { renderExploreGrid(); } catch(e) {}
     try { if (document.getElementById('feedList')) renderFeed('foryou'); } catch(e) {}
   }).catch(function() {
     showToast('Umschalten fehlgeschlagen', 'error');
@@ -14073,7 +13919,6 @@ function adminToggleDemoUser(userId, makeDemo) {
       loadDbListings().then(function() {
         try { renderHeroMarquees(); } catch(e) {}
         try { renderBrowseGrid(LISTINGS); } catch(e) {}
-        try { renderExploreGrid(); } catch(e) {}
         try { if (document.getElementById('feedList')) renderFeed('foryou'); } catch(e) {}
       });
     }
@@ -15746,7 +15591,6 @@ function applyLogin(context) {
   _loadFavoritesFromStorage();
   loadFavorites().catch(function(){});
   loadDbListings().then(function() {
-    renderFeaturedGrid();
     renderHeroMarquees();
   }).catch(function(){});
   // Update message badge from API
@@ -17878,7 +17722,6 @@ function initFooterLogoAnimation() {
 
 // ========== INIT ==========
 document.addEventListener('DOMContentLoaded', () => {
-  renderFeaturedGrid();
   try {
     renderHeroMarquees();
   } catch (err) {
@@ -26575,9 +26418,7 @@ function _setFeedNearbyUI(state) {
 
 // Aktuell aktiven Feed-Tab neu rendern (Standort-Sortierung greift automatisch).
 function _rerenderCurrentFeed() {
-  var activeTab = document.querySelector('#page-aktuelles .feed-tab.active');
-  var tab = (activeTab && activeTab.dataset.feed) ? activeTab.dataset.feed : 'foryou';
-  renderFeed(tab);
+  renderFeed(ebFeedKanal());
 }
 
 // Standort-Button umschalten: an → Standort abfragen & Feed nach Nähe sortieren.
@@ -27272,14 +27113,47 @@ function sharePost(postId) {
  * steht. Vorher traf `querySelectorAll('.feed-tab')` auch die Leiste auf
  * „Entdecken" — deren „Entdecken"-Reiter verlor dabei still seine Markierung.
  */
+// Vier Reiter, darunter die Ansichten (Funktionsliste, 10.12.2026). Jeder
+// bisherige Kanal bleibt per Link erreichbar (/aktuelles/newest usw.); er
+// markiert seinen Reiter und seine Ansicht.
+var EB_FEED_REITER = {
+  foryou:  [['foryou', 'Empfohlen'], ['newest', 'Neueste'], ['popular', 'Beliebt'], ['events', 'Events']],
+  folge:   [['folge', '']],
+  gesuche: [['gesuche', '']],
+  radar:   [['radar', 'Anbieter'], ['jetzt', 'Heute los']],
+};
+
+// Der gezeigte Kanal (Ansicht), nicht der markierte Reiter: „Neueste"
+// markiert „Für dich". Wer nach dem Nachladen neu zeichnet, fragt hier.
+var _ebFeedKanal = 'foryou';
+function ebFeedKanal() { return _ebFeedKanal; }
+
+function ebFeedReiterVon(kanal) {
+  for (var r in EB_FEED_REITER) {
+    if (EB_FEED_REITER[r].some(function(a) { return a[0] === kanal; })) return r;
+  }
+  return 'foryou';
+}
+
 function feedTabAktivieren(kanal) {
   var feed = kanal || 'foryou';
-  var btn = document.querySelector('#page-aktuelles .feed-tab[data-feed="' + feed + '"]');
-  if (btn && btn.parentNode) {
-    btn.parentNode.querySelectorAll('.feed-tab').forEach(function(t) {
-      t.classList.remove('active');
-    });
-    btn.classList.add('active');
+  if (ebFeedReiterVon(feed) === 'foryou' && !EB_FEED_REITER.foryou.some(function(a) { return a[0] === feed; })) feed = 'foryou';
+  var reiter = ebFeedReiterVon(feed);
+  _ebFeedKanal = feed;
+  document.querySelectorAll('#page-aktuelles .feed-tab').forEach(function(t) {
+    var an = t.dataset.feed === reiter;
+    t.classList.toggle('active', an);
+    t.setAttribute('aria-pressed', an ? 'true' : 'false');
+  });
+  var wahl = document.getElementById('feedUnterwahl');
+  if (wahl) {
+    var ansichten = EB_FEED_REITER[reiter];
+    wahl.hidden = ansichten.length < 2;
+    wahl.innerHTML = ansichten.length < 2 ? '' : ansichten.map(function(a) {
+      var an = a[0] === feed;
+      return '<button type="button" class="feed-unterwahl-knopf' + (an ? ' active' : '') + '" data-feed="' + a[0] +
+        '" aria-pressed="' + (an ? 'true' : 'false') + '" onclick="navigateTo(\'aktuelles\',\'' + a[0] + '\')">' + a[1] + '</button>';
+    }).join('');
   }
   renderFeed(feed);
 }
@@ -27776,10 +27650,7 @@ function _beitragNachVeroeffentlichen(type) {
 
   // Switch to the matching tab so the new post is visible at the top
   var targetTab = (type === 'suche-dienstleister' || type === 'suche-events') ? 'gesuche' : 'foryou';
-  document.querySelectorAll('.feed-tab').forEach(function(t) {
-    t.classList.toggle('active', t.dataset.feed === targetTab);
-  });
-  renderFeed(targetTab);
+  feedTabAktivieren(targetTab);
 
   // Scroll feed list to top so the new post is immediately visible
   var feedList = document.getElementById('feedList');
