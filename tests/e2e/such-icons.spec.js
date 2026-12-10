@@ -172,17 +172,18 @@ test.describe('Eine Zuordnung, nicht drei Listen', () => {
   });
 });
 
-test.describe('Wo ein Icon nicht geht, bleibt das Emoji', () => {
-  test('die Event-Auswahl behält ihre Emojis — <option> erlaubt kein Markup', () => {
-    // Das ist keine Nachlässigkeit, sondern die Grenze der Technik: in einer
-    // nativen Auswahlliste erscheint ein <span> als Text oder gar nicht.
-    // Ein Test, der hier Icons verlangte, erzwänge einen kaputten Zustand.
+test.describe('Wo ein Icon nicht geht, steht nur der Text', () => {
+  test('die Event-Auswahl zeigt die Bezeichnung ohne Emoji — <option> erlaubt kein Icon', () => {
+    // Bis 10.12.2026 blieb hier mit Absicht ein Emoji, weil ein <option>
+    // kein Icon tragen kann. Neben den Material-Icons überall sonst sah das
+    // zusammengewürfelt aus (Bestandsaufnahme „KI-Slop"); die Gruppen
+    // (<optgroup>) ordnen die Liste auch ohne Zeichen.
     const modul = fs.readFileSync(
       path.join(ROOT, 'js', 'modules', 'search', '11-suche-ki.js'), 'utf8');
-    expect(modul, 'die Ausnahme steht ohne Begründung da')
-      .toMatch(/BLEIBT EIN EMOJI[\s\S]{0,400}<option>/);
-    expect(modul, 'die Event-Auswahl rendert kein Zeichen mehr')
-      .toMatch(/ev\.emoji \+ ' ' \+ _escHtml\(ev\.label\)/);
+    expect(modul, 'die Event-Auswahl rendert wieder ein Emoji')
+      .not.toMatch(/ev\.emoji \+ ' ' \+ _escHtml\(ev\.label\)/);
+    expect(modul, 'die Event-Auswahl rendert die Bezeichnung nicht mehr')
+      .toMatch(/_escHtml\(ev\.label\) \+ '<\/option>'/);
   });
 });
 

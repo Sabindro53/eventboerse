@@ -10,7 +10,7 @@
 // Pyrotechnik zu fragen war im Assistenten also unmoeglich, waehrend die
 // Suche daneben einen Chip dafuer anbot.
 var _AI_CATS = AI_CATEGORIES.map(function(c) {
-  return { key: c.key, emoji: c.emoji, label: c.label, icon: c.icon };
+  return { key: c.key, label: c.label, icon: c.icon };
 });
 var _AI_TYPES = [
   [/hochzeit|heirat|braut/i,                                        'wedding',    '💍', 'Hochzeit'],
@@ -52,7 +52,7 @@ function _aiCtxProject() {
 function _aiBoardLayoutHtml(isProvider) {
   var catsHtml = _AI_CATS.map(function(c) {
     return '<button type="button" class="bai-cat" onclick="_aiAskCategory(\'' + c.key + '\')">' +
-      '<span class="bai-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+      '<span class="material-icons-round bai-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
   }).join('');
   return '<div class="board-ai-layout">' +
     '<aside class="bai-side">' +
@@ -188,13 +188,13 @@ function _aiInputSuggest(inputEl) {
   if (val.trim().length < 3) { _aiRenderSuggests(); return; }
   var s = _ebSuggest(val);
   var items = [];
-  if (s.completion) items.push({ text: s.full, emoji: '✨' });
-  s.alternatives.forEach(function(a) { items.push({ text: a.text, emoji: a.emoji }); });
+  if (s.completion) items.push({ text: s.full });
+  s.alternatives.forEach(function(a) { items.push({ text: a.text }); });
   if (!items.length) { _aiRenderSuggests(); return; }
   el.innerHTML = items.slice(0, 4).map(function(it) {
     var safe = String(it.text).replace(/'/g, '\\u0027');
     return '<button type="button" class="bai-chip bai-chip-sug" onclick="_aiAcceptSuggest(\'' + _escHtml(safe) + '\')">' +
-      _escHtml(it.emoji) + ' ' + _escHtml(it.text) + '</button>';
+      _escHtml(it.text) + '</button>';
   }).join('');
 }
 
@@ -682,7 +682,7 @@ function _aiAnswerCategory(catKey) {
     return '<div class="bai-lcard">' +
       (img
         ? '<span class="bai-lcard-img" style="background-image:url(\'' + _escHtml(img) + '\')"></span>'
-        : '<span class="bai-lcard-img bai-lcard-noimg">' + cat.emoji + '</span>') +
+        : '<span class="bai-lcard-img bai-lcard-noimg"><span class="material-icons-round" aria-hidden="true">' + cat.icon + '</span></span>') +
       '<span class="bai-lcard-body"><b>' + _escHtml(l.providerName || l.title || '') + '</b>' +
         '<em>' + [ebBewertungKurzText(l), price ? _escHtml(price) : ''].filter(Boolean).join(' · ') + '</em></span>' +
       '<span class="bai-lcard-acts">' +
@@ -690,7 +690,7 @@ function _aiAnswerCategory(catKey) {
         '<button type="button" class="bai-act primary" onclick="_aiAddListing(' + l.id + ')">+ Board</button>' +
       '</span></div>';
   }).join('');
-  return cat.emoji + ' Hier sind Top-Empfehlungen für <b>' + cat.label + '</b>:' +
+  return 'Hier sind Top-Empfehlungen für <b>' + cat.label + '</b>:' +
     '<div class="bai-lcards">' + cards + '</div>' +
     (sucheKnopf ? '<div class="bai-actions">' + sucheKnopf + '</div>' : '');
 }

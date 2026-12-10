@@ -17867,3 +17867,13 @@ body:not(.eb-angemeldet) .nav-avatar::after {
   .mobile-nav button.active::after { bottom: auto; top: 50%; left: 0; transform: translateY(-50%); width: 3px; height: 20px; }
   .page { padding-left: 88px; }
 }
+
+/* Kategorie-Raster der Kopfzeilen-Suche: `1fr` wuchs auf die Breite
+   des längsten Worts („Pyrotechnik"), die dritte Spalte lief auf dem
+   Handy aus dem Panel. Zwei Spalten unter 480 px, und keine Spalte
+   breiter als ihr Anteil. */
+.nav-ai-cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nav-ai-cat-card { min-width: 0; }
+@media (max-width: 480px) {
+  .nav-ai-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

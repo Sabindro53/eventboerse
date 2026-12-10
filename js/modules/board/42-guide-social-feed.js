@@ -2768,7 +2768,7 @@ function _renderNavAiBody(query) {
     cats.forEach(function(c) {
       var sel = _navAiCatSelection.has(c.key) ? ' selected' : '';
       html += '<button class="nav-ai-cat-card' + sel + '" onclick="toggleNavAiCat(\'' + c.key + '\')">' +
-        '<span class="nav-ai-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+        '<span class="material-icons-round nav-ai-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
     });
     html += '</div>';
 
@@ -2821,7 +2821,7 @@ function _renderNavAiBody(query) {
       matchedCats.forEach(function(c) {
         var sel = _navAiCatSelection.has(c.key) ? ' selected' : '';
         html += '<button class="nav-ai-cat-card' + sel + '" onclick="toggleNavAiCat(\'' + c.key + '\')">' +
-          '<span class="nav-ai-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+          '<span class="material-icons-round nav-ai-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
       });
       html += '</div>';
     }
@@ -3050,8 +3050,8 @@ function _toggleNavCategoryDropdownLegacy(e) {
   var cats = _getNavAiCategories();
   dd.innerHTML = cats.map(function(c) {
     var sel = _navSelectedCategory === c.key ? ' selected' : '';
-    return '<button class="nav-cat-item' + sel + '" onclick="selectNavCategory(\'' + c.key + '\',\'' + c.label + '\',\'' + c.emoji + '\')">' +
-      '<span class="nav-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+    return '<button class="nav-cat-item' + sel + '" onclick="selectNavCategory(\'' + c.key + '\',\'' + c.label + '\')">' +
+      '<span class="material-icons-round nav-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
   }).join('');
   // Position using fixed coords from button rect (escapes overflow:hidden on nav-search)
   var wrap = document.querySelector('.nav-search-segment-wrap');
@@ -3065,7 +3065,7 @@ function _toggleNavCategoryDropdownLegacy(e) {
   dd.classList.add('show');
 }
 
-function selectNavCategory(key, label, emoji) {
+function selectNavCategory(key, label) {
   var dd = document.getElementById('navCatDropdown');
   var valEl = document.getElementById('navCatValue');
   if (_navSelectedCategory === key) {
@@ -3073,7 +3073,7 @@ function selectNavCategory(key, label, emoji) {
     if (valEl) valEl.textContent = 'Kategorie';
   } else {
     _navSelectedCategory = key;
-    if (valEl) valEl.textContent = emoji + ' ' + label;
+    if (valEl) valEl.textContent = label;
   }
   if (dd) dd.classList.remove('show');
   if (typeof selectedCategories !== 'undefined') {
