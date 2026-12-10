@@ -1101,3 +1101,25 @@ function ebEchtesAbzeichen(l) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+// ── AUSGEBLENDETE BEREICHE (Funktionsliste, Entscheidung 10.12.2026) ──
+//
+// Bereiche, die nicht zum Kern „finden und gefunden werden" gehören, sind
+// ausgeblendet, nicht gelöscht: ihre Einstiege tragen data-funktion="…",
+// die Klasse eb-aus-… am <html> blendet sie aus (styles.css). Ein Name
+// weniger in dieser Liste holt den Bereich vollständig zurück. Routen und
+// Code bleiben, alte Links funktionieren weiter.
+var EB_AUSGEBLENDET = ['gruppen', 'figur', 'stimme', 'guide'].filter(function(n) {
+  // Vor dem Laden gesetztes window.EB_FUNKTIONEN_AN holt Bereiche zurück —
+  // für die Tests, die diese Bereiche weiter prüfen (helpers.funktionenAn).
+  var an = window.EB_FUNKTIONEN_AN;
+  return !(Array.isArray(an) && an.indexOf(n) !== -1);
+});
+function ebFunktionAn(name) { return EB_AUSGEBLENDET.indexOf(name) === -1; }
+/** Holt einen Bereich zur Laufzeit zurück (Tests, Betreiber-Konsole). */
+function ebFunktionEinschalten(name) {
+  var i = EB_AUSGEBLENDET.indexOf(name);
+  if (i !== -1) EB_AUSGEBLENDET.splice(i, 1);
+  document.documentElement.classList.remove('eb-aus-' + name);
+}
+EB_AUSGEBLENDET.forEach(function(n) { document.documentElement.classList.add('eb-aus-' + n); });

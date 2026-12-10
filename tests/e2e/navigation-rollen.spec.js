@@ -22,9 +22,13 @@ const ROLLEN = {
 };
 
 /** Die Ziele des Benutzermenüs vor dem 15.10.2026 — festgeschrieben. */
+// Bewusst nicht mehr im Menü (Entscheidung des Inhabers vom 10.12.2026):
+// 'freunde' (Bereich ausgeblendet) und 'business' (Zahlen stehen oben auf
+// „Aufträge", die volle Seite ist von dort verlinkt). Dass beide Routen
+// weiter funktionieren, prüft ausgeblendet.spec.js.
 const BISHERIGE_ZIELE = [
-  'profile', 'messages', 'board', 'freunde', 'create-listing', 'my-listings',
-  'auftraege', 'business', 'notifications', 'favorites', 'settings', 'contact',
+  'profile', 'messages', 'board', 'create-listing', 'my-listings',
+  'auftraege', 'notifications', 'favorites', 'settings', 'contact',
 ];
 
 async function alsRolle(page, rolle, viewport) {

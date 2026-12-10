@@ -215,7 +215,7 @@
              Planer „Mein Event", Dienstleister „Mein Geschäft". Vorher stand hier
              für alle „Inserieren" — für einen Planer die falsche Einladung. -->
         <a href="#" class="nav-link" id="navHauptLink" onclick="ebNavHauptweg(); return false;">Für Dienstleister</a>
-        <button type="button" class="nav-icon-btn journey-friends-nav" onclick="navigateTo('freunde')" title="Freunde & Gruppen" aria-label="Freunde & Gruppen"><span class="material-icons-round">groups</span></button>
+        <button type="button" class="nav-icon-btn journey-friends-nav" data-funktion="gruppen" onclick="navigateTo('freunde')" title="Freunde & Gruppen" aria-label="Freunde & Gruppen"><span class="material-icons-round">groups</span></button>
         <button class="nav-icon-btn" onclick="navigateTo('messages')" title="Nachrichten" aria-label="Nachrichten">
           <span class="material-icons-round">chat_bubble_outline</span>
           <span class="badge" id="msgBadge" style="display:none"></span>
@@ -261,7 +261,8 @@
           <button id="auftraegeMenuBtn" onclick="navigateTo('auftraege')"><span class="material-icons-round" aria-hidden="true">assignment</span> Aufträge</button>
           <button onclick="navigateTo('my-listings')"><span class="material-icons-round" aria-hidden="true">storefront</span> Meine Inserate</button>
           <button onclick="navigateTo('create-listing', 'angebot')"><span class="material-icons-round" aria-hidden="true">add_circle</span> Inserat erstellen</button>
-          <button id="businessMenuBtn" onclick="navigateTo('business')"><span class="material-icons-round" aria-hidden="true">insights</span> Business-Cockpit</button>
+          <!-- Business-Cockpit: kein eigener Eintrag mehr (Entscheidung 10.12.2026).
+               Die Zahlen stehen oben auf „Aufträge", die volle Seite ist von dort verlinkt. -->
         </div>
         <div class="user-menu-gruppe" id="menuEvent" role="group" aria-labelledby="menuEventTitel">
           <p class="user-menu-titel" id="menuEventTitel">Mein Event</p>
@@ -270,7 +271,7 @@
           <button id="gesucheMenuBtn" onclick="navigateTo('my-listings')"><span class="material-icons-round" aria-hidden="true">format_list_bulleted</span> Meine Gesuche</button>
           <button id="buchungenMenuBtn" onclick="navigateTo('buchungen')"><span class="material-icons-round" aria-hidden="true">event_available</span> Meine Buchungen</button>
           <button onclick="navigateTo('favorites')"><span class="material-icons-round" aria-hidden="true">favorite</span> Favoriten</button>
-          <button onclick="navigateTo('freunde')"><span class="material-icons-round" aria-hidden="true">groups</span> Freunde &amp; Gruppen</button>
+          <button data-funktion="gruppen" onclick="navigateTo('freunde')"><span class="material-icons-round" aria-hidden="true">groups</span> Freunde &amp; Gruppen</button>
         </div>
         <div class="user-menu-gruppe" id="menuKonto" role="group" aria-labelledby="menuKontoTitel">
           <p class="user-menu-titel" id="menuKontoTitel">Konto</p>
@@ -356,13 +357,13 @@
   <div class="eb-qa-bot" id="qaBot">
     <section class="eb-qa-panel" id="qaPanel" aria-label="Eventbörse Assistent" hidden>
       <div class="eb-qa-head">
-        <div class="eb-qa-head-avatar" aria-hidden="true">
+        <div class="eb-qa-head-avatar" data-funktion="figur" aria-hidden="true">
           <img class="eb-qa-figur" data-assistent-figur alt="" width="42" height="63" decoding="async" />
         </div>
         <div>
           <strong>Eventbörse Assistent</strong>
         </div>
-        <button type="button" class="eb-qa-close" id="qaFigurWechseln" onclick="ebAssistentFigurWahlOeffnen()" aria-label="Assistenten-Figur wechseln" aria-controls="qaFigurWahl">
+        <button type="button" class="eb-qa-close" id="qaFigurWechseln" data-funktion="figur" onclick="ebAssistentFigurWahlOeffnen()" aria-label="Assistenten-Figur wechseln" aria-controls="qaFigurWahl">
           <span class="material-icons-round" aria-hidden="true">face</span>
         </button>
         <button type="button" class="eb-qa-close" onclick="closeQaBot()" aria-label="QA-Support schließen">
@@ -392,9 +393,10 @@
       </form>
     </section>
     <button type="button" class="eb-qa-launcher" id="qaLauncher" onclick="toggleQaBot()" aria-expanded="false" aria-controls="qaPanel" title="Event-Assistent" aria-label="Event-Assistent öffnen">
-      <span class="eb-qa-launcher-icon" aria-hidden="true">
+      <span class="eb-qa-launcher-icon" data-funktion="figur" aria-hidden="true">
         <img class="eb-qa-figur" data-assistent-figur alt="" width="64" height="96" decoding="async" />
       </span>
+      <span class="eb-qa-launcher-symbol" aria-hidden="true"><span class="material-icons-round">auto_awesome</span></span>
     </button>
   </div>
 
@@ -445,7 +447,7 @@
             <div class="feed-header">
               <h2 class="feed-title">Aktuelles</h2>
               <div class="feed-header-actions">
-                <button type="button" class="btn-outline journey-feed-friends" onclick="startGroupPlanning()"><span class="material-icons-round">group_add</span> Mit Freunden planen</button>
+                <button type="button" class="btn-outline journey-feed-friends" data-funktion="gruppen" onclick="startGroupPlanning()"><span class="material-icons-round">group_add</span> Mit Freunden planen</button>
                 <button type="button" class="feed-location-badge" id="feedLocationBadge" onclick="toggleFeedNearby()" aria-pressed="false" title="Feed nach deinem Standort sortieren">
                   <span class="material-icons-round">location_on</span>
                   <span id="feedLocationText">In deiner Nähe</span>
@@ -476,7 +478,7 @@
             </div>
             <!-- Sidebar -->
             <aside class="feed-sidebar">
-              <div class="feed-sidebar-card journey-next">
+              <div class="feed-sidebar-card journey-next" data-funktion="gruppen">
                 <span class="material-icons-round">celebration</span><h4>Aus einer Idee wird ein Event</h4>
                 <p>Ideen sammeln, Freunde einladen und gemeinsam planen.</p>
                 <button type="button" class="btn-primary" onclick="startGroupPlanning()">Gemeinsamen Plan starten</button>

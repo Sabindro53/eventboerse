@@ -216,12 +216,12 @@ var QA_TOPICS = [
     icon: 'insights',
     triggers: ['business', 'cockpit', 'umsatz', 'einnahmen', 'statistik', 'steuer', 'steuern', 'pdf', 'rechnung', 'rechnungen', 'auftrag'],
     replies: [
-      'Im Business-Cockpit siehst du Auftragsvolumen, Auszahlungen, offene Aufträge und Rechnungs-PDFs. Dort pflegst du auch Kleinunternehmerstatus, Steuersatz und Rechnungspräfix.',
+      'Oben auf der Seite „Aufträge" siehst du Auftragsvolumen, Auszahlungen, offene Aufträge und Rechnungs-PDFs. Dort pflegst du auch Kleinunternehmerstatus, Steuersatz und Rechnungspräfix.',
       'Deine Plattformbuchungen werden im Business-Cockpit zu Umsatz, Pipeline und PDF-Abrechnungen zusammengeführt. Steuerangaben kannst du direkt dort speichern.'
     ],
     actions: [
-      { label: 'Business-Cockpit', icon: 'insights', kind: 'page', target: 'business' },
       { label: 'Aufträge', icon: 'assignment', kind: 'page', target: 'auftraege' },
+      { label: 'Steuern & Rechnungen', icon: 'insights', kind: 'page', target: 'business' },
       { label: 'Auszahlungen', icon: 'account_balance', kind: 'page', target: 'settings' }
     ]
   },

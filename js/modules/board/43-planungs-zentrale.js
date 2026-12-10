@@ -122,7 +122,7 @@ function renderPlanningHome(container, isProvider) {
     '</section><div class="planning-section-title"><h2>Deine Projekte</h2><button type="button" class="btn-outline" data-planning-action="assistant"><span class="material-icons-round">auto_awesome</span> Assistent</button></div>' +
     (cards ? '<div class="planning-project-grid">' + cards + '</div>' : '<div class="planning-empty"><h3>Hier beginnt dein nächstes Event</h3><p>' +
       (currentUser ? 'Starte oben mit einer Idee. Leistungen, Aufgaben und Kosten bleiben in deinem Projekt zusammen.' : 'Melde dich an, um deine Planung zu speichern und gemeinsam weiterzuplanen.') + '</p></div>') +
-    '<div class="planning-connections"><button type="button" class="btn-outline" data-planning-action="groups">Freunde & gemeinsame Pläne</button>' +
+    '<div class="planning-connections"><button type="button" class="btn-outline" data-funktion="gruppen" data-planning-action="groups">Freunde & gemeinsame Pläne</button>' +
     '<button type="button" class="btn-outline" data-planning-action="discover">Inspiration in der Nähe</button></div></div>' +
     (isProvider ? _renderAuftragsboardSectionHtml({ state: 'loading', jobs: [] }) : '');
   if (isProvider) _loadBoardAuftragsboard();

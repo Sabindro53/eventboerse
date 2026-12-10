@@ -14,6 +14,10 @@ function _rvPrice(job) {
   if (typeof raw === 'number') return isFinite(raw) ? raw : 0;
   var cleaned = String(raw).replace(/[^0-9,.-]/g, '');
   if (cleaned.indexOf(',') !== -1) cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+  // „1.200 €" ist im Deutschen 1200, nicht 1,2 — bis zum 10.12.2026 zählte
+  // das Cockpit so einen Preis als 1,20 €. Punkte in Dreiergruppen ohne
+  // Komma sind Tausendertrenner.
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(cleaned)) cleaned = cleaned.replace(/\./g, '');
   return Number(cleaned) || 0;
 }
 function _rvStatus(job) {
@@ -51,13 +55,8 @@ function _renderBusinessCockpitData(jobs, offline) {
   var root = document.getElementById('businessCockpit');
   if (!root) return;
   _businessJobs = jobs || [];
-  var booked = _businessJobs.reduce(function(sum,j){ return sum + _rvPrice(j); }, 0);
-  var paid = _businessJobs.reduce(function(sum,j){
-    return sum + (_cardHasConfirmedPayment(j && j.card) ? _rvPrice(j) : 0);
-  }, 0);
-  var open = _businessJobs.filter(function(j){ return _rvStatus(j) !== 'abgeschlossen'; }).length;
-  var fee = paid * EB_PLATFORM_FEE_RATE;
-  var paidOut = Math.max(0, paid - fee);
+  var z = _rvKennzahlen(_businessJobs);
+  var booked = z.booked, open = z.open, fee = z.fee, paidOut = z.paidOut;
 
   var header = '<div class="release-hero"><div><span class="release-kicker">DIENSTLEISTER-ZENTRALE</span><h1>Dein Business auf einen Blick</h1><p>Aufträge, Einnahmen, Steuern, Rechnungen und Profilmedien – an einem Ort.</p></div>' +
     '<div class="release-hero-actions"><button class="btn-outline" onclick="navigateTo(\'profile\')"><span class="material-icons-round">visibility</span> Profilvorschau</button><button class="btn-primary" onclick="navigateTo(\'create-listing\')"><span class="material-icons-round">add_circle</span> Inserat erstellen</button></div></div>';
@@ -72,6 +71,38 @@ function _renderBusinessCockpitData(jobs, offline) {
     '<section class="release-panel business-invoices"><div class="release-panel-head"><div><span class="release-kicker">DOKUMENTE</span><h2>Rechnungen &amp; Aufträge</h2></div><span class="release-note">PDF-Belege sind eine Abrechnungsübersicht, keine Steuerberatung.</span></div>' + _businessInvoiceTable(_businessJobs) + '</section>' +
     '<section class="release-panel media-studio"><div class="release-panel-head"><div><span class="release-kicker">SMART MEDIA STUDIO · BETA</span><h2>Einzigartige Profil- und Inseratsmotive</h2></div><span class="release-beta">Accountgebunden</span></div>' + _mediaStudioHtml() + '</section>';
   _drawBusinessMediaPreview();
+}
+
+/** Eine Rechnung für Cockpit und Aufträge-Seite — zwei Fassungen würden driften. */
+function _rvKennzahlen(jobs) {
+  jobs = jobs || [];
+  var booked = jobs.reduce(function(sum,j){ return sum + _rvPrice(j); }, 0);
+  var paid = jobs.reduce(function(sum,j){
+    return sum + (_cardHasConfirmedPayment(j && j.card) ? _rvPrice(j) : 0);
+  }, 0);
+  var fee = paid * EB_PLATFORM_FEE_RATE;
+  return {
+    booked: booked, paid: paid, fee: fee, paidOut: Math.max(0, paid - fee),
+    open: jobs.filter(function(j){ return _rvStatus(j) !== 'abgeschlossen'; }).length,
+  };
+}
+
+/**
+ * Kennzahlen oben auf „Aufträge" (Entscheidung 10.12.2026: das
+ * Business-Cockpit hat keinen eigenen Menüeintrag mehr). Die volle Seite
+ * mit Verlauf, Steuerprofil, PDF und Media Studio bleibt, verlinkt von hier.
+ */
+function ebAuftraegeKennzahlenHtml(jobs) {
+  var z = _rvKennzahlen(jobs);
+  return '<section class="auftraege-kennzahlen" aria-label="Kennzahlen">' +
+    '<div class="business-kpis">' +
+      _businessKpi('payments', _rvMoney(z.booked), 'Auftragsvolumen', (jobs || []).length + ' Aufträge') +
+      _businessKpi('account_balance_wallet', _rvMoney(z.paidOut), 'Auszahlung nach Provision', 'vor individuellen Steuern') +
+      _businessKpi('pending_actions', String(z.open), 'Offene Aufträge', 'noch nicht abgeschlossen') +
+    '</div>' +
+    '<button type="button" class="btn-outline auftraege-kennzahlen-mehr" onclick="navigateTo(\'business\')">' +
+      '<span class="material-icons-round" aria-hidden="true">insights</span> Umsatz, Steuern &amp; Rechnungen</button>' +
+  '</section>';
 }
 
 function _businessKpi(icon, value, label, hint) {

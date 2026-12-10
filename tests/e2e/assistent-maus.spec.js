@@ -1,5 +1,9 @@
 const { test, expect } = require('@playwright/test');
-const { openApp, warteAufAppBereit, expectNoPageErrors } = require('./helpers');
+const { openApp, warteAufAppBereit, expectNoPageErrors, funktionenAn } = require('./helpers');
+
+// Bereich ist seit 10.12.2026 ausgeblendet (EB_AUSGEBLENDET); geprüft wird
+// er weiter, eingeschaltet.
+test.beforeEach(async ({ page }) => { await funktionenAn(page, ['figur']); });
 
 const BILD = '#qaLauncher img[data-assistent-figur]';
 const transform = (page) => page.locator(BILD).evaluate((img) => img.style.transform);

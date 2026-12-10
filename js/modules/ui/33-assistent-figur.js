@@ -100,6 +100,8 @@ function ebAssistentFigurWahlSchliessen(spaeter) {
 
 /** Von openQaBot() gerufen: beim ersten Öffnen ohne Wahl die Auswahl zeigen. */
 function ebAssistentFigurBeimOeffnen() {
+  // Figur ausgeblendet (EB_AUSGEBLENDET, core/00-basis.js): nicht fragen.
+  if (!ebFunktionAn('figur')) return;
   ebAssistentFigur();
   if (!_ebFigurGefragt) ebAssistentFigurWahlOeffnen();
 }

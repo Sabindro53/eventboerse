@@ -93,6 +93,16 @@ async function warteAufAppBereit(page, timeout = 20000) {
   }, null, { timeout });
 }
 
+/**
+ * Holt ausgeblendete Bereiche (EB_AUSGEBLENDET, core/00-basis.js) für diese
+ * Seite zurück, auch über ein Neuladen hinweg. Ausgeblendet heißt nicht
+ * kaputt: ihre Tests laufen weiter, mit eingeschaltetem Bereich.
+ */
+async function funktionenAn(page, namen) {
+  await page.addInitScript((n) => { window.EB_FUNKTIONEN_AN = n; }, namen);
+}
+
 module.exports = {
   openApp, spaNavigate, activePageId, runSearch, expectNoPageErrors, warteAufAppBereit,
+  funktionenAn,
 };

@@ -13,7 +13,7 @@ tags: [layer/L5, domain/evolution, share/internal]
 
 Diese Zeilen sind der Ist-Stand; der Ensemble-Kontext liest genau diesen Abschnitt.
 
-- **Playwright-Suite: 1709 Tests in 120 Suiten**, blockierendes Gate in `pr-check.yml`
+- **Playwright-Suite: 1717 Tests in 121 Suiten**, blockierendes Gate in `pr-check.yml`
   (Pflicht-Kontexte: PR-Validierung **und** E2E-Testsuite). Läuft ohne Netzzugang.
 - **16 Tore** (`npm run gate`) grün; `kontext.mjs` misst die Zahlen in `CLAUDE.md`.
 - **Live-Stand-Tor bewährt:** Deploy vergleicht den ausgelieferten `eb-stand` mit dem

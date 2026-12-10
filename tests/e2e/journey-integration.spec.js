@@ -1,5 +1,9 @@
 const {test,expect}=require('@playwright/test');
-const {openApp,warteAufAppBereit}=require('./helpers');
+const {openApp,warteAufAppBereit,funktionenAn}=require('./helpers');
+
+// Bereich ist seit 10.12.2026 ausgeblendet (EB_AUSGEBLENDET); geprüft wird
+// er weiter, eingeschaltet.
+test.beforeEach(async ({ page }) => { await funktionenAn(page, ['gruppen']); });
 const person={id:1,name:'Anna',handle:'anna',photoUrl:''};
 const friend={id:2,name:'Ben',handle:'ben',photoUrl:''};
 async function socialApp(page){
