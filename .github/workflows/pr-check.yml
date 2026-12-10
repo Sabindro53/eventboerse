@@ -285,6 +285,12 @@ jobs:
       - name: Icon-Schrift deckt alle benutzten Symbole
         run: node scripts/icons.mjs --check | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # styles.css trug 281 Farbwerte und 106 Schriftgroessen -- jede neue
+      # Komponente brachte ihre eigenen mit. Die Sperre laesst den Bestand
+      # nur noch schrumpfen: ein neuer Wert macht den PR rot.
+      - name: Design-Sperre (keine neuen Farben, Groessen, !important)
+        run: node scripts/design-sperre.mjs --check | tee -a "$GITHUB_STEP_SUMMARY"
+
       # CLAUDE.md ist das erste, was jede Sitzung liest. Eine falsche Zahl
       # dort kostet mehr als keine, weil sie Vertrauen geniesst — am 22.08.
       # waren vier Angaben veraltet, darunter eine "bekannte Schwaeche", die
