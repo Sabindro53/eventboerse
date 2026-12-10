@@ -2196,7 +2196,7 @@ function showNoResultsWithAlternatives(search, category, eventType, location) {
             <button class="listing-fav" aria-label="Zu Favoriten hinzufügen" aria-pressed="false" onclick="event.stopPropagation(); toggleFavorite(${l.id}, this)">
               <span class="material-icons-round">favorite_border</span>
             </button>
-            ${l.badge ? `<span class="listing-badge">${_escHtml(l.badge)}</span>` : ''}
+            ${ebEchtesAbzeichen(l) ? `<span class="listing-badge">${_escHtml(ebEchtesAbzeichen(l))}</span>` : ''}
           </div>
           <div class="listing-card-body">
             <div class="listing-card-top">

@@ -6220,7 +6220,9 @@ function eb_listings_update( WP_REST_Request $request ) {
     $text_fields = array(
         'title' => 'title', 'category' => 'category', 'category_label' => 'categoryLabel',
         'description' => 'description', 'price_label' => 'priceLabel', 'price_model' => 'priceModel',
-        'location' => 'location', 'region' => 'region', 'badge' => 'badge',
+        'location' => 'location', 'region' => 'region',
+        // 'badge' nicht mehr: ein Anbieter konnte sich „Verifiziert" selbst
+        // geben. Abzeichen vergibt nur die Plattform (10.12.2026).
         'stadtteil' => 'stadtteil',
         'time_from' => 'timeFrom', 'time_to' => 'timeTo',
     );
