@@ -154,6 +154,21 @@ html.dark-early body {
      --danger ist die FLAECHE und der Rand, --danger-text ist die Schrift. */
   --warn-text: #b45309;
   --danger-text: #c62828;
+  /* Statusfarben (10.12.2026): je Rolle drei Werte — FLAECHE/Rand/Icon,
+     SCHRIFT (>= 4,5:1 auf Weiss und auf der zarten Flaeche), zarte FLAECHE.
+     Fehler = --danger*, Erfolg = --success*, Warnung = --warn*. */
+  --success: #16a34a;
+  --success-text: #2e7d32;
+  --success-soft: #e8f5e9;
+  --warn: #f59e0b;
+  --warn-soft: #fff3e0;
+  --danger-soft: #ffebee;
+  /* Schrift AUF einer gefuellten Statusflaeche. Gelb traegt dunkle
+     Schrift (Weiss auf #f59e0b misst 2,1:1); im Dunkelmodus sind alle
+     Flaechen hell und tragen deshalb dunkle Schrift. */
+  --on-danger: #ffffff;
+  --on-success: #ffffff;
+  --on-warn: #1f1300;
   --dark: #222222;
   --text: #484848;
   --text-light: #717171;
@@ -332,10 +347,10 @@ img { display: block; max-width: 100%; height: auto; -webkit-object-fit: cover; 
 }
 .btn-accept { background: var(--accent); color: #ffffff; }
 .btn-accept:hover { background: #008f82; }
-.btn-counter { background: #ff9800; color: #ffffff; }
-.btn-counter:hover { background: #e68600; }
-.btn-decline { background: #ff3b30; color: #ffffff; }
-.btn-decline:hover { background: #e0342a; }
+.btn-counter { background: var(--warn); color: var(--on-warn); }
+.btn-counter:hover { background: var(--warn); }
+.btn-decline { background: var(--danger); color: var(--on-danger); }
+.btn-decline:hover { background: var(--danger); }
 
 /* ======== NAVIGATION ======== */
 #navbar {
@@ -3091,9 +3106,9 @@ body.dark-mode .ai-sug-chip:hover { background: rgba(255,56,92,0.15); }
 }
 .board-status-badge .material-icons-round { font-size: 14px; }
 .board-status-badge.bsb-geplant       { background: #3b82f6; }
-.board-status-badge.bsb-kontaktiert   { background: #f59e0b; }
+.board-status-badge.bsb-kontaktiert   { background: var(--warn); color: var(--on-warn); }
 .board-status-badge.bsb-angebot       { background: #8b5cf6; }
-.board-status-badge.bsb-gebucht       { background: #16a34a; }
+.board-status-badge.bsb-gebucht       { background: var(--success-text); color: var(--on-success); }
 .board-status-badge.bsb-abgeschlossen { background: #64748b; }
 .board-status-badge.bsb-erfuellt      { background: var(--primary); }
 .board-status-badge.bsb-bezahlt       { background: var(--accent); }
@@ -3998,7 +4013,7 @@ body.dark-mode .ai-sug-chip:hover { background: rgba(255,56,92,0.15); }
   margin-bottom: 16px;
 }
 .alternatives-section h3 .material-icons-round {
-  color: #f59e0b;
+  color: var(--warn-text);
   font-size: 22px;
 }
 .alternatives-section .listing-grid {
@@ -4250,7 +4265,7 @@ body.dark-mode .detail-gallery-arrow:hover { background: rgba(55,55,55,0.98); }
   box-shadow: 0 2px 10px rgba(0,0,0,0.35);
   transition: background .2s, transform .1s;
 }
-.detail-gallery-admin-del:hover { background: #dc2626; }
+.detail-gallery-admin-del:hover { background: var(--danger); }
 .detail-gallery-admin-del:active { transform: scale(0.96); }
 .detail-gallery-admin-del .material-icons-round { font-size: 18px; }
 .detail-gallery-counter {
@@ -5191,7 +5206,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
   background: rgba(220,38,38,0.9);
   color: #ffffff;
 }
-.prov-portfolio-remove:hover { background: #dc2626; transform: scale(1.1); }
+.prov-portfolio-remove:hover { background: var(--danger); transform: scale(1.1); }
 .prov-portfolio-remove .material-icons-round { font-size: 18px; }
 .prov-portfolio-crop {
   top: 6px;
@@ -5228,7 +5243,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
   opacity: 1; /* für Admins immer sichtbar (Auffindbarkeit) */
   transition: all var(--transition);
 }
-.prov-portfolio-mod-del:hover { background: #dc2626; transform: scale(1.1); }
+.prov-portfolio-mod-del:hover { background: var(--danger); transform: scale(1.1); }
 .prov-portfolio-mod-del .material-icons-round { font-size: 18px; }
 
 /* Admin-Lösch-Button im Provider-Lightbox */
@@ -5252,7 +5267,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
   box-shadow: 0 4px 14px rgba(0,0,0,0.35);
   transition: all var(--transition);
 }
-.plb-admin-delete:hover { background: #dc2626; }
+.plb-admin-delete:hover { background: var(--danger); }
 .plb-admin-delete:active { transform: translateX(-50%) scale(0.96); }
 .plb-admin-delete .material-icons-round { font-size: 18px; }
 
@@ -5532,7 +5547,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
   border: 2px solid var(--bg);
   background: #bbbbbb;
 }
-.chat-item-dot.online { background: #2ecc71; }
+.chat-item-dot.online { background: var(--success); }
 .chat-item-info { flex: 1; overflow: hidden; }
 .chat-item-info strong { display: block; font-size: 14px; color: var(--dark); }
 .chat-item-info p {
@@ -5599,7 +5614,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
   background: var(--text-light);
 }
 .chat-status.online { color: var(--accent); }
-.chat-status.online::before { background: #2ecc71; }
+.chat-status.online::before { background: var(--success); }
 .chat-status.offline { color: var(--text-light); }
 .chat-status.offline::before { background: #bbbbbb; }
 .chat-header-actions { margin-left: auto; display: flex; gap: 6px; }
@@ -5615,7 +5630,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
 /* Negotiation Banner */
 .negotiation-banner {
   background: linear-gradient(135deg, #fff3e0 0%, #ffecb3 100%);
-  border-bottom: 1px solid #ffd54f;
+  border-bottom: 1px solid var(--warn);
   padding: 14px 20px;
   display: flex;
   align-items: center;
@@ -5627,7 +5642,7 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
 .neg-status {
   display: flex; align-items: center; gap: 12px;
 }
-.neg-status .material-icons-round { font-size: 28px; color: #ff9800; }
+.neg-status .material-icons-round { font-size: 28px; color: var(--warn-text); }
 .neg-info strong { font-size: 14px; color: var(--dark); }
 .neg-info p { font-size: 13px; color: var(--text-light); margin: 0; }
 .neg-actions { display: flex; gap: 8px; }
@@ -5683,8 +5698,8 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
 }
 .msg-offer {
   align-self: center;
-  background: #fff3e0;
-  border: 1px solid #ffd54f;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
   border-radius: var(--radius-md);
   padding: 16px 24px;
   text-align: center;
@@ -5693,9 +5708,9 @@ body.dark-mode .leaflet-control-zoom a:hover { background: #2a2a2a !important; }
 .msg-offer .offer-amount { font-size: 26px; font-weight: 800; color: var(--dark); }
 .msg-offer .offer-label { font-size: 13px; color: var(--text-light); margin-bottom: 4px; }
 .msg-offer .offer-status { font-size: 13px; font-weight: 600; margin-top: 8px; }
-.msg-offer .offer-status.pending { color: #ff9800; }
+.msg-offer .offer-status.pending { color: var(--warn-text); }
 .msg-offer .offer-status.accepted { color: var(--accent); }
-.msg-offer .offer-status.declined { color: #ff3b30; }
+.msg-offer .offer-status.declined { color: var(--danger-text); }
 .offer-revoke-btn { margin-top: 10px; font-size: 12px; padding: 6px 14px; border-radius: var(--radius-sm); }
 
 .offer-mine { align-self: flex-end; }
@@ -5907,10 +5922,10 @@ body.dark-mode .cbc.cbc-cancelled { border-color: #555555 !important; background
 }
 .cbc-btn-primary:hover { filter: brightness(1.1); }
 .cbc-btn-accept {
-  background: #e8f5e9;
-  color: #2e7d32;
+  background: var(--success-soft);
+  color: var(--success-text);
 }
-.cbc-btn-accept:hover { background: #c8e6c9; }
+.cbc-btn-accept:hover { background: var(--success-soft); }
 
 .cbc-status {
   display: flex;
@@ -6354,8 +6369,8 @@ body.dark-mode .cbc.cbc-cancelled { border-color: #555555 !important; background
   border-radius: 20px;
 }
 .status-active { background: var(--accent-light); color: var(--accent); }
-.status-pending { background: #fff3e0; color: #ff9800; }
-.status-completed { background: #e8f5e9; color: #4caf50; }
+.status-pending { background: var(--warn-soft); color: var(--warn); }
+.status-completed { background: var(--success-soft); color: var(--success); }
 
 /* ======== SETTINGS ======== */
 .settings-title {
@@ -6506,10 +6521,10 @@ body.dark-mode .cbc.cbc-cancelled { border-color: #555555 !important; background
   border-radius: 12px;
   border: 1px solid rgba(220, 53, 69, 0.24);
   background: rgba(220, 53, 69, 0.08);
-  color: #8a1f2d;
+  color: var(--danger-text);
 }
 .stripe-connect-inline-error .material-icons-round {
-  color: #dc3545;
+  color: var(--danger-text);
   font-size: 22px;
 }
 .stripe-connect-inline-error strong {
@@ -6551,7 +6566,7 @@ body.dark-mode .cbc.cbc-cancelled { border-color: #555555 !important; background
   padding: 10px 20px; font-size: 14px; border-radius: var(--radius-sm);
   cursor: pointer; transition: all var(--transition);
 }
-.settings-danger-btn:hover { background: #ffebee !important; }
+.settings-danger-btn:hover { background: var(--danger-soft) !important; }
 /* Ohne diese Zeile faerbt der Hover im Dunkelmodus eine HELLE Flaeche unter
    hellroten Text — dieselbe Falle wie die feste Flaeche bei create-payout. */
 body.dark-mode .settings-danger-btn:hover { background: rgba(255,107,107,.12) !important; }
@@ -6698,11 +6713,11 @@ body.dark-mode .settings-danger-btn:hover { background: rgba(255,107,107,.12) !i
 }
 .create-payout-notice.is-active {
   border-color: rgba(0, 166, 153, 0.22);
-  background: #eefaf7;
+  background: var(--success-soft);
 }
 .create-payout-notice.is-warning {
   border-color: rgba(245, 158, 11, 0.3);
-  background: #fff8e8;
+  background: var(--warn-soft);
 }
 .create-payout-notice-inner {
   display: grid;
@@ -6747,8 +6762,8 @@ body.dark-mode .settings-danger-btn:hover { background: rgba(255,107,107,.12) !i
    Entfernen aller drei macht die Suite rot. Wer die erste löscht, weil die
    beiden anderen ja dastehen, holt den Befund zurück. */
 body.dark-mode .create-payout-notice { background: var(--bg-alt); }
-body.dark-mode .create-payout-notice.is-active { background: #10231f; }
-body.dark-mode .create-payout-notice.is-warning { background: #2a1f10; }
+body.dark-mode .create-payout-notice.is-active { background: var(--success-soft); }
+body.dark-mode .create-payout-notice.is-warning { background: var(--warn-soft); }
 .create-payout-title {
   font-weight: 800;
   font-size: 15px;
@@ -7618,9 +7633,9 @@ body.dark-mode .stripe-onboarding-steps > div {
   transition: width 0.3s ease, background 0.3s ease;
   width: 0;
 }
-.pw-bar-fill.pw-weak   { background: #e53935; }
-.pw-bar-fill.pw-fair    { background: #fb8c00; }
-.pw-bar-fill.pw-good    { background: #43a047; }
+.pw-bar-fill.pw-weak   { background: var(--danger); }
+.pw-bar-fill.pw-fair    { background: var(--warn); }
+.pw-bar-fill.pw-good    { background: var(--success); }
 .pw-bar-fill.pw-strong  { background: #00897b; }
 .pw-label {
   font-size: 12px;
@@ -7634,11 +7649,11 @@ body.dark-mode .stripe-onboarding-steps > div {
 .form-group.has-error select,
 .form-group.has-error textarea,
 .has-error .password-wrapper input {
-  border-color: #e53935;
+  border-color: var(--danger);
 }
 .form-group.has-error input:focus,
 .has-error .password-wrapper input:focus {
-  border-color: #e53935;
+  border-color: var(--danger);
   box-shadow: 0 0 0 3px rgba(229, 57, 53, 0.12);
 }
 .field-error {
@@ -7649,7 +7664,7 @@ body.dark-mode .stripe-onboarding-steps > div {
   line-height: 1.3;
 }
 .check-label.has-error {
-  color: #e53935;
+  color: var(--danger-text);
 }
 
 /* ---- Button Loading ---- */
@@ -7684,7 +7699,7 @@ body.dark-mode .stripe-onboarding-steps > div {
   margin: 10px 0 2px;
 }
 .passkey-note.is-disabled {
-  color: #b45309;
+  color: var(--warn-text);
 }
 .passkey-setup-copy {
   display: flex;
@@ -7719,8 +7734,8 @@ body.dark-mode .stripe-onboarding-steps > div {
 .forgot-success {
   text-align: center;
   font-size: 14px;
-  color: #43a047;
-  background: #e8f5e9;
+  color: var(--success-text);
+  background: var(--success-soft);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   margin-bottom: 12px;
@@ -7783,9 +7798,9 @@ body.dark-mode .stripe-onboarding-steps > div {
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: #fff3e0;
-  border: 1px solid #ffd54f;
-  color: #e65100;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  color: var(--warn-text);
   padding: 14px 24px;
   border-radius: var(--radius-md);
   display: flex; align-items: center; gap: 12px;
@@ -7803,7 +7818,7 @@ body.dark-mode .stripe-onboarding-steps > div {
 .comm-warning p { font-size: 13px; flex: 1; margin: 0; }
 .comm-warning button {
   flex-shrink: 0;
-  color: #e65100;
+  color: var(--warn-text);
   width: 28px; height: 28px;
   display: flex; align-items: center; justify-content: center;
 }
@@ -8751,7 +8766,7 @@ html { scrollbar-color: var(--primary) transparent; }
 }
 .btn-danger-outline {
   color: var(--danger-text) !important;
-  border-color: #fed7d7 !important;
+  border-color: var(--danger-soft) !important;
 }
 .btn-danger-outline:hover {
   background: #fef2f5 !important;
@@ -9388,7 +9403,7 @@ body.dark-mode .admin-tag-suggestion:hover {
   border-color: var(--danger-text) !important;
 }
 .admin-delete-btn:hover {
-  background: #fbe9e7 !important;
+  background: var(--danger-soft) !important;
 }
 body.dark-mode .admin-delete-btn:hover { background: rgba(255,107,107,.12) !important; }
 .admin-delete-btn .material-icons-round {
@@ -9396,18 +9411,18 @@ body.dark-mode .admin-delete-btn:hover { background: rgba(255,107,107,.12) !impo
   vertical-align: middle;
 }
 .admin-deactivate-btn {
-  color: #f57c00 !important;
-  border-color: #f57c00 !important;
+  color: var(--warn-text) !important;
+  border-color: var(--warn) !important;
 }
 .admin-deactivate-btn:hover {
-  background: #fff3e0 !important;
+  background: var(--warn-soft) !important;
 }
 .admin-activate-btn {
-  color: #2e7d32 !important;
-  border-color: #2e7d32 !important;
+  color: var(--success-text) !important;
+  border-color: var(--success-text) !important;
 }
 .admin-activate-btn:hover {
-  background: #e8f5e9 !important;
+  background: var(--success-soft) !important;
 }
 .admin-promote-btn {
   color: var(--primary) !important;
@@ -9417,11 +9432,11 @@ body.dark-mode .admin-delete-btn:hover { background: rgba(255,107,107,.12) !impo
   background: var(--primary-light) !important;
 }
 .admin-revoke-btn {
-  color: #f57c00 !important;
-  border-color: #f57c00 !important;
+  color: var(--warn-text) !important;
+  border-color: var(--warn) !important;
 }
 .admin-revoke-btn:hover {
-  background: #fff3e0 !important;
+  background: var(--warn-soft) !important;
 }
 .admin-promote-btn .material-icons-round,
 .admin-revoke-btn .material-icons-round,
@@ -9431,19 +9446,19 @@ body.dark-mode .admin-delete-btn:hover { background: rgba(255,107,107,.12) !impo
   vertical-align: middle;
 }
 .admin-role-badge.admin-role-deactivated {
-  background: #fbe9e7;
-  color: #e53935;
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 .admin-role-badge.admin-role-demo {
-  background: #fff3e0;
-  color: #ef6c00;
+  background: var(--warn-soft);
+  color: var(--warn-text);
 }
 .admin-user-card.is-deactivated {
   opacity: 0.6;
-  border-left: 3px solid #e53935;
+  border-left: 3px solid var(--danger);
 }
 .admin-user-card.is-demo {
-  border-left: 3px solid #ef6c00;
+  border-left: 3px solid var(--warn);
 }
 .admin-makedemo-btn .material-icons-round,
 .admin-undemo-btn .material-icons-round {
@@ -9588,6 +9603,15 @@ body.dark-mode {
   --warn-text: #f0a93b;
   --danger-text: #ff6b6b;
   --danger: #ff6b6b;
+  --success: #66bb6a;
+  --success-text: #81c784;
+  --success-soft: #10231f;
+  --warn: #f0a93b;
+  --warn-soft: #2a1f10;
+  --danger-soft: #2a1414;
+  --on-danger: #1a0505;
+  --on-success: #06210b;
+  --on-warn: #1f1300;
   --danger-glow: rgba(255, 107, 107, .45);
   /* Auf #121212 trägt das originale Gold 10,5:1 — im Dunkelmodus bleibt es. */
   --star-text: #ffb400;
@@ -9726,14 +9750,14 @@ body.dark-mode .msg-offer,
 body.dark-mode .offer-msg,
 body.dark-mode .offer-msg-sent,
 body.dark-mode .offer-msg-received {
-  background: #2a1f10;
-  border-color: #5c4a20;
+  background: var(--warn-soft);
+  border-color: var(--warn-soft);
 }
-body.dark-mode .msg-offer .offer-amount { color: #f5e6cc; }
-body.dark-mode .msg-offer .offer-label { color: #bba57a; }
-body.dark-mode .msg-offer .offer-status.pending { color: #ffb74d; }
+body.dark-mode .msg-offer .offer-amount { color: var(--warn-text); }
+body.dark-mode .msg-offer .offer-label { color: var(--warn-text); }
+body.dark-mode .msg-offer .offer-status.pending { color: var(--warn-text); }
 body.dark-mode .msg-offer .offer-status.accepted { color: #4db6ac; }
-body.dark-mode .msg-offer .offer-status.declined { color: #ef5350; }
+body.dark-mode .msg-offer .offer-status.declined { color: var(--danger-text); }
 body.dark-mode .cbc {
   background: #1e1e1e;
   border-color: #333333;
@@ -9754,7 +9778,7 @@ body.dark-mode .cbc-msg {
   color: #cccccc;
 }
 body.dark-mode .cbc-btn-primary { background: #00897b; }
-body.dark-mode .cbc-btn-accept { background: #1b3a1b; color: #81c784; }
+body.dark-mode .cbc-btn-accept { background: var(--success-soft); color: var(--success-text); }
 body.dark-mode .cbc-status { color: #4db6ac; }
 
 /* Settings */
@@ -9823,9 +9847,9 @@ body.dark-mode .toast-icon {
 
 /* Communication warning */
 body.dark-mode .comm-warning {
-  background: #2a1f10;
-  border-color: #5c4a20;
-  color: #ffb74d;
+  background: var(--warn-soft);
+  border-color: var(--warn-soft);
+  color: var(--warn-text);
 }
 
 /* How it works */
@@ -10016,12 +10040,12 @@ body.dark-mode .btn-accept:hover {
 }
 
 body.dark-mode .btn-counter {
-  background: #ff9800;
-  color: #ffffff;
+  background: var(--warn);
+  color: var(--on-warn);
   box-shadow: 0 2px 8px rgba(255,149,0,0.25);
 }
 body.dark-mode .btn-counter:hover {
-  background: #e68600;
+  background: var(--warn);
 }
 
 body.dark-mode .btn-sm {
@@ -10342,9 +10366,9 @@ body.dark-mode .legal-page .legal-pre { background: #1e1e1e; border-color: var(-
   transform: scale(1);
 }
 .bpc-delete-btn:hover {
-  background: #ff4d4f;
-  color: #ffffff;
-  border-color: #ff4d4f;
+  background: var(--danger);
+  color: var(--on-danger);
+  border-color: var(--danger);
 }
 body.dark-mode .bpc-delete-btn {
   background: rgba(40, 40, 40, 0.9);
@@ -10352,9 +10376,9 @@ body.dark-mode .bpc-delete-btn {
   color: #cccccc;
 }
 body.dark-mode .bpc-delete-btn:hover {
-  background: #e53935;
-  border-color: #e53935;
-  color: #ffffff;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
 }
 @media (max-width: 768px) {
   .bpc-delete-btn {
@@ -10378,7 +10402,7 @@ body.dark-mode .bpc-delete-btn:hover {
 }
 .bpp-stage.filled { background: var(--primary); }
 .bpp-stage.filled.stage-geplant       { background: #999999; }
-.bpp-stage.filled.stage-kontaktiert   { background: #ff9800; }
+.bpp-stage.filled.stage-kontaktiert   { background: var(--warn); }
 .bpp-stage.filled.stage-angebot       { background: #ab47bc; }
 .bpp-stage.filled.stage-bestaetigt    { background: var(--primary); }
 .bpp-stage.filled.stage-abgeschlossen { background: var(--accent); }
@@ -10478,9 +10502,9 @@ body.dark-mode .bpc-delete-btn:hover {
   border: 1px solid var(--border-light);
 }
 .board-section-stat .material-icons-round { font-size: 14px; }
-.board-section-stat.pending { background: rgba(255,152,0,0.12); color: #b26500; border-color: rgba(255,152,0,0.25); }
+.board-section-stat.pending { background: rgba(255,152,0,0.12); color: var(--warn-text); border-color: rgba(255,152,0,0.25); }
 .board-section-stat.open    { background: rgba(0,166,153,0.12); color: #007a70; border-color: rgba(0,166,153,0.25); }
-.board-section-stat.done    { background: rgba(102,187,106,0.12); color: #2e7d32; border-color: rgba(102,187,106,0.25); }
+.board-section-stat.done    { background: rgba(102,187,106,0.12); color: var(--success-text); border-color: rgba(102,187,106,0.25); }
 .board-section-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -10677,16 +10701,16 @@ body.dark-mode .board-section-hint { background: rgba(255,255,255,0.04); }
   padding: 6px 8px;
   border-radius: 8px;
 }
-.board-auftrag-payout .material-icons-round { font-size: 14px; color: #66bb6a; }
-.board-auftrag-payout strong { color: #2e7d32; }
+.board-auftrag-payout .material-icons-round { font-size: 14px; color: var(--success-text); }
+.board-auftrag-payout strong { color: var(--success-text); }
 .board-auftrag-btn {
   width: 100%;
   justify-content: center;
   margin-top: 4px;
 }
 .board-auftrag-btn--accept {
-  background: #66bb6a !important;
-  border-color: #66bb6a !important;
+  background: var(--success) !important;
+  border-color: var(--success) !important;
 }
 .board-auftrag-status {
   padding: 8px 10px;
@@ -10703,11 +10727,11 @@ body.dark-mode .board-section-hint { background: rgba(255,255,255,0.04); }
 .board-auftrag-status .material-icons-round { font-size: 15px; }
 .board-auftrag-status--waiting {
   background: rgba(255,152,0,0.12);
-  color: #b26500;
+  color: var(--warn-text);
 }
 .board-auftrag-status--done {
   background: rgba(102,187,106,0.12);
-  color: #2e7d32;
+  color: var(--success-text);
 }
 
 @media (max-width: 768px) {
@@ -10800,7 +10824,7 @@ body.dark-mode .board-section-hint { background: rgba(255,255,255,0.04); }
 .bpc-instant-badge {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 11px; font-weight: 700; letter-spacing: 0.4px;
-  color: #ff9800;
+  color: var(--warn-text);
   background: rgba(255,152,0,0.12);
   border: 1px solid rgba(255,152,0,0.3);
   border-radius: 20px;
@@ -10916,7 +10940,7 @@ body.dark-mode .bpc-edit-btn:hover { background: var(--primary); border-color: v
   background: rgba(22,163,74,0.08);
   border-color: rgba(22,163,74,0.35);
 }
-.bguide-current-hint.bguide-all-done .material-icons-round { color: #16a34a; }
+.bguide-current-hint.bguide-all-done .material-icons-round { color: var(--success-text); }
 .bguide-list {
   list-style: none;
   margin: 0; padding: 0;
@@ -10955,7 +10979,7 @@ body.dark-mode .bpc-edit-btn:hover { background: var(--primary); border-color: v
   color: var(--text-light);
 }
 .bguide-state-icon { font-size: 20px; color: var(--text-light); }
-.bguide-step.done .bguide-state-icon { color: #16a34a; }
+.bguide-step.done .bguide-state-icon { color: var(--success-text); }
 .bguide-step.current .bguide-state-icon { color: var(--primary, var(--primary)); }
 .bguide-step.done .bguide-text {
   text-decoration: line-through;
@@ -10976,9 +11000,9 @@ body.dark-mode .bpc-edit-btn:hover { background: var(--primary); border-color: v
 }
 .bguide-stage .material-icons-round { font-size: 13px; }
 .bguide-stage.bsb-geplant       { background: #3b82f6; }
-.bguide-stage.bsb-kontaktiert   { background: #f59e0b; }
+.bguide-stage.bsb-kontaktiert   { background: var(--warn); }
 .bguide-stage.bsb-angebot       { background: #8b5cf6; }
-.bguide-stage.bsb-gebucht       { background: #16a34a; }
+.bguide-stage.bsb-gebucht       { background: var(--success-text); color: var(--on-success); }
 .bguide-stage.bsb-abgeschlossen { background: #64748b; }
 .bguide-stage.bsb-erfuellt      { background: var(--primary); }
 .bguide-stage.bsb-bezahlt       { background: var(--accent); }
@@ -11021,10 +11045,10 @@ body.dark-mode .bpc-edit-btn:hover { background: var(--primary); border-color: v
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #dc2626;
+  color: var(--danger-text);
   font-weight: 800;
 }
-.bguide-budget-warn .material-icons-round { font-size: 16px; color: #dc2626; }
+.bguide-budget-warn .material-icons-round { font-size: 16px; color: var(--danger-text); }
 .bguide-budget-bar-wrap {
   height: 6px;
   margin-top: 8px;
@@ -11035,10 +11059,10 @@ body.dark-mode .bpc-edit-btn:hover { background: var(--primary); border-color: v
 .bguide-budget-bar {
   height: 100%;
   border-radius: 6px;
-  background: #16a34a;
+  background: var(--success-text);
   transition: width .35s ease;
 }
-.bguide-budget.over .bguide-budget-bar { background: #dc2626; }
+.bguide-budget.over .bguide-budget-bar { background: var(--danger); }
 
 /* Termin-Empfehlung pro Step */
 .bguide-deadline {
@@ -11059,9 +11083,9 @@ body.dark-mode .bpc-edit-btn:hover { background: var(--primary); border-color: v
 .bguide-deadline.overdue {
   background: rgba(220,38,38,0.1);
   border-color: rgba(220,38,38,0.4);
-  color: #dc2626;
+  color: var(--danger-text);
 }
-.bguide-step.overdue .bguide-text { color: #dc2626; }
+.bguide-step.overdue .bguide-text { color: var(--danger-text); }
 
 /* Chat-Header: Board-Status neben dem Namen */
 #chatBoardStatus { margin-left: 8px; display: inline-flex; vertical-align: middle; }
@@ -11170,7 +11194,7 @@ body.dark-mode .bcl-add-form input { background: #1e1e1e; border-color: #2a2a2a;
   flex-shrink: 0;
 }
 .dot-geplant      { background: #999999; }
-.dot-kontaktiert  { background: #ff9800; }
+.dot-kontaktiert  { background: var(--warn); }
 .dot-angebot      { background: #ab47bc; }
 .dot-bestaetigt   { background: var(--primary); }
 .dot-abgeschlossen{ background: var(--accent); }
@@ -11256,7 +11280,7 @@ body.dark-mode .bcl-add-form input { background: #1e1e1e; border-color: #2a2a2a;
 }
 .kc-actions button .material-icons-round { font-size: 14px; }
 .kc-actions button:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-.kc-actions .kc-del:hover { background: #f44336; border-color: #f44336; }
+.kc-actions .kc-del:hover { background: var(--danger); border-color: var(--danger); }
 
 /* Kanban card stage badges */
 .kc-waiting {
@@ -11268,7 +11292,7 @@ body.dark-mode .bcl-add-form input { background: #1e1e1e; border-color: #2a2a2a;
   border-radius: 20px;
   background: rgba(255,152,0,0.14);
   border: 1px solid rgba(255,152,0,0.35);
-  color: #ffa726;
+  color: var(--warn-text);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -11282,9 +11306,9 @@ body.dark-mode .bcl-add-form input { background: #1e1e1e; border-color: #2a2a2a;
   margin: 8px 12px 2px;
   padding: 7px 12px;
   border-radius: 20px;
-  background: linear-gradient(135deg, #43a047, #66bb6a);
+  background: linear-gradient(135deg, var(--success), var(--success-text));
   border: none;
-  color: #ffffff;
+  color: var(--on-success);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -11297,7 +11321,7 @@ body.dark-mode .bcl-add-form input { background: #1e1e1e; border-color: #2a2a2a;
 /* Flow confirm badge for angebot stage */
 .flow-confirm-badge.angebot {
   background: rgba(102,187,106,0.18);
-  color: #66bb6a;
+  color: var(--success-text);
   border: 1px solid rgba(102,187,106,0.4);
 }
 
@@ -11305,7 +11329,7 @@ body.dark-mode .bcl-add-form input { background: #1e1e1e; border-color: #2a2a2a;
 .cbc-btn-reject {
   background: rgba(255,82,82,0.12);
   border: 1px solid rgba(255,82,82,0.35);
-  color: #ff4d4f;
+  color: var(--danger-text);
 }
 .cbc-btn-reject:hover { background: rgba(255,82,82,0.22); }
 
@@ -11747,7 +11771,7 @@ body.has-pseudo-fullscreen { overflow: hidden; }
 }
 .flow-confirm-badge.pending {
   background: rgba(255,152,0,0.18);
-  color: #ffb04a;
+  color: var(--warn-text);
   border: 1px solid rgba(255,152,0,0.3);
 }
 .flow-confirm-badge .material-icons-round { font-size: 11px; }
@@ -11834,7 +11858,7 @@ body.has-pseudo-fullscreen { overflow: hidden; }
   color: var(--text-light);
   cursor: pointer;
 }
-.eb-zeit-weg:hover { color: #f44336; border-color: #f44336; }
+.eb-zeit-weg:hover { color: var(--danger-text); border-color: var(--danger-text); }
 .eb-zeit-weg .material-icons-round { font-size: 16px; }
 .eb-zeit-plus {
   display: inline-flex;
@@ -11864,7 +11888,7 @@ body.has-pseudo-fullscreen { overflow: hidden; }
   gap: 6px;
   margin: 8px 0 0;
   padding: 8px 10px;
-  border: 1px solid #f59e0b;
+  border: 1px solid var(--warn);
   border-radius: 8px;
   background: rgba(245, 158, 11, .08);
   color: var(--text);
@@ -11880,10 +11904,10 @@ body.has-pseudo-fullscreen { overflow: hidden; }
   font-family: 'Material Icons Round';
   font-size: 16px;
   line-height: 1.2;
-  color: #f59e0b;
+  color: var(--warn-text);
   flex-shrink: 0;
 }
-.flow-prov-time.hat-konflikt { color: #f59e0b; }
+.flow-prov-time.hat-konflikt { color: var(--warn-text); }
 .flow-prov-time-warn { font-size: 12px !important; margin-left: 3px; vertical-align: -2px; }
 /* Der Zähler auf der Flow-Karte: „+2" hinter der ersten Zeit. */
 .flow-prov-time-mehr {
@@ -12508,7 +12532,7 @@ body.dark-mode .eb-tp-time::-webkit-calendar-picker-indicator { filter: invert(1
 }
 .flow-prov-btn:hover { background: rgba(255,255,255,0.15); color: #ffffff; }
 .flow-prov-btn.flow-prov-del { font-size: 10px; gap: 2px; }
-.flow-prov-btn.flow-prov-del:hover { background: rgba(244,67,54,0.2); color: #f44336; }
+.flow-prov-btn.flow-prov-del:hover { background: rgba(244,67,54,0.2); color: var(--danger-text); }
 .flow-prov-btn.flow-prov-move { font-size: 10px; gap: 2px; }
 .flow-prov-btn.flow-prov-move:hover { background: rgba(66,165,245,0.22); color: #42a5f5; }
 .flow-prov-btn .material-icons-round { font-size: 14px; }
@@ -12669,8 +12693,8 @@ textarea.sa-input { resize: vertical; }
 }
 .sa-chip-disabled { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .sa-chip span { flex-direction: column; align-items: flex-start; }
-.sa-avail { display: block; font-size: 10px; font-weight: 600; color: #66bb6a; margin-top: 1px; }
-.sa-unavail { display: block; font-size: 10px; font-weight: 600; color: #f44336; margin-top: 1px; }
+.sa-avail { display: block; font-size: 10px; font-weight: 600; color: var(--success-text); margin-top: 1px; }
+.sa-unavail { display: block; font-size: 10px; font-weight: 600; color: var(--danger-text); margin-top: 1px; }
 .sa-chip input:checked + span .sa-avail { color: rgba(255,255,255,0.8); }
 .sa-chip input:checked + span .sa-unavail { color: rgba(255,255,255,0.6); }
 .sa-confirm-check { margin-top: 4px; }
@@ -14087,7 +14111,7 @@ body.dark-mode .search-badge-offer { background: rgba(0,166,153,0.12); }
   transition: color 0.15s, background 0.15s;
   flex-shrink: 0;
 }
-.pec-delete:hover { color: #f44336; background: rgba(244,67,54,0.08); }
+.pec-delete:hover { color: var(--danger-text); background: rgba(244,67,54,0.08); }
 .pec-delete .material-icons-round { font-size: 16px; }
 
 /* Dark mode for profile additions */
@@ -14216,7 +14240,7 @@ body.dark-mode .stripe-modal-close:hover { background: rgba(255,255,255,0.08); c
 .stripe-error {
   margin-top: 12px;
   background: rgba(220, 53, 69, 0.08);
-  color: #c62828;
+  color: var(--danger-text);
   padding: 11px 13px;
   border-radius: 10px;
   font-size: 13px;
@@ -14225,7 +14249,7 @@ body.dark-mode .stripe-modal-close:hover { background: rgba(255,255,255,0.08); c
 }
 body.dark-mode .stripe-error {
   background: rgba(220, 53, 69, 0.12);
-  color: #f48a8a;
+  color: var(--danger-text);
   border-color: rgba(220,53,69,0.3);
 }
 .stripe-payout-blocked {
@@ -14236,29 +14260,29 @@ body.dark-mode .stripe-error {
   border: 1px solid rgba(245, 158, 11, 0.35);
   background: rgba(255, 248, 232, 0.95);
   border-radius: 12px;
-  color: #5f3b00;
+  color: var(--warn-text);
   font-size: 13px;
   line-height: 1.5;
 }
 body.dark-mode .stripe-payout-blocked {
   background: rgba(120, 75, 0, 0.18);
   border-color: rgba(245, 158, 11, 0.3);
-  color: #fbbf24;
+  color: var(--warn-text);
 }
 .stripe-payout-blocked .material-icons-round {
-  color: #b45309;
+  color: var(--warn-text);
   font-size: 22px;
   flex: 0 0 auto;
   margin-top: 1px;
 }
-body.dark-mode .stripe-payout-blocked .material-icons-round { color: #f59e0b; }
+body.dark-mode .stripe-payout-blocked .material-icons-round { color: var(--warn-text); }
 .stripe-payout-blocked strong {
   display: block;
-  color: #2f1f00;
+  color: var(--warn-text);
   margin-bottom: 3px;
   font-size: 13px;
 }
-body.dark-mode .stripe-payout-blocked strong { color: #ffd97d; }
+body.dark-mode .stripe-payout-blocked strong { color: var(--warn-text); }
 /* Admin-Bypass-Button */
 .stripe-admin-test-btn {
   display: flex; align-items: center; gap: 8px; width: 100%;
@@ -14267,7 +14291,7 @@ body.dark-mode .stripe-payout-blocked strong { color: #ffd97d; }
   border-radius: 10px;
   border: 1.5px dashed rgba(220,53,69,0.45);
   background: rgba(220, 53, 69, 0.06);
-  color: #c62828;
+  color: var(--danger-text);
   font-size: 13px; font-weight: 600;
   cursor: pointer;
   transition: background .15s, border-color .15s;
@@ -14282,12 +14306,12 @@ body.dark-mode .stripe-payout-blocked strong { color: #ffd97d; }
 body.dark-mode .stripe-admin-test-btn {
   border-color: rgba(248, 113, 113, 0.45);
   background: rgba(220, 53, 69, 0.09);
-  color: #f87171;
+  color: var(--danger-text);
 }
 .stripe-admin-badge {
   display: inline-block;
-  background: #dc2626;
-  color: #ffffff;
+  background: var(--danger);
+  color: var(--on-danger);
   font-size: 10px; font-weight: 800;
   letter-spacing: .4px;
   padding: 1px 6px;
@@ -14448,10 +14472,10 @@ body.dark-mode .chat-menu { background: #1e1e1e; border-color: #333333; }
 }
 .chat-menu button:hover { background: var(--bg-alt); }
 .chat-menu button .material-icons-round { font-size: 20px; color: var(--text-light); }
-.chat-menu button.chat-menu-warn   { color: #b35c00; }
-.chat-menu button.chat-menu-warn .material-icons-round { color: #b35c00; }
-.chat-menu button.chat-menu-danger { color: #cf2e2e; }
-.chat-menu button.chat-menu-danger .material-icons-round { color: #cf2e2e; }
+.chat-menu button.chat-menu-warn   { color: var(--warn-text); }
+.chat-menu button.chat-menu-warn .material-icons-round { color: var(--warn-text); }
+.chat-menu button.chat-menu-danger { color: var(--danger-text); }
+.chat-menu button.chat-menu-danger .material-icons-round { color: var(--danger-text); }
 .chat-menu[hidden] { display: none; }
 
 /* Block-Banner unter der Nachrichtenliste */
@@ -14462,15 +14486,15 @@ body.dark-mode .chat-menu { background: #1e1e1e; border-color: #333333; }
   padding: 14px 20px;
   background: rgba(207, 46, 46, 0.08);
   border-top: 1px solid rgba(207, 46, 46, 0.25);
-  color: #cf2e2e;
+  color: var(--danger-text);
   font-size: 14px;
   flex-wrap: wrap;
 }
-.chat-block-banner .material-icons-round { color: #cf2e2e; }
+.chat-block-banner .material-icons-round { color: var(--danger-text); }
 .chat-block-unbtn {
   margin-left: auto;
-  background: #cf2e2e;
-  color: #ffffff;
+  background: var(--danger);
+  color: var(--on-danger);
   border: 0;
   padding: 8px 14px;
   border-radius: 8px;
@@ -14478,7 +14502,7 @@ body.dark-mode .chat-menu { background: #1e1e1e; border-color: #333333; }
   font-weight: 600;
   font-size: 13px;
 }
-.chat-block-unbtn:hover { background: #b52626; }
+.chat-block-unbtn:hover { background: var(--danger); }
 
 /* Sidebar-Flags (Pin/Mute/Block) neben Namen */
 .chat-item-flag {
@@ -14546,8 +14570,8 @@ body.dark-mode .chat-item-ctx-menu { background: #1e1e1e; border-color: #333333;
 }
 .chat-item-ctx-menu button:hover { background: var(--bg-alt); }
 .chat-item-ctx-menu button .material-icons-round { font-size: 20px; color: var(--text-light); }
-.chat-item-ctx-menu button.chat-menu-warn   { color: #b35c00; }
-.chat-item-ctx-menu button.chat-menu-danger { color: #cf2e2e; }
+.chat-item-ctx-menu button.chat-menu-warn   { color: var(--warn-text); }
+.chat-item-ctx-menu button.chat-menu-danger { color: var(--danger-text); }
 
 /* Suchtreffer-Highlight */
 .msg-search-hit {
@@ -14557,7 +14581,7 @@ body.dark-mode .chat-item-ctx-menu { background: #1e1e1e; border-color: #333333;
 }
 @keyframes msgSearchPulse {
   0%,100% { outline-color: var(--accent); }
-  50%     { outline-color: #ffd54f; }
+  50%     { outline-color: var(--warn); }
 }
 
 /* Inline „Chat löschen"-Button in der Sidebar */
@@ -14571,7 +14595,7 @@ body.dark-mode .chat-item-ctx-menu { background: #1e1e1e; border-color: #333333;
   border: 0;
   border-radius: 50%;
   background: rgba(207, 46, 46, 0.12);
-  color: #cf2e2e;
+  color: var(--danger-text);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -14590,8 +14614,8 @@ body.dark-mode .chat-item-ctx-menu { background: #1e1e1e; border-color: #333333;
   transform: translateY(-50%) scale(1);
 }
 .chat-item-delete:hover {
-  background: #cf2e2e;
-  color: #ffffff;
+  background: var(--danger);
+  color: var(--on-danger);
 }
 /* Auf Touch-Geräten (kein Hover) immer sichtbar */
 @media (hover: none) {
@@ -14769,7 +14793,7 @@ body.dark-mode .admin-hide-demo-box .admin-toggle-info p { color: rgba(255,255,2
   margin: 10px 0 0; font-size: 12px; color: var(--text-light);
   display: flex; align-items: center; gap: 6px;
 }
-.instant-book-section .ib-note .material-icons-round { font-size: 14px; color: #2e7d32; }
+.instant-book-section .ib-note .material-icons-round { font-size: 14px; color: var(--success-text); }
 
 @media (max-width: 480px) {
   .instant-book-section .ib-slots { grid-template-columns: repeat(3, 1fr); }
@@ -14950,7 +14974,7 @@ body.dark-mode .storno-zustand { background: rgba(255,255,255,.08); }
 /* Vier Zustaende, vier Farben — „abgelaufen" ist bewusst WARNEND und nicht
    rot: die Frist ist verstrichen, entschieden ist damit nichts. */
 .storno-zustand.storno-offen      { background: rgba(0,166,153,.14); color: #007a70; }
-.storno-zustand.storno-abgelaufen { background: rgba(255,153,0,.16); color: #a35c00; }
+.storno-zustand.storno-abgelaufen { background: rgba(255,153,0,.16); color: var(--warn-text); }
 .storno-zustand.storno-angenommen { background: rgba(0,166,153,.2);  color: #00584f; }
 .storno-zustand.storno-abgelehnt  { background: rgba(255,56,92,.13); color: #c2185b; }
 /* Gemeinsam ist alles ausser der Farbe. Sie steht je einmal unten —
@@ -15112,7 +15136,7 @@ body.dark-mode .storno-zustand { background: rgba(255,255,255,.08); }
   color: var(--dark);
   margin-bottom: 10px;
 }
-.bcl-sug-header .material-icons-round { color: #f5a623; font-size: 20px; }
+.bcl-sug-header .material-icons-round { color: var(--warn-text); font-size: 20px; }
 .bcl-sug-hint {
   font-weight: 400;
   color: var(--text-light);
@@ -15925,7 +15949,7 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
 .ebsc-bubble.left { background: rgba(255,255,255,0.1); color: #f7f7f7; align-self: flex-start; border-bottom-left-radius: 4px; }
 .ebsc-bubble.right { background: var(--primary); color: #ffffff; align-self: flex-end; border-bottom-right-radius: 4px; }
 .ebsc-bubble.offer {
-  background: #ffffff; color: #16a34a; font-weight: 800;
+  background: #ffffff; color: var(--success-text); font-weight: 800;
   display: inline-flex; align-items: center; gap: 6px;
   align-self: flex-end;
 }
@@ -15942,7 +15966,7 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
   padding: 11px 14px;
   font-size: 15px;
 }
-.ebsc-guiderow .material-icons-round { color: #34d399; }
+.ebsc-guiderow .material-icons-round { color: var(--success-text); }
 .ebsc-guiderow.booked { background: rgba(22,163,74,0.2); border-color: rgba(52,211,153,0.4); font-weight: 800; }
 .ebsc-scene.active .ebsc-guiderow { animation: ebscPop .4s ease backwards; }
 .ebsc-scene.active .ebsc-guiderow:nth-child(2) { animation-delay: .35s; }
@@ -16329,14 +16353,14 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
 }
 .btn-accept-pay {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  background: #16a34a; color: #ffffff;
+  background: var(--success-text); color: var(--on-success);
   border: none; border-radius: 10px;
   padding: 9px 12px;
   font-size: 13px; font-weight: 700;
   cursor: pointer;
   transition: background .15s ease, transform .1s ease;
 }
-.btn-accept-pay:hover { background: #15803d; }
+.btn-accept-pay:hover { background: var(--success-text); }
 .btn-accept-pay:active { transform: scale(0.97); }
 .btn-accept-pay .material-icons-round { font-size: 16px; }
 
@@ -16365,7 +16389,7 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
   padding: 10px 12px;
   margin-bottom: 16px;
 }
-.binding-hint .material-icons-round { font-size: 18px; color: #f59e0b; flex-shrink: 0; }
+.binding-hint .material-icons-round { font-size: 18px; color: var(--warn-text); flex-shrink: 0; }
 .binding-actions { display: flex; gap: 10px; }
 .binding-actions .btn-outline { flex: 1; }
 .binding-actions .btn-primary { flex: 2; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -16425,7 +16449,7 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
 .ebsc-journey span.done {
   background: rgba(22,163,74,0.35);
   border-color: rgba(52,211,153,0.4);
-  color: #d1fae5;
+  color: var(--success-soft);
 }
 .ebsc-journey i { color: rgba(255,255,255,0.4); font-style: normal; font-weight: 800; }
 
@@ -16665,8 +16689,8 @@ body.dark-mode .availability-help { background: rgba(255, 56, 92, 0.10); }
 .bai-lcard-body em { font-style: normal; font-size: 12px; color: var(--text-light); }
 .bai-lcard-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .bai-dl { font-style: normal; color: var(--text-light); font-size: 12px; }
-.bai-dl.od { color: #dc2626; font-weight: 700; }
-body.dark-mode .bai-dl.od { color: #f87171; }
+.bai-dl.od { color: var(--danger-text); font-weight: 700; }
+body.dark-mode .bai-dl.od { color: var(--danger-text); }
 .bai-typing { display: flex; gap: 4px; align-items: center; }
 .bai-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-light); animation: baiBlink 1.2s infinite; }
 .bai-typing i:nth-child(2) { animation-delay: 0.2s; }
@@ -16710,7 +16734,7 @@ body.dark-mode .bai-dl.od { color: #f87171; }
 /* Eingeschaltet: deutlich anders, nicht nur eine Nuance — ein Zustand, den
    man nicht sieht, ist keiner. */
 .bai-voice.an { background: var(--primary); border-color: var(--primary); color: #ffffff; }
-.bai-mic.hoert { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+.bai-mic.hoert { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
 /* Der Puls sagt „ich höre JETZT zu". Er läuft ausschliesslich während der
    Aufnahme — eine Dauer-Animation auf einem Knopf, der nichts tut, war in
    diesem Projekt schon einmal 287 ms Hauptthread je vier Sekunden. */
@@ -16966,7 +16990,7 @@ body.dark-mode .ai-hero {
 .fc-text { color: var(--text); }
 .fc-time { display: block; font-size: 12px; color: var(--text-light); margin-top: 3px; }
 .fc-loeschen { background: none; border: 0; padding: 4px 0; margin-top: 2px; font: inherit; font-size: 12px; color: var(--text-light); cursor: pointer; min-height: 24px; }
-.fc-loeschen:hover, .fc-loeschen:focus-visible { color: var(--danger, #c62828); text-decoration: underline; }
+.fc-loeschen:hover, .fc-loeschen:focus-visible { color: var(--danger, var(--danger-text)); text-decoration: underline; }
 .profil-beitraege { display: grid; gap: 16px; max-width: 640px; margin: 0 auto; }
 .fc-empty { font-size: 14px; color: var(--text-light); padding: 4px 0 8px; }
 .fc-input-row { display: flex; align-items: center; gap: 10px; }
@@ -17136,7 +17160,7 @@ body.dark-mode .geo-treffer-btn { background: var(--bg-alt); color: var(--text);
   border-radius: 16px;
   background: linear-gradient(135deg, rgba(109,40,217,.055), rgba(255,56,92,.045));
 }
-.ai-declaration.has-error { border-color: #b42318; box-shadow: 0 0 0 3px rgba(180,35,24,.12); }
+.ai-declaration.has-error { border-color: var(--danger-text); box-shadow: 0 0 0 3px rgba(180,35,24,.12); }
 .ai-declaration-head { display: flex; align-items: flex-start; gap: 11px; }
 .ai-declaration-head > .material-icons-round { color: #6d28d9; font-size: 26px; }
 .ai-declaration-head h3 { margin: 0 0 4px; font-size: 17px; }
@@ -17263,8 +17287,8 @@ a.akt-quelle:hover { text-decoration: underline; opacity: 1; }
 .akt-leer p { margin: 0 auto 1rem; max-width: 34rem; font-size: 13px; color: var(--text-light); line-height: 1.5; }
 .akt-leer .btn-outline { font-size: 13px; }
 /* Eine Stoerung sieht anders aus als eine stille Gegend. */
-.akt-leer-fehler { border-color: var(--danger, #dd3333); }
-.akt-leer-fehler .material-icons-round { color: var(--danger, #dd3333); opacity: .85; }
+.akt-leer-fehler { border-color: var(--danger, var(--danger)); }
+.akt-leer-fehler .material-icons-round { color: var(--danger, var(--danger-text)); opacity: .85; }
 /* „Noch nicht erfasst" ist weder Stoerung noch Leere, sondern eine
    Wissensluecke — und sieht deshalb auch nach keinem von beidem aus. */
 .akt-leer-unerfasst { border-style: solid; border-color: var(--primary); background: var(--primary-ultralight, rgba(255,56,92,.05)); }
@@ -17400,7 +17424,7 @@ body.dark-mode .akt-karte { background: var(--bg-alt); }
 .soz-person-aktion { display: flex; flex-wrap: wrap; gap: .35rem; flex-shrink: 0; }
 .soz-person-aktion button { font-size: 12px; padding: .35rem .7rem; }
 .soz-status { font-size: 12px; color: var(--text-light); }
-.soz-sperr { color: var(--danger, #dd3333); border-color: var(--danger, #dd3333); }
+.soz-sperr { color: var(--danger, var(--danger-text)); border-color: var(--danger, var(--danger-text)); }
 
 .soz-gruppe {
   margin-top: .8rem; padding: .9rem 1rem;
@@ -17478,8 +17502,8 @@ body.dark-mode .akt-karte { background: var(--bg-alt); }
   border-left: 3px solid var(--border);
 }
 .soz-plan-offen     { border-left-color: var(--primary); }
-.soz-plan-vergeben  { border-left-color: #f0a020; }
-.soz-plan-gebucht   { border-left-color: #2f9e6b; }
+.soz-plan-vergeben  { border-left-color: var(--warn); }
+.soz-plan-gebucht   { border-left-color: var(--success-text); }
 .soz-plan-erledigt  { border-left-color: var(--border); opacity: .72; }
 
 .soz-plan-titel { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
@@ -17527,7 +17551,7 @@ body.dark-mode .akt-karte { background: var(--bg-alt); }
 .soz-plan-neu button { font-size: 13px; display: inline-flex; align-items: center; gap: .3rem; }
 .soz-plan-neu .material-icons-round { font-size: 16px; }
 .soz-stoerung { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
-.soz-stoerung .material-icons-round { font-size: 17px; color: var(--danger, #dd3333); }
+.soz-stoerung .material-icons-round { font-size: 17px; color: var(--danger, var(--danger-text)); }
 
 body.dark-mode .soz-karte { background: var(--bg-alt); }
 body.dark-mode .soz-gruppe { background: var(--bg); }
@@ -17880,3 +17904,7 @@ body:not(.eb-angemeldet) .nav-avatar::after {
 @media (max-width: 480px) {
   .nav-ai-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Der Verlauf von .negotiation-banner hatte keine Dunkelvariante: helle
+   Schrift auf hellem Gelb. */
+body.dark-mode .negotiation-banner { background: var(--warn-soft); }
