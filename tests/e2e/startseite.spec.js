@@ -84,3 +84,16 @@ test('kein Code zeigt mehr ein Emoji als Symbol an', () => {
   }
   expect(treffer).toEqual([]);
 });
+
+test('auf dem Desktop verdeckt die Leiste den Betreiber-Hinweis nicht', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openApp(page);
+  const r = await page.evaluate(() => {
+    const leiste = document.querySelector('.mobile-nav').getBoundingClientRect();
+    const text = document.querySelector('#betaBanner p');
+    if (!text || !text.offsetParent) return { fehlt: true };
+    return { leiste: leiste.right, text: text.getBoundingClientRect().left };
+  });
+  expect(r.fehlt, 'kein sichtbarer Hinweis — der Test prüfte nichts').toBeUndefined();
+  expect(r.text).toBeGreaterThanOrEqual(r.leiste);
+});
