@@ -65,3 +65,22 @@ test('Kategorien und Beliebt-Chips tragen Icons, keine Emojis', () => {
   const chips = html.match(/<button class="ai-sug-chip"[^>]*>[^<]*/g) || [];
   for (const c of chips) expect(c).not.toMatch(/\p{Extended_Pictographic}/u);
 });
+
+test('kein Code zeigt mehr ein Emoji als Symbol an', () => {
+  // Die Daten dürfen `emoji` noch tragen (Suche, Synonyme); angezeigt
+  // wird überall das Material-Icon. Gesucht wird jedes `x.emoji`, das
+  // nicht nur ein Datenfeld `emoji: '…'` ist.
+  const dir = path.join(ROOT, 'js', 'modules');
+  const treffer = [];
+  for (const d of fs.readdirSync(dir)) {
+    const sub = path.join(dir, d);
+    if (!fs.statSync(sub).isDirectory()) continue;
+    for (const f of fs.readdirSync(sub).filter((n) => n.endsWith('.js'))) {
+      fs.readFileSync(path.join(sub, f), 'utf8').split('\n').forEach((z, i) => {
+        if (/^\s*\/\//.test(z)) return;
+        if (/[a-z_]\.emoji\b/i.test(z)) treffer.push(`${d}/${f}:${i + 1}`);
+      });
+    }
+  }
+  expect(treffer).toEqual([]);
+});

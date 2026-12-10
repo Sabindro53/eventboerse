@@ -3079,19 +3079,19 @@ function openCreateBoardModal(options) {
   var oldModal = document.getElementById('createBoardModal');
   if (oldModal) oldModal.remove();
   var templates = [
-    { id: 'wedding',   emoji: '💍', label: 'Hochzeit',    suggested: ['DJ','Fotograf','Catering','Location','Floristik','Torte'] },
-    { id: 'birthday',  emoji: '🎂', label: 'Geburtstag',  suggested: ['DJ','Catering','Dekoration','Fotograf'] },
-    { id: 'corporate', emoji: '🏢', label: 'Firmenfeier', suggested: ['Catering','Technik','Location','Fotograf','Moderation'] },
-    { id: 'festival',  emoji: '🎪', label: 'Festival',    suggested: ['Bühnentechnik','DJ','Sicherheit','Catering','Toiletten'] },
-    { id: 'conference',emoji: '🎤', label: 'Konferenz',   suggested: ['Location','Technik','Catering','Fotograf'] },
-    { id: 'baptism',   emoji: '⛪', label: 'Taufe/Feier', suggested: ['Catering','Location','Fotograf','Floristik'] },
-    { id: 'kids',      emoji: '🎈', label: 'Kinderfest',  suggested: ['Animation','Catering','Dekoration'] },
-    { id: 'private',   emoji: '🏡', label: 'Privatfeier', suggested: ['Catering','DJ','Dekoration'] },
-    { id: 'custom',    emoji: '✨', label: 'Eigenes',     suggested: [] }
+    { id: 'wedding',   icon: 'favorite', label: 'Hochzeit',    suggested: ['DJ','Fotograf','Catering','Location','Floristik','Torte'] },
+    { id: 'birthday',  icon: 'cake', label: 'Geburtstag',  suggested: ['DJ','Catering','Dekoration','Fotograf'] },
+    { id: 'corporate', icon: 'business', label: 'Firmenfeier', suggested: ['Catering','Technik','Location','Fotograf','Moderation'] },
+    { id: 'festival',  icon: 'festival', label: 'Festival',    suggested: ['Bühnentechnik','DJ','Sicherheit','Catering','Toiletten'] },
+    { id: 'conference',icon: 'mic', label: 'Konferenz',   suggested: ['Location','Technik','Catering','Fotograf'] },
+    { id: 'baptism',   icon: 'event', label: 'Taufe/Feier', suggested: ['Catering','Location','Fotograf','Floristik'] },
+    { id: 'kids',      icon: 'face', label: 'Kinderfest',  suggested: ['Animation','Catering','Dekoration'] },
+    { id: 'private',   icon: 'home', label: 'Privatfeier', suggested: ['Catering','DJ','Dekoration'] },
+    { id: 'custom',    icon: 'auto_awesome', label: 'Eigenes',     suggested: [] }
   ];
   var tmplHtml = templates.map(function(t, i) {
     return '<div class="tmpl-card' + (i===0?' is-selected':'') + '" data-tmpl="' + t.id + '" onclick="_selectBoardTmpl(this)">' +
-      '<span class="tmpl-emoji">' + t.emoji + '</span><span class="tmpl-label">' + t.label + '</span></div>';
+      '<span class="material-icons-round tmpl-emoji" aria-hidden="true">' + t.icon + '</span><span class="tmpl-label">' + t.label + '</span></div>';
   }).join('');
   window._boardTemplates = templates;
 

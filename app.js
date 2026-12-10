@@ -3437,11 +3437,10 @@ function _ebEventTypeOptionsHtml(selected) {
   return Object.keys(groups).map(function(g) {
     return '<optgroup label="' + _escHtml(g) + '">' + groups[g].map(function(ev) {
       return '<option value="' + _escHtml(ev.label) + '"' + (selected === ev.label ? ' selected' : '') + '>' +
-        // BLEIBT EIN EMOJI, mit Absicht: das hier ist ein <option>, und
-        // dort erlaubt kein Browser Markup. Ein <span> wuerde als Text
-        // erscheinen oder verschwinden — ein Icon-Font geht in einer
-        // nativen Auswahlliste schlicht nicht.
-        ev.emoji + ' ' + _escHtml(ev.label) + '</option>';
+        // Ohne Emoji (10.12.2026): ein <option> kann kein Icon tragen, und
+        // Emojis neben Material-Icons sahen zusammengewürfelt aus. Die
+        // Gruppen (<optgroup>) ordnen die Liste schon.
+        _escHtml(ev.label) + '</option>';
     }).join('') + '</optgroup>';
   }).join('');
 }
@@ -24662,19 +24661,19 @@ function openCreateBoardModal(options) {
   var oldModal = document.getElementById('createBoardModal');
   if (oldModal) oldModal.remove();
   var templates = [
-    { id: 'wedding',   emoji: '💍', label: 'Hochzeit',    suggested: ['DJ','Fotograf','Catering','Location','Floristik','Torte'] },
-    { id: 'birthday',  emoji: '🎂', label: 'Geburtstag',  suggested: ['DJ','Catering','Dekoration','Fotograf'] },
-    { id: 'corporate', emoji: '🏢', label: 'Firmenfeier', suggested: ['Catering','Technik','Location','Fotograf','Moderation'] },
-    { id: 'festival',  emoji: '🎪', label: 'Festival',    suggested: ['Bühnentechnik','DJ','Sicherheit','Catering','Toiletten'] },
-    { id: 'conference',emoji: '🎤', label: 'Konferenz',   suggested: ['Location','Technik','Catering','Fotograf'] },
-    { id: 'baptism',   emoji: '⛪', label: 'Taufe/Feier', suggested: ['Catering','Location','Fotograf','Floristik'] },
-    { id: 'kids',      emoji: '🎈', label: 'Kinderfest',  suggested: ['Animation','Catering','Dekoration'] },
-    { id: 'private',   emoji: '🏡', label: 'Privatfeier', suggested: ['Catering','DJ','Dekoration'] },
-    { id: 'custom',    emoji: '✨', label: 'Eigenes',     suggested: [] }
+    { id: 'wedding',   icon: 'favorite', label: 'Hochzeit',    suggested: ['DJ','Fotograf','Catering','Location','Floristik','Torte'] },
+    { id: 'birthday',  icon: 'cake', label: 'Geburtstag',  suggested: ['DJ','Catering','Dekoration','Fotograf'] },
+    { id: 'corporate', icon: 'business', label: 'Firmenfeier', suggested: ['Catering','Technik','Location','Fotograf','Moderation'] },
+    { id: 'festival',  icon: 'festival', label: 'Festival',    suggested: ['Bühnentechnik','DJ','Sicherheit','Catering','Toiletten'] },
+    { id: 'conference',icon: 'mic', label: 'Konferenz',   suggested: ['Location','Technik','Catering','Fotograf'] },
+    { id: 'baptism',   icon: 'event', label: 'Taufe/Feier', suggested: ['Catering','Location','Fotograf','Floristik'] },
+    { id: 'kids',      icon: 'face', label: 'Kinderfest',  suggested: ['Animation','Catering','Dekoration'] },
+    { id: 'private',   icon: 'home', label: 'Privatfeier', suggested: ['Catering','DJ','Dekoration'] },
+    { id: 'custom',    icon: 'auto_awesome', label: 'Eigenes',     suggested: [] }
   ];
   var tmplHtml = templates.map(function(t, i) {
     return '<div class="tmpl-card' + (i===0?' is-selected':'') + '" data-tmpl="' + t.id + '" onclick="_selectBoardTmpl(this)">' +
-      '<span class="tmpl-emoji">' + t.emoji + '</span><span class="tmpl-label">' + t.label + '</span></div>';
+      '<span class="material-icons-round tmpl-emoji" aria-hidden="true">' + t.icon + '</span><span class="tmpl-label">' + t.label + '</span></div>';
   }).join('');
   window._boardTemplates = templates;
 
@@ -28099,7 +28098,7 @@ function _renderNavAiBody(query) {
     cats.forEach(function(c) {
       var sel = _navAiCatSelection.has(c.key) ? ' selected' : '';
       html += '<button class="nav-ai-cat-card' + sel + '" onclick="toggleNavAiCat(\'' + c.key + '\')">' +
-        '<span class="nav-ai-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+        '<span class="material-icons-round nav-ai-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
     });
     html += '</div>';
 
@@ -28152,7 +28151,7 @@ function _renderNavAiBody(query) {
       matchedCats.forEach(function(c) {
         var sel = _navAiCatSelection.has(c.key) ? ' selected' : '';
         html += '<button class="nav-ai-cat-card' + sel + '" onclick="toggleNavAiCat(\'' + c.key + '\')">' +
-          '<span class="nav-ai-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+          '<span class="material-icons-round nav-ai-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
       });
       html += '</div>';
     }
@@ -28381,8 +28380,8 @@ function _toggleNavCategoryDropdownLegacy(e) {
   var cats = _getNavAiCategories();
   dd.innerHTML = cats.map(function(c) {
     var sel = _navSelectedCategory === c.key ? ' selected' : '';
-    return '<button class="nav-cat-item' + sel + '" onclick="selectNavCategory(\'' + c.key + '\',\'' + c.label + '\',\'' + c.emoji + '\')">' +
-      '<span class="nav-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+    return '<button class="nav-cat-item' + sel + '" onclick="selectNavCategory(\'' + c.key + '\',\'' + c.label + '\')">' +
+      '<span class="material-icons-round nav-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
   }).join('');
   // Position using fixed coords from button rect (escapes overflow:hidden on nav-search)
   var wrap = document.querySelector('.nav-search-segment-wrap');
@@ -28396,7 +28395,7 @@ function _toggleNavCategoryDropdownLegacy(e) {
   dd.classList.add('show');
 }
 
-function selectNavCategory(key, label, emoji) {
+function selectNavCategory(key, label) {
   var dd = document.getElementById('navCatDropdown');
   var valEl = document.getElementById('navCatValue');
   if (_navSelectedCategory === key) {
@@ -28404,7 +28403,7 @@ function selectNavCategory(key, label, emoji) {
     if (valEl) valEl.textContent = 'Kategorie';
   } else {
     _navSelectedCategory = key;
-    if (valEl) valEl.textContent = emoji + ' ' + label;
+    if (valEl) valEl.textContent = label;
   }
   if (dd) dd.classList.remove('show');
   if (typeof selectedCategories !== 'undefined') {
@@ -30411,7 +30410,7 @@ function ebAnfrageAlsBuchung(listing, konversation, datum, gaeste) {
 // Pyrotechnik zu fragen war im Assistenten also unmoeglich, waehrend die
 // Suche daneben einen Chip dafuer anbot.
 var _AI_CATS = AI_CATEGORIES.map(function(c) {
-  return { key: c.key, emoji: c.emoji, label: c.label, icon: c.icon };
+  return { key: c.key, label: c.label, icon: c.icon };
 });
 var _AI_TYPES = [
   [/hochzeit|heirat|braut/i,                                        'wedding',    '💍', 'Hochzeit'],
@@ -30453,7 +30452,7 @@ function _aiCtxProject() {
 function _aiBoardLayoutHtml(isProvider) {
   var catsHtml = _AI_CATS.map(function(c) {
     return '<button type="button" class="bai-cat" onclick="_aiAskCategory(\'' + c.key + '\')">' +
-      '<span class="bai-cat-emoji">' + c.emoji + '</span>' + c.label + '</button>';
+      '<span class="material-icons-round bai-cat-emoji" aria-hidden="true">' + c.icon + '</span>' + c.label + '</button>';
   }).join('');
   return '<div class="board-ai-layout">' +
     '<aside class="bai-side">' +
@@ -30589,13 +30588,13 @@ function _aiInputSuggest(inputEl) {
   if (val.trim().length < 3) { _aiRenderSuggests(); return; }
   var s = _ebSuggest(val);
   var items = [];
-  if (s.completion) items.push({ text: s.full, emoji: '✨' });
-  s.alternatives.forEach(function(a) { items.push({ text: a.text, emoji: a.emoji }); });
+  if (s.completion) items.push({ text: s.full });
+  s.alternatives.forEach(function(a) { items.push({ text: a.text }); });
   if (!items.length) { _aiRenderSuggests(); return; }
   el.innerHTML = items.slice(0, 4).map(function(it) {
     var safe = String(it.text).replace(/'/g, '\\u0027');
     return '<button type="button" class="bai-chip bai-chip-sug" onclick="_aiAcceptSuggest(\'' + _escHtml(safe) + '\')">' +
-      _escHtml(it.emoji) + ' ' + _escHtml(it.text) + '</button>';
+      _escHtml(it.text) + '</button>';
   }).join('');
 }
 
@@ -31083,7 +31082,7 @@ function _aiAnswerCategory(catKey) {
     return '<div class="bai-lcard">' +
       (img
         ? '<span class="bai-lcard-img" style="background-image:url(\'' + _escHtml(img) + '\')"></span>'
-        : '<span class="bai-lcard-img bai-lcard-noimg">' + cat.emoji + '</span>') +
+        : '<span class="bai-lcard-img bai-lcard-noimg"><span class="material-icons-round" aria-hidden="true">' + cat.icon + '</span></span>') +
       '<span class="bai-lcard-body"><b>' + _escHtml(l.providerName || l.title || '') + '</b>' +
         '<em>' + [ebBewertungKurzText(l), price ? _escHtml(price) : ''].filter(Boolean).join(' · ') + '</em></span>' +
       '<span class="bai-lcard-acts">' +
@@ -31091,7 +31090,7 @@ function _aiAnswerCategory(catKey) {
         '<button type="button" class="bai-act primary" onclick="_aiAddListing(' + l.id + ')">+ Board</button>' +
       '</span></div>';
   }).join('');
-  return cat.emoji + ' Hier sind Top-Empfehlungen für <b>' + cat.label + '</b>:' +
+  return 'Hier sind Top-Empfehlungen für <b>' + cat.label + '</b>:' +
     '<div class="bai-lcards">' + cards + '</div>' +
     (sucheKnopf ? '<div class="bai-actions">' + sucheKnopf + '</div>' : '');
 }

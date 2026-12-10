@@ -290,11 +290,10 @@ function _ebEventTypeOptionsHtml(selected) {
   return Object.keys(groups).map(function(g) {
     return '<optgroup label="' + _escHtml(g) + '">' + groups[g].map(function(ev) {
       return '<option value="' + _escHtml(ev.label) + '"' + (selected === ev.label ? ' selected' : '') + '>' +
-        // BLEIBT EIN EMOJI, mit Absicht: das hier ist ein <option>, und
-        // dort erlaubt kein Browser Markup. Ein <span> wuerde als Text
-        // erscheinen oder verschwinden — ein Icon-Font geht in einer
-        // nativen Auswahlliste schlicht nicht.
-        ev.emoji + ' ' + _escHtml(ev.label) + '</option>';
+        // Ohne Emoji (10.12.2026): ein <option> kann kein Icon tragen, und
+        // Emojis neben Material-Icons sahen zusammengewürfelt aus. Die
+        // Gruppen (<optgroup>) ordnen die Liste schon.
+        _escHtml(ev.label) + '</option>';
     }).join('') + '</optgroup>';
   }).join('');
 }
