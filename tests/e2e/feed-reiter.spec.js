@@ -34,37 +34,37 @@ async function appOeffnen(page) {
   return fehler;
 }
 
-test.describe('Der Radar ist von „Entdecken" aus erreichbar', () => {
-  test('die Entdecken-Leiste hat einen Radar-Einstieg', async ({ page }) => {
-    await appOeffnen(page);
-    const knopf = page.locator('#page-explore .feed-tab-radar');
-    await expect(knopf, 'auf Entdecken fehlt der Radar').toHaveCount(1);
-    await expect(knopf).toContainText('Radar');
-  });
-
-  test('ein Klick dort öffnet wirklich den Radar-Kanal', async ({ page }) => {
-    // Das ist der gemeldete Fehler, am Verhalten geprüft: nicht „gibt es
-    // den Knopf", sondern „kommt man damit an".
+test.describe('„Entdecken" ist im Feed aufgegangen (10.12.2026)', () => {
+  // Der gemeldete Fehler vom 31.08.2026 (Radar fehlte auf „Entdecken") kann
+  // nicht wiederkehren: es gibt nur noch EINE Reiterleiste. Geprüft wird,
+  // dass alte Wege nach /explore ankommen und der Radar erreichbar bleibt.
+  test('/explore landet im Feed auf „Für dich"', async ({ page }) => {
     const fehler = await appOeffnen(page);
     await page.evaluate(() => navigateTo('explore'));
-    await page.click('#page-explore .feed-tab-radar');
     await page.waitForFunction(
-      () => document.getElementById('page-aktuelles')
-        && document.getElementById('page-aktuelles').classList.contains('active'),
-      null, { timeout: 10000 });
+      () => document.getElementById('page-aktuelles').classList.contains('active'), null, { timeout: 10000 });
     await page.waitForFunction(
-      () => !!document.querySelector('#feedRadarMap'), null, { timeout: 10000 });
+      () => !!document.querySelector('#page-aktuelles .feed-tab.active'), null, { timeout: 10000 });
+    expect(await page.evaluate(() => document.querySelector('#page-aktuelles .feed-tab.active').dataset.feed))
+      .toBe('foryou');
     expect(fehler, `Seitenfehler: ${fehler.join(' | ')}`).toHaveLength(0);
   });
 
-  test('der Radar-Reiter auf „Aktuelles" ist danach markiert', async ({ page }) => {
-    // Reiter und Inhalt müssen zusammenpassen. Genau das taten sie nicht.
-    await appOeffnen(page);
-    await page.evaluate(() => navigateTo('explore'));
-    await page.click('#page-explore .feed-tab-radar');
-    await page.waitForFunction(
-      () => !!document.querySelector('#feedRadarMap'), null, { timeout: 10000 });
+  test('es gibt genau eine Reiterleiste mit vier Reitern', () => {
+    const shell = fs.readFileSync(path.join(ROOT, 'app-shell.html'), 'utf8');
+    expect(shell).not.toContain('id="page-explore"');
+    const reiter = shell.match(/class="feed-tab[ "][^>]*data-feed="([a-z]+)"/g) || [];
+    expect(reiter.map((r) => r.match(/data-feed="([a-z]+)"/)[1]))
+      .toEqual(['foryou', 'folge', 'gesuche', 'radar']);
+  });
+
+  test('ein Klick auf den Radar-Reiter öffnet wirklich den Radar', async ({ page }) => {
+    const fehler = await appOeffnen(page);
+    await page.evaluate(() => navigateTo('aktuelles'));
+    await page.click('#page-aktuelles .feed-tab-radar');
+    await page.waitForFunction(() => !!document.querySelector('#feedRadarMap'), null, { timeout: 10000 });
     await expect(page.locator('#page-aktuelles .feed-tab-radar')).toHaveClass(/active/);
+    expect(fehler, `Seitenfehler: ${fehler.join(' | ')}`).toHaveLength(0);
   });
 });
 
@@ -80,8 +80,7 @@ test.describe('Reiter und Inhalt laufen nicht mehr um die Wette', () => {
         return new Promise((r) => setTimeout(() => r(echt.apply(this, arguments)), 600));
       };
     });
-    await page.evaluate(() => navigateTo('explore'));
-    await page.click('#page-explore .feed-tab[onclick*="gesuche"]');
+    await page.evaluate(() => navigateTo('aktuelles', 'gesuche'));
     await page.waitForFunction(
       () => document.getElementById('page-aktuelles')
         && document.getElementById('page-aktuelles').classList.contains('active'),
@@ -103,11 +102,22 @@ test.describe('Reiter und Inhalt laufen nicht mehr um die Wette', () => {
       .not.toMatch(/navigateTo\('aktuelles'\);\s*setTimeout/);
   });
 
-  test('der Kanal geht über navigateTo, nicht über einen Zeitgeber', () => {
-    const shell = fs.readFileSync(path.join(ROOT, 'app-shell.html'), 'utf8');
-    for (const kanal of ['gesuche', 'events', 'newest', 'popular', 'radar']) {
-      expect(shell, `Kanal ${kanal} wird nicht mitgegeben`)
-        .toContain(`navigateTo('aktuelles','${kanal}')`);
+  test('jede Ansicht ist ein Link — kein Zeitgeber, keine verlorenen Kanäle', async ({ page }) => {
+    // Neueste, Beliebt, Events und Jetzt sind seit dem 10.12.2026 Ansichten
+    // unter ihrem Reiter. Jede muss als Link erreichbar sein, ihren Reiter
+    // markieren und sich selbst als aktiv zeigen.
+    await appOeffnen(page);
+    const erwartet = { newest: 'foryou', popular: 'foryou', events: 'foryou', jetzt: 'radar', gesuche: 'gesuche' };
+    for (const [kanal, reiter] of Object.entries(erwartet)) {
+      await page.evaluate((k) => navigateTo('aktuelles', k), kanal);
+      await page.waitForFunction((r) => {
+        const a = document.querySelector('#page-aktuelles .feed-tab.active');
+        return a && a.dataset.feed === r;
+      }, reiter, { timeout: 10000 });
+      if (kanal !== reiter) {
+        await expect(page.locator(`#feedUnterwahl .feed-unterwahl-knopf[data-feed="${kanal}"]`),
+          `Ansicht ${kanal} nicht markiert`).toHaveClass(/active/);
+      }
     }
   });
 });

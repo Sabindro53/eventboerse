@@ -1245,9 +1245,7 @@ function _setFeedNearbyUI(state) {
 
 // Aktuell aktiven Feed-Tab neu rendern (Standort-Sortierung greift automatisch).
 function _rerenderCurrentFeed() {
-  var activeTab = document.querySelector('#page-aktuelles .feed-tab.active');
-  var tab = (activeTab && activeTab.dataset.feed) ? activeTab.dataset.feed : 'foryou';
-  renderFeed(tab);
+  renderFeed(ebFeedKanal());
 }
 
 // Standort-Button umschalten: an → Standort abfragen & Feed nach Nähe sortieren.
@@ -1942,14 +1940,47 @@ function sharePost(postId) {
  * steht. Vorher traf `querySelectorAll('.feed-tab')` auch die Leiste auf
  * „Entdecken" — deren „Entdecken"-Reiter verlor dabei still seine Markierung.
  */
+// Vier Reiter, darunter die Ansichten (Funktionsliste, 10.12.2026). Jeder
+// bisherige Kanal bleibt per Link erreichbar (/aktuelles/newest usw.); er
+// markiert seinen Reiter und seine Ansicht.
+var EB_FEED_REITER = {
+  foryou:  [['foryou', 'Empfohlen'], ['newest', 'Neueste'], ['popular', 'Beliebt'], ['events', 'Events']],
+  folge:   [['folge', '']],
+  gesuche: [['gesuche', '']],
+  radar:   [['radar', 'Anbieter'], ['jetzt', 'Heute los']],
+};
+
+// Der gezeigte Kanal (Ansicht), nicht der markierte Reiter: „Neueste"
+// markiert „Für dich". Wer nach dem Nachladen neu zeichnet, fragt hier.
+var _ebFeedKanal = 'foryou';
+function ebFeedKanal() { return _ebFeedKanal; }
+
+function ebFeedReiterVon(kanal) {
+  for (var r in EB_FEED_REITER) {
+    if (EB_FEED_REITER[r].some(function(a) { return a[0] === kanal; })) return r;
+  }
+  return 'foryou';
+}
+
 function feedTabAktivieren(kanal) {
   var feed = kanal || 'foryou';
-  var btn = document.querySelector('#page-aktuelles .feed-tab[data-feed="' + feed + '"]');
-  if (btn && btn.parentNode) {
-    btn.parentNode.querySelectorAll('.feed-tab').forEach(function(t) {
-      t.classList.remove('active');
-    });
-    btn.classList.add('active');
+  if (ebFeedReiterVon(feed) === 'foryou' && !EB_FEED_REITER.foryou.some(function(a) { return a[0] === feed; })) feed = 'foryou';
+  var reiter = ebFeedReiterVon(feed);
+  _ebFeedKanal = feed;
+  document.querySelectorAll('#page-aktuelles .feed-tab').forEach(function(t) {
+    var an = t.dataset.feed === reiter;
+    t.classList.toggle('active', an);
+    t.setAttribute('aria-pressed', an ? 'true' : 'false');
+  });
+  var wahl = document.getElementById('feedUnterwahl');
+  if (wahl) {
+    var ansichten = EB_FEED_REITER[reiter];
+    wahl.hidden = ansichten.length < 2;
+    wahl.innerHTML = ansichten.length < 2 ? '' : ansichten.map(function(a) {
+      var an = a[0] === feed;
+      return '<button type="button" class="feed-unterwahl-knopf' + (an ? ' active' : '') + '" data-feed="' + a[0] +
+        '" aria-pressed="' + (an ? 'true' : 'false') + '" onclick="navigateTo(\'aktuelles\',\'' + a[0] + '\')">' + a[1] + '</button>';
+    }).join('');
   }
   renderFeed(feed);
 }
@@ -2446,10 +2477,7 @@ function _beitragNachVeroeffentlichen(type) {
 
   // Switch to the matching tab so the new post is visible at the top
   var targetTab = (type === 'suche-dienstleister' || type === 'suche-events') ? 'gesuche' : 'foryou';
-  document.querySelectorAll('.feed-tab').forEach(function(t) {
-    t.classList.toggle('active', t.dataset.feed === targetTab);
-  });
-  renderFeed(targetTab);
+  feedTabAktivieren(targetTab);
 
   // Scroll feed list to top so the new post is immediately visible
   var feedList = document.getElementById('feedList');

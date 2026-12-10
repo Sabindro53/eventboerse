@@ -154,13 +154,16 @@ test.describe('Einstiege: die Landeseite bedient mehr als eine Absicht', () => {
     // Verschwindet dieser Test, verschwindet die einzige Stelle, an der
     // steht, WARUM die Reihe existiert.
     await openApp(page);
-    const reiterAufLandeseite = await page.locator('#page-browse .feed-tab[data-feed="jetzt"]').count();
+    // Seit dem 10.12.2026 ist „Jetzt" kein Reiter mehr, sondern eine Ansicht
+    // des Radar-Reiters im Feed — von der Landeseite aus weiterhin nicht da.
+    const reiterAufLandeseite = await page.locator('#page-browse [data-feed="jetzt"]').count();
     expect(reiterAufLandeseite,
-      'die Landeseite trägt jetzt selbst einen Jetzt-Reiter — dann ist der Befund überholt und dieser Test anzupassen')
+      'die Landeseite trägt jetzt selbst einen Jetzt-Einstieg — dann ist der Befund überholt und dieser Test anzupassen')
       .toBe(0);
-    // Und der Gegenbeweis, dass es den Reiter überhaupt gibt:
-    expect(await page.locator('.feed-tab[data-feed="jetzt"]').count(),
-      'es gibt gar keinen Jetzt-Reiter mehr').toBeGreaterThan(0);
+    // Und der Gegenbeweis, dass es die Ansicht überhaupt gibt:
+    await page.evaluate(() => navigateTo('aktuelles', 'radar'));
+    await expect(page.locator('#feedUnterwahl [data-feed="jetzt"]'),
+      'es gibt gar keine Jetzt-Ansicht mehr').toHaveCount(1);
   });
 
   test('der Dienstleister hat von hier aus sichtbare Wege in sein Geschäft', async ({ page }) => {

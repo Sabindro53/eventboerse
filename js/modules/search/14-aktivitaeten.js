@@ -614,8 +614,7 @@ function renderFeedJetzt(container) {
   if (_aktZustand === 'kalt' || _aktZustand === 'laedt') {
     container.innerHTML = '<section class="akt-karte-huelle"><p class="akt-laedt">Liste wird geladen …</p></section>';
     ebAktivitaetenLaden(function () {
-      var jetztAktiv = document.querySelector('#page-aktuelles .feed-tab[data-feed="jetzt"].active');
-      if (jetztAktiv) renderFeedJetzt(document.getElementById('feedList'));
+      if (ebFeedKanal() === 'jetzt') renderFeedJetzt(document.getElementById('feedList'));
     });
     return;
   }

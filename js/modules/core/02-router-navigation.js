@@ -342,6 +342,10 @@ function navigateTo(page, data, skipHistory) {
   if (page === 'home') {
     page = 'browse';
   }
+  // „Entdecken" ist seit dem 10.12.2026 Teil des Feeds (Funktionsliste).
+  if (page === 'explore') {
+    page = 'aktuelles';
+  }
 
   // ── Rollen-Weiche: Auftragsboard ist Dienstleister-only ─────────
   // Das Planungs-Board ('board') steht ALLEN offen: Event-Planer planen
@@ -448,9 +452,6 @@ function navigateTo(page, data, skipHistory) {
         try { renderHeroMarquees(); } catch (err) { console.error('Fehler renderHeroMarquees in navigateTo(browse)', err); }
         _initCategoryScrollHint();
       });
-      break;
-    case 'explore':
-      pageReady = loadDbListings().then(function() { renderExploreGrid(); });
       break;
     case 'aktuelles':
       // `data` traegt den Feed-Kanal ('radar', 'gesuche', …). Gerendert wird

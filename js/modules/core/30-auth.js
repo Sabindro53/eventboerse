@@ -1361,7 +1361,6 @@ function applyLogin(context) {
   _loadFavoritesFromStorage();
   loadFavorites().catch(function(){});
   loadDbListings().then(function() {
-    renderFeaturedGrid();
     renderHeroMarquees();
   }).catch(function(){});
   // Update message badge from API

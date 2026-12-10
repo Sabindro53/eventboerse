@@ -286,7 +286,6 @@ function initFooterLogoAnimation() {
 
 // ========== INIT ==========
 document.addEventListener('DOMContentLoaded', () => {
-  renderFeaturedGrid();
   try {
     renderHeroMarquees();
   } catch (err) {
