@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-12T03:34:36.441Z",
+  "stand": "2026-12-15T03:36:19.460Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -71,71 +71,11 @@
     }
   ],
   "anzahl": {
-    "gesamt": 909,
-    "sport": 109,
+    "gesamt": 905,
+    "sport": 105,
     "orte": 800
   },
   "eintraege": [
-    {
-      "id": "openligadb:83264",
-      "art": "sport",
-      "titel": "Borussia Dortmund – FC Augsburg",
-      "beginn": "2026-12-12T14:30:00.000Z",
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Signal Iduna Park",
-        "stadt": "Dortmund",
-        "lat": 51.5136,
-        "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83265",
-      "art": "sport",
-      "titel": "VfB Stuttgart – 1. FC Union Berlin",
-      "beginn": "2026-12-12T14:30:00.000Z",
-      "gebiet": "Stuttgart",
-      "ort": {
-        "name": "MHP-Arena",
-        "stadt": "Stuttgart",
-        "lat": 48.7758,
-        "lon": 9.1829,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83270",
-      "art": "sport",
-      "titel": "1. FC Köln – RB Leipzig",
-      "beginn": "2026-12-12T14:30:00.000Z",
-      "gebiet": "Köln",
-      "ort": {
-        "name": "RheinEnergieStadion",
-        "stadt": "Köln",
-        "lat": 50.9413,
-        "lon": 6.9583,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
     {
       "id": "openligadb:83273",
       "art": "sport",
@@ -360,7 +300,7 @@
       "id": "openligadb:83298",
       "art": "sport",
       "titel": "FC Schalke 04 – SV Werder Bremen",
-      "beginn": "2027-01-13T19:30:00.000Z",
+      "beginn": "2027-01-14T19:30:00.000Z",
       "gebiet": "Dortmund",
       "ort": {
         "name": "Stadion",
@@ -1827,26 +1767,6 @@
         "stadt": "Dortmund",
         "lat": 51.5136,
         "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83743",
-      "art": "sport",
-      "titel": "Hertha BSC – SV Darmstadt 98",
-      "beginn": "2026-12-12T12:00:00.000Z",
-      "gebiet": "Berlin",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Berlin",
-        "lat": 52.52,
-        "lon": 13.405,
         "ungefaehr": true
       },
       "quelle": {
