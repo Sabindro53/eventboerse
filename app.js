@@ -17445,9 +17445,6 @@ function initCookieConsent() {
   setTimeout(function() { banner.classList.add('show'); }, 400);
 }
 
-// ========== UPDATE NOTIFICATION ==========
-var _EB_VERSION = '2026-04-04-1'; // Nur erhöhen bei echten neuen Features für Nutzer
-
 // ========== CINEMATIC PREVIEW ==========
 var _cinemaTimer = null;
 function _startCinemaPreview(gallery, imgs, title) {
