@@ -12485,7 +12485,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ========== PAGE MOTION (subtle Apple-like interactivity) ==========
-var _visualMotionRAF = 0;
 function initVisualMotion() {
   const hero = document.querySelector('.hero');
   const heroBg = document.querySelector('.hero-bg');
