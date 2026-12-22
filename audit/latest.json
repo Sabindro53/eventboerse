@@ -1,7 +1,7 @@
 {
   "schema": "eb-self-audit/v1",
-  "generatedAt": "2026-12-22T03:25:11Z",
-  "commit": "b16cccd",
+  "generatedAt": "2026-12-22T11:14:13Z",
+  "commit": "ed4239a",
   "counts": {
     "total": 5,
     "error": 0,

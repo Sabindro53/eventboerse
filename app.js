@@ -2996,12 +2996,6 @@ document.addEventListener('click', function(e) {
 });
 
 
-// Event-type to tag mapping (hero select values → listing tag names)
-const EVENT_TYPE_MAP = {
-  'hochzeit': 'Hochzeit', 'geburtstag': 'Geburtstag', 'party': 'Party',
-  'firmen': 'Firmen-Event', 'jubilaeum': 'Jubiläum', 'messe': 'Messe',
-};
-
 // City coordinates for proximity calculation
 const CITY_PROXIMITY = {
   'Berlin':     { lat: 52.52, lng: 13.405 },
