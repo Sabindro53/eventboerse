@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-19T03:29:04.214Z",
+  "stand": "2026-12-23T03:22:58.936Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -71,51 +71,11 @@
     }
   ],
   "anzahl": {
-    "gesamt": 904,
-    "sport": 104,
+    "gesamt": 901,
+    "sport": 101,
     "orte": 800
   },
   "eintraege": [
-    {
-      "id": "openligadb:83279",
-      "art": "sport",
-      "titel": "1. FC Union Berlin – TSG Hoffenheim",
-      "beginn": "2026-12-20T16:30:00.000Z",
-      "gebiet": "Berlin",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Berlin",
-        "lat": 52.52,
-        "lon": 13.405,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83280",
-      "art": "sport",
-      "titel": "FC Schalke 04 – Borussia Mönchengladbach",
-      "beginn": "2026-12-20T18:30:00.000Z",
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Dortmund",
-        "lat": 51.5136,
-        "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
     {
       "id": "openligadb:83282",
       "art": "sport",
@@ -460,7 +420,7 @@
       "id": "openligadb:83318",
       "art": "sport",
       "titel": "FC Bayern München – FC Schalke 04",
-      "beginn": "2027-01-30T14:30:00.000Z",
+      "beginn": "2027-01-30T17:30:00.000Z",
       "gebiet": "München",
       "ort": {
         "name": "Stadion",
@@ -477,30 +437,10 @@
       "partner": false
     },
     {
-      "id": "openligadb:83319",
-      "art": "sport",
-      "titel": "Borussia Dortmund – TSG Hoffenheim",
-      "beginn": "2027-01-30T14:30:00.000Z",
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Dortmund",
-        "lat": 51.5136,
-        "lon": 7.4653,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
       "id": "openligadb:83324",
       "art": "sport",
       "titel": "1. FC Union Berlin – Bayer 04 Leverkusen",
-      "beginn": "2027-01-30T14:30:00.000Z",
+      "beginn": "2027-01-31T14:30:00.000Z",
       "gebiet": "Berlin",
       "ort": {
         "name": "Stadion",
@@ -517,16 +457,16 @@
       "partner": false
     },
     {
-      "id": "openligadb:83325",
+      "id": "openligadb:83319",
       "art": "sport",
-      "titel": "1. FC Köln – VfB Stuttgart",
-      "beginn": "2027-01-30T14:30:00.000Z",
-      "gebiet": "Köln",
+      "titel": "Borussia Dortmund – TSG Hoffenheim",
+      "beginn": "2027-01-31T16:30:00.000Z",
+      "gebiet": "Dortmund",
       "ort": {
         "name": "Stadion",
-        "stadt": "Köln",
-        "lat": 50.9413,
-        "lon": 6.9583,
+        "stadt": "Dortmund",
+        "lat": 51.5136,
+        "lon": 7.4653,
         "ungefaehr": true
       },
       "quelle": {
@@ -537,16 +477,16 @@
       "partner": false
     },
     {
-      "id": "openligadb:83327",
+      "id": "openligadb:83325",
       "art": "sport",
-      "titel": "FC Bayern München – SV 07 Elversberg",
-      "beginn": "2027-02-06T14:30:00.000Z",
-      "gebiet": "München",
+      "titel": "1. FC Köln – VfB Stuttgart",
+      "beginn": "2027-01-31T18:30:00.000Z",
+      "gebiet": "Köln",
       "ort": {
         "name": "Stadion",
-        "stadt": "München",
-        "lat": 48.1372,
-        "lon": 11.5755,
+        "stadt": "Köln",
+        "lat": 50.9413,
+        "lon": 6.9583,
         "ungefaehr": true
       },
       "quelle": {
@@ -597,10 +537,30 @@
       "partner": false
     },
     {
+      "id": "openligadb:83334",
+      "art": "sport",
+      "titel": "FC Schalke 04 – 1. FC Union Berlin",
+      "beginn": "2027-02-06T14:30:00.000Z",
+      "gebiet": "Dortmund",
+      "ort": {
+        "name": "Stadion",
+        "stadt": "Dortmund",
+        "lat": 51.5136,
+        "lon": 7.4653,
+        "ungefaehr": true
+      },
+      "quelle": {
+        "name": "OpenLigaDB",
+        "url": "https://www.openligadb.de/",
+        "lizenz": "frei (openligadb.de)"
+      },
+      "partner": false
+    },
+    {
       "id": "openligadb:83332",
       "art": "sport",
       "titel": "Hamburger SV – RB Leipzig",
-      "beginn": "2027-02-06T14:30:00.000Z",
+      "beginn": "2027-02-06T17:30:00.000Z",
       "gebiet": "Hamburg",
       "ort": {
         "name": "Stadion",
@@ -617,16 +577,16 @@
       "partner": false
     },
     {
-      "id": "openligadb:83334",
+      "id": "openligadb:83327",
       "art": "sport",
-      "titel": "FC Schalke 04 – 1. FC Union Berlin",
-      "beginn": "2027-02-06T14:30:00.000Z",
-      "gebiet": "Dortmund",
+      "titel": "FC Bayern München – SV 07 Elversberg",
+      "beginn": "2027-02-07T14:30:00.000Z",
+      "gebiet": "München",
       "ort": {
         "name": "Stadion",
-        "stadt": "Dortmund",
-        "lat": 51.5136,
-        "lon": 7.4653,
+        "stadt": "München",
+        "lat": 48.1372,
+        "lon": 11.5755,
         "ungefaehr": true
       },
       "quelle": {
@@ -680,13 +640,33 @@
       "id": "openligadb:83343",
       "art": "sport",
       "titel": "1. FC Köln – Hamburger SV",
-      "beginn": "2027-02-13T14:30:00.000Z",
+      "beginn": "2027-02-13T17:30:00.000Z",
       "gebiet": "Köln",
       "ort": {
         "name": "Stadion",
         "stadt": "Köln",
         "lat": 50.9413,
         "lon": 6.9583,
+        "ungefaehr": true
+      },
+      "quelle": {
+        "name": "OpenLigaDB",
+        "url": "https://www.openligadb.de/",
+        "lizenz": "frei (openligadb.de)"
+      },
+      "partner": false
+    },
+    {
+      "id": "openligadb:83352",
+      "art": "sport",
+      "titel": "FC Schalke 04 – SC Freiburg",
+      "beginn": "2027-02-19T19:30:00.000Z",
+      "gebiet": "Dortmund",
+      "ort": {
+        "name": "Stadion",
+        "stadt": "Dortmund",
+        "lat": 51.5136,
+        "lon": 7.4653,
         "ungefaehr": true
       },
       "quelle": {
@@ -740,7 +720,7 @@
       "id": "openligadb:83348",
       "art": "sport",
       "titel": "Eintracht Frankfurt – RB Leipzig",
-      "beginn": "2027-02-20T14:30:00.000Z",
+      "beginn": "2027-02-20T17:30:00.000Z",
       "gebiet": "Frankfurt",
       "ort": {
         "name": "Stadion",
@@ -760,33 +740,13 @@
       "id": "openligadb:83350",
       "art": "sport",
       "titel": "Hamburger SV – TSG Hoffenheim",
-      "beginn": "2027-02-20T14:30:00.000Z",
+      "beginn": "2027-02-21T16:30:00.000Z",
       "gebiet": "Hamburg",
       "ort": {
         "name": "Stadion",
         "stadt": "Hamburg",
         "lat": 53.5511,
         "lon": 9.9937,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
-      "id": "openligadb:83352",
-      "art": "sport",
-      "titel": "FC Schalke 04 – SC Freiburg",
-      "beginn": "2027-02-20T14:30:00.000Z",
-      "gebiet": "Dortmund",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Dortmund",
-        "lat": 51.5136,
-        "lon": 7.4653,
         "ungefaehr": true
       },
       "quelle": {
@@ -1757,26 +1717,6 @@
       "partner": false
     },
     {
-      "id": "openligadb:83753",
-      "art": "sport",
-      "titel": "FC St. Pauli – Hertha BSC",
-      "beginn": "2026-12-19T12:00:00.000Z",
-      "gebiet": "Hamburg",
-      "ort": {
-        "name": "Stadion",
-        "stadt": "Hamburg",
-        "lat": 53.5511,
-        "lon": 9.9937,
-        "ungefaehr": true
-      },
-      "quelle": {
-        "name": "OpenLigaDB",
-        "url": "https://www.openligadb.de/",
-        "lizenz": "frei (openligadb.de)"
-      },
-      "partner": false
-    },
-    {
       "id": "openligadb:83771",
       "art": "sport",
       "titel": "Hertha BSC – 1. FC Nürnberg",
@@ -1820,7 +1760,7 @@
       "id": "openligadb:83870",
       "art": "sport",
       "titel": "FC St. Pauli – Holstein Kiel",
-      "beginn": "2027-01-31T12:30:00.000Z",
+      "beginn": "2027-01-30T19:30:00.000Z",
       "gebiet": "Hamburg",
       "ort": {
         "name": "Stadion",
@@ -1840,7 +1780,7 @@
       "id": "openligadb:83890",
       "art": "sport",
       "titel": "Hertha BSC – Eintracht Braunschweig",
-      "beginn": "2027-02-07T12:30:00.000Z",
+      "beginn": "2027-02-06T12:00:00.000Z",
       "gebiet": "Berlin",
       "ort": {
         "name": "Stadion",
@@ -1860,7 +1800,7 @@
       "id": "openligadb:83896",
       "art": "sport",
       "titel": "FC St. Pauli – DSC Arminia Bielefeld",
-      "beginn": "2027-02-14T12:30:00.000Z",
+      "beginn": "2027-02-13T19:30:00.000Z",
       "gebiet": "Hamburg",
       "ort": {
         "name": "Stadion",
@@ -1880,7 +1820,7 @@
       "id": "openligadb:83908",
       "art": "sport",
       "titel": "Hertha BSC – VfL Osnabrück",
-      "beginn": "2027-02-21T12:30:00.000Z",
+      "beginn": "2027-02-19T17:30:00.000Z",
       "gebiet": "Berlin",
       "ort": {
         "name": "Stadion",
@@ -15320,6 +15260,28 @@
       "partner": false
     },
     {
+      "id": "osm:node/11516654953",
+      "art": "ort",
+      "titel": "Junges Museum Frankfurt",
+      "kategorie": "Museum",
+      "beginn": null,
+      "gebiet": "Frankfurt",
+      "ort": {
+        "name": "Junges Museum Frankfurt",
+        "stadt": "",
+        "lat": 50.10976,
+        "lon": 8.68264
+      },
+      "entfernungKm": 0.1,
+      "webseite": "https://junges-museum-frankfurt.de/",
+      "quelle": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/11516654953",
+        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
+      },
+      "partner": false
+    },
+    {
       "id": "osm:node/1851762708",
       "art": "ort",
       "titel": "Caricatura",
@@ -17355,28 +17317,6 @@
       "quelle": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/2708724903",
-        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
-      },
-      "partner": false
-    },
-    {
-      "id": "osm:node/9864764990",
-      "art": "ort",
-      "titel": "Burgfestspiele",
-      "kategorie": "Theater",
-      "beginn": null,
-      "gebiet": "Frankfurt",
-      "ort": {
-        "name": "Burgfestspiele",
-        "stadt": "",
-        "lat": 50.18501,
-        "lon": 8.74476
-      },
-      "entfernungKm": 9.4,
-      "webseite": "https://www.kultur-bad-vilbel.de/burgfestspiele/",
-      "quelle": {
-        "name": "OpenStreetMap",
-        "url": "https://www.openstreetmap.org/node/9864764990",
         "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
       },
       "partner": false
