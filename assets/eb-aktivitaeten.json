@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-23T03:22:58.936Z",
+  "stand": "2026-12-24T03:29:40.690Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -12097,7 +12097,7 @@
       "gebiet": "Hamburg",
       "ort": {
         "name": "Kinopolis",
-        "stadt": "",
+        "stadt": "Hamburg",
         "lat": 53.5397,
         "lon": 9.99895
       },
