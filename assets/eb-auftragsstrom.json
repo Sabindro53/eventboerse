@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "erzeugt": "2026-12-24T03:30:42.393Z",
+  "erzeugt": "2026-12-24T11:14:47.546Z",
   "hinweis": "Erzeugt von scripts/auftragsstrom.mjs aus assets/eb-arbeit.json. Nicht von Hand bearbeiten.",
   "journalStand": "2026-12-24T03:30:42.260Z",
   "lage": "Kein Befund im freigegebenen Rahmen — der Scout wählt selbst.",
@@ -48,7 +48,9 @@
         ".github/workflows/site-monitor.yml"
       ],
       "grund": "nennt audit/latest.json, .github/workflows/site-monitor.yml — außerhalb des freigegebenen Rahmens"
-    },
+    }
+  ],
+  "verworfen": [
     {
       "herkunft": {
         "rolle": "mistral-ops",
@@ -58,13 +60,8 @@
         "zeit": "2026-12-21T03:31:30.540Z",
         "aufgabe": "Releaseweg auf den nächsten vermeidbaren Engpass prüfen."
       },
-      "dateien": [
-        ".github/workflows/pr-check.yml"
-      ],
-      "grund": "nennt .github/workflows/pr-check.yml — außerhalb des freigegebenen Rahmens"
-    }
-  ],
-  "verworfen": [
+      "grund": "älter als 72 h — beschreibt einen anderen Code-Stand"
+    },
     {
       "herkunft": {
         "rolle": "mistral-ops",
