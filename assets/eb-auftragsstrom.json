@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "erzeugt": "2026-12-26T03:23:06.301Z",
+  "erzeugt": "2026-12-26T11:08:11.651Z",
   "hinweis": "Erzeugt von scripts/auftragsstrom.mjs aus assets/eb-arbeit.json. Nicht von Hand bearbeiten.",
   "journalStand": "2026-12-26T03:23:06.170Z",
   "lage": "Kein Befund im freigegebenen Rahmen — der Scout wählt selbst.",
@@ -48,7 +48,9 @@
         ".github/workflows/pr-check.yml"
       ],
       "grund": "nennt .github/workflows/pr-check.yml — außerhalb des freigegebenen Rahmens"
-    },
+    }
+  ],
+  "verworfen": [
     {
       "herkunft": {
         "rolle": "mistral-ops",
@@ -58,13 +60,8 @@
         "zeit": "2026-12-23T03:24:01.555Z",
         "aufgabe": "Den ältesten roten oder unbekannten Betriebszustand benennen und eingrenzen."
       },
-      "dateien": [
-        "audit/latest.json"
-      ],
-      "grund": "nennt audit/latest.json — außerhalb des freigegebenen Rahmens"
-    }
-  ],
-  "verworfen": [
+      "grund": "älter als 72 h — beschreibt einen anderen Code-Stand"
+    },
     {
       "herkunft": {
         "rolle": "mistral-ops",
