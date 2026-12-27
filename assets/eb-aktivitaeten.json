@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-26T03:22:04.152Z",
+  "stand": "2026-12-27T03:23:45.724Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -6217,7 +6217,7 @@
         "name": "Haaner Heimatmuseum",
         "stadt": "Haan",
         "lat": 51.19122,
-        "lon": 7.00301
+        "lon": 7.00302
       },
       "entfernungKm": 16.5,
       "quelle": {
