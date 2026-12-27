@@ -823,8 +823,6 @@ function ebSucheAltfilterLeeren() {
   });
 }
 
-let aiDebounce = null;
-
 // ========== CUSTOM CALENDAR (WANN) ==========
 var calMonth = new Date().getMonth();
 var calYear = new Date().getFullYear();
