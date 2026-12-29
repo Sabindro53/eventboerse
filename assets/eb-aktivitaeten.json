@@ -1,7 +1,7 @@
 {
   "version": 2,
   "hinweis": "Erzeugt von scripts/aktivitaeten.mjs. Nicht von Hand bearbeiten.",
-  "stand": "2026-12-28T03:25:11.847Z",
+  "stand": "2026-12-29T03:30:06.889Z",
   "gebiete": [
     {
       "stadt": "Köln",
@@ -15260,28 +15260,6 @@
       "partner": false
     },
     {
-      "id": "osm:node/11516654953",
-      "art": "ort",
-      "titel": "Junges Museum Frankfurt",
-      "kategorie": "Museum",
-      "beginn": null,
-      "gebiet": "Frankfurt",
-      "ort": {
-        "name": "Junges Museum Frankfurt",
-        "stadt": "",
-        "lat": 50.10976,
-        "lon": 8.68264
-      },
-      "entfernungKm": 0.1,
-      "webseite": "https://junges-museum-frankfurt.de/",
-      "quelle": {
-        "name": "OpenStreetMap",
-        "url": "https://www.openstreetmap.org/node/11516654953",
-        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
-      },
-      "partner": false
-    },
-    {
       "id": "osm:node/1851762708",
       "art": "ort",
       "titel": "Caricatura",
@@ -17317,6 +17295,28 @@
       "quelle": {
         "name": "OpenStreetMap",
         "url": "https://www.openstreetmap.org/node/2708724903",
+        "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
+      },
+      "partner": false
+    },
+    {
+      "id": "osm:node/9864764990",
+      "art": "ort",
+      "titel": "Burgfestspiele",
+      "kategorie": "Theater",
+      "beginn": null,
+      "gebiet": "Frankfurt",
+      "ort": {
+        "name": "Burgfestspiele",
+        "stadt": "",
+        "lat": 50.18501,
+        "lon": 8.74476
+      },
+      "entfernungKm": 9.4,
+      "webseite": "https://www.kultur-bad-vilbel.de/burgfestspiele/",
+      "quelle": {
+        "name": "OpenStreetMap",
+        "url": "https://www.openstreetmap.org/node/9864764990",
         "lizenz": "ODbL — © OpenStreetMap-Mitwirkende"
       },
       "partner": false
