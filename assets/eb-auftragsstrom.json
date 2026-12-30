@@ -1,11 +1,25 @@
 {
   "version": 1,
-  "erzeugt": "2026-12-29T03:31:07.413Z",
+  "erzeugt": "2026-12-30T03:24:21.673Z",
   "hinweis": "Erzeugt von scripts/auftragsstrom.mjs aus assets/eb-arbeit.json. Nicht von Hand bearbeiten.",
-  "journalStand": "2026-12-29T03:31:07.247Z",
+  "journalStand": "2026-12-30T03:24:21.525Z",
   "lage": "Kein Befund im freigegebenen Rahmen — der Scout wählt selbst.",
   "auftraege": [],
   "ausserhalb": [
+    {
+      "herkunft": {
+        "rolle": "mistral-ops",
+        "person": "Nils Falk",
+        "rollenname": "Reliability-Wächter",
+        "bereich": "betrieb",
+        "zeit": "2026-12-30T03:24:21.520Z",
+        "aufgabe": "Releaseweg auf den nächsten vermeidbaren Engpass prüfen."
+      },
+      "dateien": [
+        ".github/workflows/pr-check.yml"
+      ],
+      "grund": "nennt .github/workflows/pr-check.yml — außerhalb des freigegebenen Rahmens"
+    },
     {
       "herkunft": {
         "rolle": "mistral-ops",
