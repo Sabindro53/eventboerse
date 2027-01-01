@@ -532,13 +532,6 @@ function _aiDisclosureLabelsHtml(item, extraClass) {
     }).join('') + '</span>';
 }
 
-function _safeRun(label, fn) {
-  try {
-    if (typeof fn === 'function') fn();
-  } catch (err) {
-    console.error('Init-Fehler [' + label + ']', err);
-  }
-}
 function _removeClassById(id, cls) {
   var el = document.getElementById(id);
   if (el) el.classList.remove(cls);
