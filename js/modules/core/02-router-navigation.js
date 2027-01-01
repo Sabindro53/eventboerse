@@ -103,12 +103,6 @@ function forceBrowsePage() {
   browse.classList.add('active');
   currentPage = 'browse';
 
-  console.log('[forceBrowsePage]', window.location.pathname, 'state', {
-    home: home ? home.className : null,
-    browse: browse.className,
-    currentPage
-  });
-
   try {
     renderHeroMarquees();
   } catch (e) {
