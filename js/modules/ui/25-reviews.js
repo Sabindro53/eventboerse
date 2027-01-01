@@ -3,8 +3,6 @@ var selectedRating = 0;
 // Store user reviews per listing (listingId → array of reviews)
 var userReviews = {};
 
-var MONTH_NAMES = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-
 var RATING_LABELS = {
   1: 'Schlecht',
   2: 'Geht so',
