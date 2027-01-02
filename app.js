@@ -468,9 +468,6 @@ function ebBeispielGesperrt(l) {
   return true;
 }
 
-function isDemoUserId(uid) {
-  return uid != null && window.EB_DEMO_PROVIDER_IDS.indexOf(+uid) !== -1;
-}
 function filterDemos(arr) {
   if (!window.EB_HIDE_DEMO || !Array.isArray(arr)) return arr;
   return arr.filter(function(l) { return !isDemoListing(l); });
