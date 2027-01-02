@@ -476,19 +476,6 @@ function filterDemos(arr) {
   return arr.filter(function(l) { return !isDemoListing(l); });
 }
 
-// Einheitliche Sichtbarkeit für alle UI-Flächen.
-// Wenn Admin Testdaten eingeblendet hat, werden sie überall angezeigt.
-function _surfaceVisibleListings(arr) {
-  var rows = Array.isArray(arr) ? arr : [];
-  var adminWantsDemo = !!(
-    !window.EB_HIDE_DEMO &&
-    typeof currentUser !== 'undefined' &&
-    currentUser &&
-    currentUser.isAdmin
-  );
-  return adminWantsDemo ? rows : filterDemos(rows);
-}
-
 // AI transparency is stored separately for copy and media so a human photo
 // is never falsely classified merely because the description used AI.
 // "undeclared" is reserved for migrated legacy records and is not shown as
@@ -530,22 +517,6 @@ function _aiDisclosureLabelsHtml(item, extraClass) {
         (info.legacy ? 'Altbestand: noch nicht nachdeklariert' : 'Von der einstellenden Person deklariert') + '">' +
         _escHtml(info.label) + '</span>';
     }).join('') + '</span>';
-}
-
-function _safeRun(label, fn) {
-  try {
-    if (typeof fn === 'function') fn();
-  } catch (err) {
-    console.error('Init-Fehler [' + label + ']', err);
-  }
-}
-function _removeClassById(id, cls) {
-  var el = document.getElementById(id);
-  if (el) el.classList.remove(cls);
-}
-function _addClassById(id, cls) {
-  var el = document.getElementById(id);
-  if (el) el.classList.add(cls);
 }
 
 function _toPositiveInt(value) {
